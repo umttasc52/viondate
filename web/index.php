@@ -27,7 +27,7 @@ $categories = [
   <meta name="description" content="AraçBaşı'nda vasıta, emlak, elektronik ve ikinci el ilanlarını keşfet. İlan vermek ücretsiz.">
   <title>AraçBaşı — Ücretsiz İlan Platformu</title>
   <link rel="stylesheet" href="assets/css/site.css?v=<?=rawurlencode(site_css_version())?>">
-  <script src="assets/js/site.js" defer></script>
+  <script type="module" src="assets/js/site.js"></script>
 </head>
 <body>
   <div class="topline"><div class="container topline-inner"><span>AraçBaşı'nda ilan vermek ücretsiz.</span><div><a href="#nasil-calisir">Nasıl çalışır?</a><a href="admin">Yönetim</a></div></div></div>
