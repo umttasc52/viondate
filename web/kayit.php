@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'email' => $email,
                 ];
                 unset($_SESSION['csrf_token']);
-                auth_redirect('/hesabim');
+                auth_redirect('hesabim');
             }
         } catch (Throwable $e) {
             error_log('AraçBaşı registration error: ' . $e->getMessage());
@@ -61,12 +61,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta name="description" content="AraçBaşı'na ücretsiz üye ol."><title>Ücretsiz Kayıt Ol — AraçBaşı</title>
 <link rel="stylesheet" href="assets/css/site.css">
 </head><body class="auth-page">
-<header class="auth-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a><a href="/giris">Zaten hesabın var mı? <strong>Giriş yap</strong></a></header>
+<header class="auth-header"><a class="brand" href="./"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a><a href="giris">Zaten hesabın var mı? <strong>Giriş yap</strong></a></header>
 <main class="auth-main"><section class="auth-card">
-<a class="auth-back" href="/">← Ana sayfaya dön</a>
+<a class="auth-back" href="./">← Ana sayfaya dön</a>
 <span class="section-kicker">ARACBASI'NA KATIL</span><h1>Hesabını oluştur</h1><p class="auth-intro">Ücretsiz üyelikle ilanlarını ve hesabını tek yerden yönet.</p>
 <?php if ($error !== ''): ?><div class="auth-alert" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
-<form method="post" action="/kayit" class="auth-form" novalidate>
+<form method="post" action="kayit" class="auth-form" novalidate>
 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(auth_csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
 <label>Ad soyad<input name="name" type="text" autocomplete="name" maxlength="100" required value="<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?>" placeholder="Adınız ve soyadınız"></label>
 <label>E-posta adresi<input name="email" type="email" autocomplete="email" maxlength="190" required value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>" placeholder="ornek@mail.com"></label>
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <button class="auth-submit" type="submit">Ücretsiz hesap oluştur <span>→</span></button>
 </form>
 <p class="auth-legal">Kayıt olarak hesap bilgilerinizin AraçBaşı hesabınızı oluşturmak ve yönetmek için işlenmesini kabul edersiniz. Kullanım ve gizlilik koşulları yayına alınmadan önce ayrıca eklenecektir.</p>
-<p class="auth-switch">Zaten üye misin? <a href="/giris">Giriş yap</a></p>
+<p class="auth-switch">Zaten üye misin? <a href="giris">Giriş yap</a></p>
 </section></main>
 <footer class="auth-footer">© <?= date('Y') ?> AraçBaşı · Ücretsiz ilan platformu</footer>
 </body></html>
