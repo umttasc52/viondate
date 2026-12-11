@@ -19,7 +19,7 @@ if (!empty($_SESSION['admin_id'])) {
     $check = $pdo->prepare("SELECT id FROM admins WHERE id=:id AND status='active' LIMIT 1");
     $check->execute(['id'=>(int)$_SESSION['admin_id']]);
     if ($check->fetchColumn()) {
-        header('Location: index.php', true, 303);
+        header('Location: /admin', true, 303);
         exit;
     }
     unset($_SESSION['admin_id'], $_SESSION['admin_name']);
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['admin_id'] = (int)$admin['id'];
                 $_SESSION['admin_name'] = $admin['name'];
                 unset($_SESSION['csrf_token']);
-                header('Location: index.php', true, 303);
+                header('Location: /admin', true, 303);
                 exit;
             }
         } catch (Throwable $e) {
@@ -56,9 +56,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yönetici Girişi — AraçBaşı</title><link rel="stylesheet" href="../assets/css/site.css"></head><body class="auth-page">
-<header class="auth-header"><a class="brand" href="../index.php"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a></header>
+<header class="auth-header"><a class="brand" href="/"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a></header>
 <main class="auth-main"><section class="auth-card"><span class="section-kicker">GÜVENLİ YÖNETİM</span><h1>Yönetici girişi</h1><p class="auth-intro">Bu alan yalnızca ayrı yönetici hesabı olan kişilere açıktır.</p>
 <?php if(isset($_GET['created'])):?><div class="account-details">İlk yönetici oluşturuldu. Şimdi giriş yapabilirsin.</div><?php endif;?>
 <?php if($error!==''):?><div class="auth-alert" role="alert"><?=htmlspecialchars($error,ENT_QUOTES,'UTF-8')?></div><?php endif;?>
 <form method="post" class="auth-form"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars(auth_csrf_token(),ENT_QUOTES,'UTF-8')?>"><label>E-posta<input type="email" name="email" autocomplete="username" required value="<?=htmlspecialchars($email,ENT_QUOTES,'UTF-8')?>"></label><label>Şifre<input type="password" name="password" autocomplete="current-password" required></label><button class="auth-submit" type="submit">Yönetim paneline gir</button></form>
-<p class="auth-switch"><a href="../index.php">← Siteye dön</a></p></section></main></body></html>
+<p class="auth-switch"><a href="/">← Siteye dön</a></p></section></main></body></html>
