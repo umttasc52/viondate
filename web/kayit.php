@@ -78,4 +78,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <p class="auth-switch">Zaten üye misin? <a href="giris">Giriş yap</a></p>
 </section></main>
 <footer class="auth-footer">© <?= date('Y') ?> AraçBaşı · Ücretsiz ilan platformu</footer>
+<?php require __DIR__ . '/includes/bottom-nav.php'; ?>
 </body></html>
