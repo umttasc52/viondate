@@ -4,9 +4,9 @@ RewriteEngine On
 
 # Redirect browser GET/HEAD requests from .php to clean URLs.
 # POST requests remain on the PHP handler to preserve form submissions.
-RewriteCond %{THE_REQUEST} \\s/+(.+?)\\.php(?:[?\\s]) [NC]
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.php(?:[?\s]) [NC]
 RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
-RewriteRule ^(.+)\\.php$ $1 [R=301,L,NE]
+RewriteRule ^(.+)\.php$ $1 [R=301,L,NE]
 
 # The admin folder itself is the dashboard route.
 RewriteRule ^admin/?$ admin/index.php [END]
@@ -21,6 +21,6 @@ RewriteRule ^(.+?)/?$ $1.php [END]
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
-<FilesMatch "^\\.(?!well-known/)">
+<FilesMatch "^\.(?!well-known/)">
   Require all denied
 </FilesMatch>
