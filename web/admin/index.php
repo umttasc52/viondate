@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/../includes/auth.php';
-if (empty($_SESSION['admin_id'])) { header('Location: login.php', true, 303); exit; }
+require __DIR__ . '/guard.php';
 $pdo = auth_db();
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
