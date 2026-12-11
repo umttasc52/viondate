@@ -1,0 +1,45 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/../includes/auth.php';
+
+if (!empty($_SESSION['admin_id'])) {
+    header('Location: index.php', true, 303);
+    exit;
+}
+$error = '';
+$email = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = mb_strtolower(trim((string)($_POST['email'] ?? '')), 'UTF-8');
+    $password = (string)($_POST['password'] ?? '');
+    if (!auth_verify_csrf()) {
+        $error = 'Oturum doğrulaması başarısız. Yenileyip tekrar deneyin.';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
+        $error = 'E-posta ve şifrenizi kontrol edin.';
+    } else {
+        try {
+            $stmt = auth_db()->prepare("SELECT id,name,email,password_hash,status,role FROM users WHERE email=:email LIMIT 1");
+            $stmt->execute(['email'=>$email]);
+            $user = $stmt->fetch();
+            if (!$user || $user['status'] !== 'active' || $user['role'] !== 'admin' || !password_verify($password,$user['password_hash'])) {
+                $error = 'Yönetici bilgileri hatalı veya yetkiniz yok.';
+            } else {
+                session_regenerate_id(true);
+                $_SESSION['admin_id'] = (int)$user['id'];
+                $_SESSION['admin_name'] = $user['name'];
+                unset($_SESSION['csrf_token']);
+                header('Location: index.php', true, 303);
+                exit;
+            }
+        } catch (Throwable $e) {
+            error_log('AraçBaşı admin login: '.$e->getMessage());
+            $error = 'Giriş şu anda tamamlanamadı.';
+        }
+    }
+}
+?>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yönetici Girişi — AraçBaşı</title><link rel="stylesheet" href="../assets/css/site.css"></head><body class="auth-page">
+<header class="auth-header"><a class="brand" href="../index.php"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a></header>
+<main class="auth-main"><section class="auth-card"><span class="section-kicker">GÜVENLİ YÖNETİM</span><h1>Yönetici girişi</h1><p class="auth-intro">Bu alan yalnızca yetkili yöneticilere açıktır.</p>
+<?php if($error!==''):?><div class="auth-alert" role="alert"><?=htmlspecialchars($error,ENT_QUOTES,'UTF-8')?></div><?php endif;?>
+<form method="post" class="auth-form"><input type="hidden" name="csrf_token" value="<?=htmlspecialchars(auth_csrf_token(),ENT_QUOTES,'UTF-8')?>"><label>E-posta<input type="email" name="email" autocomplete="username" required value="<?=htmlspecialchars($email,ENT_QUOTES,'UTF-8')?>"></label><label>Şifre<input type="password" name="password" autocomplete="current-password" required></label><button class="auth-submit" type="submit">Yönetim paneline gir</button></form>
+<p class="auth-switch"><a href="../index.php">← Siteye dön</a></p></section></main></body></html>
