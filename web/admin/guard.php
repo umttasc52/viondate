@@ -1,8 +1,14 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../includes/auth.php';
+$adminBase = rtrim(dirname(dirname(str_replace('\\\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '/aracbasi/admin/index.php')))), '/');
+if ($adminBase === '') {
+    $adminBase = '/';
+}
+$adminUrl = rtrim($adminBase, '/') . '/admin';
+
 if (empty($_SESSION['admin_id'])) {
-    header('Location: admin/login', true, 303);
+    header('Location: ' . $adminUrl . '/login', true, 303);
     exit;
 }
 try {
@@ -12,7 +18,7 @@ try {
     if (!$adminName) {
         unset($_SESSION['admin_id'], $_SESSION['admin_name']);
         session_regenerate_id(true);
-        header('Location: ./login', true, 303);
+        header('Location: ' . $adminUrl . '/login', true, 303);
         exit;
     }
     $_SESSION['admin_name'] = (string)$adminName;
