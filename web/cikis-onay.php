@@ -1,0 +1,6 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/includes/auth.php';
+auth_require_user();
+?>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Çıkış — AracBasi</title><link rel="stylesheet" href="assets/css/site.css"></head><body class="auth-page"><main class="auth-main"><section class="auth-card"><h1>Çıkış yapmak istiyor musun?</h1><form method="post" action="cikis.php"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars(auth_csrf_token(), ENT_QUOTES, 'UTF-8') ?>"><button class="auth-submit" type="submit">Evet, çıkış yap</button></form><p class="auth-switch"><a href="hesabim.php">Vazgeç</a></p></section></main></body></html>
