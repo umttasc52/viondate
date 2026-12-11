@@ -35,7 +35,7 @@ web/
 
 - Yeni ortak PHP fonksiyonları ve tekrar kullanılan arayüz parçaları `includes/` içine eklenir.
 - Veritabanı bağlantısı yalnızca `config/database.php` üzerinden alınır. Gerçek DB parolası `web/` dışında tutulur.
-- CSS değişikliklerinde önce ilgili dosya belirlenir; `site.css` yalnızca CSS dosyalarını doğru sırada yükler.
+- CSS sayfaları `base.css`, `auth.css`, `navigation.css` dosyalarını ayrı ve sürüm numaralı bağlantılarla yükler. `site.css` geriye dönük tek dosya bağlantısı için manifest olarak korunur. Değişiklik ilgili modülde yapılır.
 - JavaScript davranışları tek sorumluluklu modüllere ayrılır. Yeni modül `assets/js/modules/` altında oluşturulur ve `site.js` içinden başlatılır.
 - Sayfa adreslerini bozmamak için kökteki mevcut PHP dosyaları şimdilik taşınmaz. Yeni sayfalar mevcut temiz URL kuralıyla yayınlanır.
 - Admin ve API kodları kendi klasörlerinde kalır. Admin erişim kontrolü her korumalı endpoint'te sunucu tarafında yapılır.
