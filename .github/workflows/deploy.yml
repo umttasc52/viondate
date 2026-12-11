@@ -1,4 +1,4 @@
-name: Deploy AracBasi Web to cPanel
+name: Deploy Viondate Web to cPanel
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: aracbasi-web-deploy
+  group: viondate-web-deploy
   cancel-in-progress: true
 
 jobs:
@@ -22,12 +22,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Check deployment directory
         run: |
           test -f web/index.php
           test -f web/.htaccess
-
       - name: Upload only web folder
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:

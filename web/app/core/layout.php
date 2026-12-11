@@ -1,0 +1,5 @@
+<?php
+declare(strict_types=1);
+function admin_header(string $title):void{$a=$GLOBALS['current_admin']??[];?>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title><?=e($title)?> · Viondate</title><link rel="stylesheet" href="/assets/admin.css"></head><body><div class="shell"><aside class="sidebar"><a class="brand" href="/admin/">VIONDATE<span>ADMIN</span></a><nav><a href="/admin/">Genel Bakış</a><a href="/admin/users.php">Kullanıcılar</a><a href="/admin/reports.php">Şikâyetler</a><a href="/admin/settings.php">Ayarlar</a></nav><div class="side-bottom"><?=e($a['username']??'Yönetici')?><a href="/admin/logout.php">Güvenli çıkış</a></div></aside><main class="main"><header class="topbar"><div><span class="eyebrow">YÖNETİM MERKEZİ</span><h1><?=e($title)?></h1></div><span class="secure">● Güvenli oturum</span></header><?php}
+function admin_footer():void{?></main></div></body></html><?php}

@@ -1,0 +1,2 @@
+<?php
+declare(strict_types=1);require_once __DIR__.'/../../app/core/bootstrap.php';header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store, private');header('X-Content-Type-Options: nosniff');$action=(string)($_GET['action']??'health');if($action==='health'&&$_SERVER['REQUEST_METHOD']==='GET'){echo json_encode(['ok'=>true,'service'=>'viondate-api','version'=>'1.0.0']);exit;}http_response_code(404);echo json_encode(['ok'=>false,'error'=>'not_found']);

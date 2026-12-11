@@ -1,0 +1,3 @@
+<?php
+declare(strict_types=1);require_once __DIR__.'/../app/core/bootstrap.php';require_role(['superadmin']);require_once __DIR__.'/../app/core/layout.php';$rows=$pdo->query("SELECT setting_key,setting_value FROM app_settings WHERE setting_key<>'admin_setup_complete' ORDER BY setting_key")->fetchAll();admin_header('Ayarlar');?>
+<section class="panel"><h2>Uygulama ayarları</h2><p>Veritabanı erişim bilgileri panelde gösterilmez.</p><table><thead><tr><th>Ayar</th><th>Değer</th></tr></thead><tbody><?php foreach($rows as $r):?><tr><td><?=e($r['setting_key'])?></td><td><?=e($r['setting_value'])?></td></tr><?php endforeach;?></tbody></table></section><?php admin_footer();?>
