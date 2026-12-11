@@ -4,27 +4,37 @@
 
 ## Teknoloji
 
-- **Android uygulaması:** Flutter / Dart (CodeAssist IDE)
-- **Web sitesi:** PHP + HTML + CSS + JavaScript
+- **Mobil uygulama:** Flutter / Dart (CodeAssist IDE)
+- **Web sitesi ve yönetim paneli:** PHP + HTML + CSS + JavaScript
 - **API:** PHP
 - **Veritabanı:** MySQL
 - **Sunucu:** cPanel
-- **Dağıtım:** GitHub Actions üzerinden FTP
+- **Web dağıtımı:** GitHub Actions üzerinden FTP
 
-Mobil uygulama ve web sitesi aynı PHP API'sini kullanacak. Böylece ilanlar, kullanıcılar ve favoriler iki platformda ortak veritabanında tutulacak.
+## Depo düzeni
 
-## Proje klasörleri
+- `android/`, `lib/`, `pubspec.yaml`, `module.toml` — Flutter projesinin kökü. CodeAssist'te doğrudan bu repo kökünü aç.
+- `web/` — Canlı web sitesi, yönetim paneli, PHP API ve web varlıkları. FTP ile yalnızca bu klasör yayınlanır.
+- `database/` — MySQL şeması ve veritabanı notları.
+- `docs/` — Mimari ve geliştirme belgeleri.
+- `.github/workflows/deploy.yml` — Sadece `web/**` değişikliklerinde cPanel'e FTP dağıtımı.
 
-- `mobile/` — CodeAssist'te oluşturduğun Flutter projesinin repodaki kopyası
-- `server/` — PHP web sitesi ve API
-- `database/` — MySQL şeması ve veritabanı notları
-- `docs/` — Mimari ve geliştirme belgeleri
-- `.github/workflows/` — test ve dağıtım otomasyonları
+## Geliştirme akışı
 
-## CodeAssist ile çalışma
+1. CodeAssist'te `umttasc52/AracBasi` reposunu klonla ve repo kökünü Flutter projesi olarak aç.
+2. Flutter kaynak kodunu `lib/` altında geliştir.
+3. Web sitesi ve yönetim panelini `web/` altında geliştir.
+4. Değişiklikleri `main` dalına gönder.
+5. Yalnızca `web/` içindeki değişiklikler FTP workflow'unu çalıştırır. Flutter dosyaları FTP ile sunucuya gönderilmez.
 
-CodeAssist'te mevcut projeyi açarken repodaki `mobile/` klasörünü proje kökü olarak kullan. Flutter kaynak kodu `mobile/lib/main.dart` dosyasındadır. Değişiklik yapmadan önce GitHub'dan güncel `main` dalını al; sonra değişikliklerini commit ve push et.
+## FTP ayarı
 
-## Dağıtım notu
+GitHub Actions Secrets:
+- `FTP_SERVER`
+- `FTP_USERNAME`
+- `FTP_PASSWORD`
+- `FTP_SERVER_DIR`
 
-FTP workflow'u şu an yalnızca bağlantı testi içindir ve `.deploy-test/` klasörünü ayrı bir test dizinine gönderir. Gerçek PHP web/API dosyaları hazır olduğunda canlı yayın workflow'u ayrıca yapılandırılacak.
+`FTP_SERVER_DIR`, web sitesinin sunucudaki kök dizini olmalıdır (ör. cPanel'de `public_html/`). Workflow `web/` içeriğini bu dizine gönderir. İlk canlı dağıtımdan önce bu hedef dizini doğrula.
+
+Yönetim paneli, kimlik doğrulama ve sunucu tarafı yetkilendirme eklenene kadar kapalı bir hazırlık ekranıdır.
