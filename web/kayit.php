@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 auth_redirect('hesabim.php');
             }
         } catch (Throwable $e) {
-            error_log('AracBasi registration error: ' . $e->getMessage());
+            error_log('AraçBaşı registration error: ' . $e->getMessage());
             $error = 'Kayıt şu anda tamamlanamadı. Lütfen daha sonra tekrar deneyin.';
         }
     }
@@ -58,10 +58,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!doctype html>
 <html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="AracBasi'na ücretsiz üye ol."><title>Ücretsiz Kayıt Ol — AracBasi</title>
+<meta name="description" content="AraçBaşı'na ücretsiz üye ol."><title>Ücretsiz Kayıt Ol — AraçBaşı</title>
 <link rel="stylesheet" href="assets/css/site.css">
 </head><body class="auth-page">
-<header class="auth-header"><a class="brand" href="index.php"><span class="brand-mark">A</span><span>arac<span class="brand-accent">basi</span></span></a><a href="giris.php">Zaten hesabın var mı? <strong>Giriş yap</strong></a></header>
+<header class="auth-header"><a class="brand" href="index.php"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a><a href="giris.php">Zaten hesabın var mı? <strong>Giriş yap</strong></a></header>
 <main class="auth-main"><section class="auth-card">
 <a class="auth-back" href="index.php">← Ana sayfaya dön</a>
 <span class="section-kicker">ARACBASI'NA KATIL</span><h1>Hesabını oluştur</h1><p class="auth-intro">Ücretsiz üyelikle ilanlarını ve hesabını tek yerden yönet.</p>
@@ -74,8 +74,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label>Şifre tekrar<input name="password_confirm" type="password" autocomplete="new-password" minlength="8" maxlength="200" required placeholder="Şifrenizi tekrar girin"></label>
 <button class="auth-submit" type="submit">Ücretsiz hesap oluştur <span>→</span></button>
 </form>
-<p class="auth-legal">Kayıt olarak hesap bilgilerinizin AracBasi hesabınızı oluşturmak ve yönetmek için işlenmesini kabul edersiniz. Kullanım ve gizlilik koşulları yayına alınmadan önce ayrıca eklenecektir.</p>
+<p class="auth-legal">Kayıt olarak hesap bilgilerinizin AraçBaşı hesabınızı oluşturmak ve yönetmek için işlenmesini kabul edersiniz. Kullanım ve gizlilik koşulları yayına alınmadan önce ayrıca eklenecektir.</p>
 <p class="auth-switch">Zaten üye misin? <a href="giris.php">Giriş yap</a></p>
 </section></main>
-<footer class="auth-footer">© <?= date('Y') ?> AracBasi · Ücretsiz ilan platformu</footer>
+<footer class="auth-footer">© <?= date('Y') ?> AraçBaşı · Ücretsiz ilan platformu</footer>
 </body></html>
