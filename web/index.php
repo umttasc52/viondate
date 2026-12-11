@@ -39,8 +39,8 @@ $categories = [
         <a href="#nasil-calisir">Hakkımızda</a>
       </nav>
       <div class="header-actions">
-        <a class="login-link" href="#giris">Giriş Yap</a>
-        <a class="post-button" href="#ilan-ver"><span>＋</span> Ücretsiz İlan Ver</a>
+        <a class="login-link" href="giris.php">Giriş Yap</a>
+        <a class="post-button" href="kayit.php"><span>＋</span> Ücretsiz İlan Ver</a>
       </div>
     </div>
   </header>
@@ -108,7 +108,7 @@ $categories = [
     </section>
 
     <section class="free-banner" id="ilan-ver">
-      <div class="container free-banner-inner"><div><span class="section-kicker">ÜCRETSİZ VE KOLAY</span><h2>Sen de ilanını paylaş.</h2><p>AracBasi'nda ilan vermek için ücretli paket veya zorunlu üyelik yok.</p></div><a href="#giris" class="banner-button">Ücretsiz İlan Ver <span>→</span></a></div>
+      <div class="container free-banner-inner"><div><span class="section-kicker">ÜCRETSİZ VE KOLAY</span><h2>Sen de ilanını paylaş.</h2><p>AracBasi'nda ilan vermek için ücretli paket veya zorunlu üyelik yok.</p></div><a href="kayit.php" class="banner-button">Ücretsiz İlan Ver <span>→</span></a></div>
     </section>
 
     <section class="section how-section" id="nasil-calisir">
