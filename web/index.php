@@ -26,7 +26,9 @@ $categories = [
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="AraçBaşı'nda vasıta, emlak, elektronik ve ikinci el ilanlarını keşfet. İlan vermek ücretsiz.">
   <title>AraçBaşı — Ücretsiz İlan Platformu</title>
-  <link rel="stylesheet" href="assets/css/site.css?v=<?=rawurlencode(site_css_version())?>">
+  <link rel="stylesheet" href="assets/css/base.css?v=<?=rawurlencode(site_css_version())?>">
+  <link rel="stylesheet" href="assets/css/auth.css?v=<?=rawurlencode(site_css_version())?>">
+  <link rel="stylesheet" href="assets/css/navigation.css?v=<?=rawurlencode(site_css_version())?>">
   <script type="module" src="assets/js/site.js"></script>
 </head>
 <body>
