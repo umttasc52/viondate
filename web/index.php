@@ -25,11 +25,11 @@ $categories = [
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="AraçBaşı'nda vasıta, emlak, elektronik ve ikinci el ilanlarını keşfet. İlan vermek ücretsiz.">
   <title>AraçBaşı — Ücretsiz İlan Platformu</title>
-  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/site.css">
   <script src="/assets/js/site.js" defer></script>
 </head>
 <body>
-  <div class="topline"><div class="container topline-inner"><span>AraçBaşı'nda ilan vermek ücretsiz.</span><div><a href="#nasil-calisir">Nasıl çalışır?</a><a href="/admin">Yönetim</a></div></div></div>
+  <div class="topline"><div class="container topline-inner"><span>AraçBaşı'nda ilan vermek ücretsiz.</span><div><a href="#nasil-calisir">Nasıl çalışır?</a><a href="admin">Yönetim</a></div></div></div>
   <header class="header">
     <div class="container header-inner">
       <a class="brand" href="/" aria-label="AraçBaşı ana sayfa"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a>
@@ -39,8 +39,8 @@ $categories = [
         <a href="#nasil-calisir">Hakkımızda</a>
       </nav>
       <div class="header-actions">
-        <a class="login-link" href="/giris">Giriş Yap</a>
-        <a class="post-button" href="/kayit"><span>＋</span> Ücretsiz İlan Ver</a>
+        <a class="login-link" href="giris">Giriş Yap</a>
+        <a class="post-button" href="kayit"><span>＋</span> Ücretsiz İlan Ver</a>
       </div>
     </div>
   </header>
@@ -108,7 +108,7 @@ $categories = [
     </section>
 
     <section class="free-banner" id="ilan-ver">
-      <div class="container free-banner-inner"><div><span class="section-kicker">ÜCRETSİZ VE KOLAY</span><h2>Sen de ilanını paylaş.</h2><p>AraçBaşı'nda ilan vermek için ücretli paket veya zorunlu üyelik yok.</p></div><a href="/kayit" class="banner-button">Ücretsiz İlan Ver <span>→</span></a></div>
+      <div class="container free-banner-inner"><div><span class="section-kicker">ÜCRETSİZ VE KOLAY</span><h2>Sen de ilanını paylaş.</h2><p>AraçBaşı'nda ilan vermek için ücretli paket veya zorunlu üyelik yok.</p></div><a href="kayit" class="banner-button">Ücretsiz İlan Ver <span>→</span></a></div>
     </section>
 
     <section class="section how-section" id="nasil-calisir">
