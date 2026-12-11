@@ -65,8 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pdo->query("SELECT RELEASE_LOCK('aracbasi_first_admin_setup')");
 }
 ?>
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İlk Yönetici Kurulumu — AraçBaşı</title><link rel="stylesheet" href="../assets/css/base.css?v=<?=rawurlencode(site_css_version())?>">
-<link rel="stylesheet" href="../assets/css/auth.css?v=<?=rawurlencode(site_css_version())?>"></head><body class="auth-page">
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İlk Yönetici Kurulumu — AraçBaşı</title><link rel="stylesheet" href="/aracbasi/assets/css/base.css?v=<?=rawurlencode(site_css_version())?>">
+<link rel="stylesheet" href="/aracbasi/assets/css/auth.css?v=<?=rawurlencode(site_css_version())?>"></head><body class="auth-page">
 <header class="auth-header"><a class="brand" href="../index.php"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a></header>
 <main class="auth-main"><section class="auth-card"><span class="section-kicker">TEK SEFERLİK KURULUM</span><h1>İlk yöneticiyi oluştur</h1><p class="auth-intro">Bu ekran yalnızca ilk yönetici oluşturulana kadar kullanılabilir. İşlemden sonra kurulum dosyası otomatik silinir.</p>
 <?php if($error!==''):?><div class="auth-alert" role="alert"><?=htmlspecialchars($error,ENT_QUOTES,'UTF-8')?></div><?php endif;?>
