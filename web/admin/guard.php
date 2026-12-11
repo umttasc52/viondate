@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../includes/auth.php';
 if (empty($_SESSION['admin_id'])) {
-    header('Location: ./login', true, 303);
+    header('Location: admin/login', true, 303);
     exit;
 }
 try {
