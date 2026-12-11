@@ -30,7 +30,10 @@ coverage/
 vendor/
 .phpunit.cache/
 
-# Logs and temporary files
+# FTP deployment state and logs
+.ftp-deploy-sync-state.json
 *.log
+
+# OS files
 .DS_Store
 Thumbs.db
