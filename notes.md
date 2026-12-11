@@ -1,0 +1,267 @@
+# Viondate — Uygulama Sistemi ve Yol Haritası
+
+> Bu dosya projenin ana ürün/teknik planıdır. Planlanan özellikler kodlanıp test edilmeden tamamlanmış sayılmaz. Her aşama sonunda durum burada güncellenir.
+
+## 1. Ürün vizyonu
+Viondate; kullanıcıların profil oluşturduğu, ilgi alanlarına göre kişileri keşfettiği, karşılıklı beğeniyle eşleştiği ve eşleşme sonrasında mesajlaştığı mobil öncelikli tanışma uygulamasıdır.
+
+Temel ilkeler: güvenlik ve gizlilik, açık rıza, sade mobil deneyim, sahte hesap/taciz/spam önlemleri, veri minimizasyonu ve kritik yönetici işlemlerinin kayıt altına alınması.
+
+## 2. Teknoloji ve mimari
+- Backend: PHP 8.1+ (tercihen 8.2/8.3), PDO.
+- Veritabanı: MariaDB/MySQL, InnoDB, utf8mb4.
+- Sunucu: cPanel/Apache, HTTPS.
+- Dağıtım: GitHub Actions FTP; yalnızca `web/` klasörü gönderilir.
+- Saat dilimi: Europe/Istanbul.
+- İstemci: önce responsive web; API üzerinden ileride Android istemcisi.
+- DB sorguları prepared statements ile; JSON API sürümlü (/api/v1).
+- Gerçek şifre/anahtarlar repoya girmez; sunucu config'i ve GitHub Secrets kullanılır.
+
+## 3. Repo yapısı
+```
+.github/workflows/deploy.yml
+web/
+  .htaccess
+  index.php
+  admin/                 # yönetim paneli
+  api/v1/                # sürümlenmiş JSON API
+  app/config/            # config.example.php; sunucuda local.php
+  app/core/              # bootstrap, auth, layout
+  assets/                # CSS, JS, görseller
+  database/schema.sql
+  storage/               # log/yükleme gibi web dışı tutulması gereken veriler
+  README-DEPLOY.md
+notes.md
+```
+`web/app/config/local.php` sunucuda oluşturulur, GitHub'a gönderilmez.
+
+## 4. Mevcut durum (başlangıç iskeleti)
+Hazır:
+- PDO bootstrap ve yerel config yaklaşımı.
+- Yönetici oturumu, CSRF doğrulaması, parola hash altyapısı.
+- Tek seferlik ilk yönetici kurulumu; veritabanı kilidi ve kendini silme denemesi.
+- Giriş denemesi sınırı ve audit log altyapısı.
+- Admin ekran iskeleti: Genel Bakış, Kullanıcılar, Şikâyetler, Ayarlar.
+- API'de yalnızca health kontrolü.
+- İlk şema: admin_users, app_settings, login_attempts, audit_logs, users, reports, matches.
+- FTP workflow; `dangerous-clean-slate: false`.
+
+Henüz hazır olmayanlar:
+- Üye kayıt/giriş, e-posta doğrulama, parola sıfırlama.
+- Profil, fotoğraf yükleme/moderasyonu.
+- Keşfet, beğeni, eşleşme, sohbet ve bildirim.
+- Engelleme, şikâyet işleme ve yaptırım aksiyonları.
+- MFA/TOTP, tam rol/izin yönetimi.
+- API'nin gerçek kullanıcı işlevleri, otomatik testler, yedekleme/izleme.
+- Gizlilik metinleri, veri indirme ve hesap silme akışları.
+
+**Uyarı:** Şu anki repo tam bir tanışma uygulaması değil, başlangıç temelidir. Bu özellikler tamamlanıp test edilmeden gerçek kullanıcılara açılmaz.
+
+## 5. Kullanıcı uygulaması modülleri
+
+### 5.1 Üyelik ve güvenli hesap
+1. E-posta ve parola ile kayıt.
+2. E-posta doğrulanana kadar kısıtlı hesap.
+3. Giriş/çıkış, oturum yenileme, parola sıfırlama.
+4. Rate limit ve hesap varlığını açığa çıkarmayan hata mesajları.
+5. Hesabı dondurma ve kalıcı silme talebi.
+
+### 5.2 Profil
+- Kullanıcı adı, görünen ad, doğum tarihi/yaş, biyografi, ilgi alanları.
+- Fotoğraf yükleme: MIME/boyut doğrulama, güvenli yeniden kodlama, rastgele dosya adı, moderasyon.
+- Doğum tarihi ve kesin konum herkese açık gösterilmez.
+- Profil alanları için görünürlük tercihleri.
+- Engelleme ve görünmez olma ayarları.
+
+### 5.3 Keşfet ve eşleşme
+- Yalnızca aktif, görünürlüğü açık ve uygun profiller listelenir.
+- Beğeni tekrarlı kayıt üretmez; işlem idempotent olur.
+- Eşleşme yalnızca karşılıklı beğeniyle oluşur.
+- Engellenen kişiler birbirini keşfedemez.
+- Konum filtreleri yaklaşık konum kullanır; kesin koordinat paylaşılmaz.
+- İlk öneri algoritması basit ve açıklanabilir kurallarla başlar.
+
+### 5.4 Mesajlaşma
+- Yalnızca eşleşmiş ve engellenmemiş kişiler sohbet edebilir.
+- Mesaj gönderme/alma, sayfalama, sohbeti kapatma ve engelleme.
+- Spam/taciz bildirimi.
+- İlk sürümde güvenilir polling; ihtiyaç oluşursa WebSocket/managed realtime değerlendirilir.
+
+### 5.5 Bildirimler
+- Uygulama içi eşleşme, mesaj ve güvenlik bildirimleri.
+- E-posta/push bildirimleri kullanıcı tercihine bağlı.
+- Kilit ekranında hassas mesaj içeriği gösterilmez.
+
+## 6. Yönetim paneli
+
+Mevcut:
+- Genel Bakış: kullanıcı, açık şikâyet, eşleşme ve admin sayıları.
+- Kullanıcılar: son 100 kullanıcı listesi.
+- Şikâyetler: son 100 şikâyet listesi.
+- Ayarlar: salt okunur liste.
+
+Geliştirilecek:
+- Kullanıcı arama, filtreleme ve detay.
+- Uyarı, geçici askıya alma, kapatma, itiraz inceleme.
+- Şikâyet durum güncelleme, not ve karar geçmişi.
+- Profil/fotoğraf moderasyonu.
+- Admin hesapları, rol/izin matrisi ve MFA.
+- Audit log arama/dışa aktarma.
+- Ayarları güvenli güncelleme ve kritik işlemde gerekçe/ikinci onay.
+
+Hedef roller:
+- `superadmin`: tüm yönetim ve sistem ayarları.
+- `moderator`: profil, içerik ve şikâyet moderasyonu.
+- `support`: destek ve sınırlı kullanıcı bilgileri.
+Yetki kontrolü her istekte sunucuda yapılır; yalnızca menü gizlemek güvenlik değildir.
+
+## 7. API tasarımı
+- Tüm uçlar `/api/v1/` altında sürümlenir.
+- Tutarlı JSON başarı/hata şeması ve doğru HTTP kodları.
+- Auth, CSRF (cookie oturumu varsa), rate limit ve rol kontrolleri.
+- Cursor tabanlı sayfalama; sınırsız listeleme yok.
+- Tarihler UTC saklanır, Europe/Istanbul gösterilir.
+- Hassas alanlar API yanıtına girmez.
+- OpenAPI dokümantasyonu tutulur.
+
+Planlanan gruplar:
+| Grup | Örnek uçlar | İşlev |
+|---|---|---|
+| Auth | `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/verify-email`, `/auth/forgot-password` | Hesap |
+| Me | `/me`, `/me/profile`, `/me/preferences` | Kendi profilim |
+| Profiles | `/profiles/{id}` | Profil görüntüleme |
+| Discovery | `/discover` | Keşfet |
+| Likes | `/likes` | Beğeni |
+| Matches | `/matches` | Eşleşme |
+| Chat | `/conversations`, `/conversations/{id}/messages` | Mesajlaşma |
+| Blocks | `/blocks` | Engelleme |
+| Reports | `/reports` | Şikâyet |
+| Uploads | `/uploads/photos` | Fotoğraf |
+| Notifications | `/notifications` | Bildirim |
+| Health | `/health` | Servis kontrolü |
+
+Bu uçlar yol haritasıdır; yalnızca kodlanıp test edilenler kullanılabilir kabul edilir.
+
+## 8. Veritabanı planı
+Mevcut tablolar: `admin_users`, `app_settings`, `login_attempts`, `audit_logs`, `users`, `reports`, `matches`.
+
+İhtiyaç oldukça migration ile eklenecek tablolar:
+- `user_profiles`, `user_photos`, `user_preferences`
+- `email_verifications`, `password_resets`
+- `likes`, `blocks`
+- `conversations`, `conversation_members`, `messages`
+- `notifications`, `moderation_actions`, `support_tickets`
+- `user_consents`, `data_deletion_requests`
+
+Şema kuralları: InnoDB/utf8mb4, foreign key, gerekli indeksler, UNIQUE kısıtları, açık silme/anonimleştirme davranışı. Şema değişiklikleri numaralı migration dosyalarıyla yapılır; mevcut veri gelişigüzel silinmez.
+
+## 9. Güvenlik ve gizlilik kontrol listesi
+- [ ] HTTPS, güvenli cookie ve doğru proxy yapılandırması.
+- [ ] Güçlü parola hash'i; parola/token loglanmaz.
+- [ ] CSRF, XSS çıktı kaçışlama, SQL injection önlemleri.
+- [ ] Login/kayıt/mesaj/beğeni/upload için ayrı rate limit.
+- [ ] Tek kullanımlık, süreli ve hashli doğrulama/sıfırlama tokenları.
+- [ ] Oturum sabitleme önlemi; girişte ve rol değişiminde session ID yenileme.
+- [ ] Fotoğraf doğrulama, yeniden kodlama ve çalıştırılamaz depolama.
+- [ ] Config, SQL, log ve yedekler web'den erişilemez.
+- [ ] Admin MFA ve kritik işlem audit logları.
+- [ ] Engelleme, şikâyet ve moderasyon süreci.
+- [ ] Veri minimizasyonu, saklama süresi, erişim/silme prosedürü.
+- [ ] Şifreli yedek ve geri yükleme testi.
+- [ ] Güvenlik başlıkları, bağımlılık güncellemeleri, zafiyet kontrolü.
+- [ ] KVKK ve uygulanabilir diğer veri koruma yükümlülükleri için hukuki inceleme.
+
+## 10. Tasarım ve deneyim
+- Mobil öncelikli responsive arayüz, tutarlı Viondate marka dili.
+- Kayıt/onboarding; alt navigasyon: Keşfet, Beğeniler/Eşleşmeler, Mesajlar, Profil.
+- Profil kartları, okunabilir tipografi ve erişilebilir butonlar.
+- Yükleniyor, boş, hata ve çevrimdışı durumları.
+- İstemci ve sunucu tarafında form doğrulama.
+- Erişilebilir kontrast, klavye ve ekran okuyucu desteği.
+- Görsel optimizasyonu ve lazy loading.
+
+## 11. Aşamalar ve yapılacak işler
+
+### Aşama 0 — Kurulum/dağıtım
+- [x] Repo ve web dizini başlangıç yapısı.
+- [x] DB şeması başlangıcı ve local config yaklaşımı.
+- [x] İlk yönetici kurulum/giriş iskeleti.
+- [x] FTP deploy workflow başlangıcı.
+- [ ] Canlı PHP/PDO/HTTPS/dosya izinlerini doğrula.
+- [ ] İlk admin kurulduktan sonra `web/admin/setup.php` dosyasını main dalından sil.
+- [ ] Workflow başarılı mı ve doğru dizine mi gönderiyor doğrula.
+- [ ] Kurulum sonrası yedek al.
+
+### Aşama 1 — Admin panelini tamamla
+- [ ] Admin giriş/çıkış ve oturum testleri.
+- [ ] MFA, rol/izin sistemi, admin yönetimi.
+- [ ] Kullanıcı detayları ve moderasyon aksiyonları.
+- [ ] Şikâyet iş akışı ve audit log ekranı.
+- [ ] Ayarları güvenli güncelleme.
+- [ ] Mobil admin testleri.
+
+### Aşama 2 — Üyelik
+- [ ] Kayıt, doğrulama, giriş/çıkış.
+- [ ] Parola sıfırlama/kurtarma.
+- [ ] Profil oluşturma/düzenleme.
+- [ ] Hesap dondurma/silme.
+- [ ] API ve otomatik testler.
+
+### Aşama 3 — Profil/keşfet
+- [ ] Fotoğraf yükleme ve moderasyon.
+- [ ] İlgi alanları ve tercihleri.
+- [ ] Keşfet, filtreler, yaklaşık konum.
+- [ ] Beğeni ve karşılıklı eşleşme.
+- [ ] Engelleme/görünürlük kuralları.
+
+### Aşama 4 — Mesaj/bildirim
+- [ ] Eşleşme sonrası sohbet.
+- [ ] Mesajlaşma ve sayfalama.
+- [ ] Spam/taciz bildirimi.
+- [ ] Uygulama içi bildirim.
+- [ ] Push bildirim kararı ve entegrasyonu.
+
+### Aşama 5 — Güvenli yayın
+- [ ] KVKK metinleri, gizlilik ve kullanım koşulları.
+- [ ] Güvenlik ve performans testleri.
+- [ ] Yedekleme/geri yükleme tatbikatı.
+- [ ] İzleme, hata raporlama ve alarm.
+- [ ] Kapalı beta, geri bildirim ve düzeltme.
+- [ ] Üretim yayını.
+
+### Aşama 6 — Ölçek ve gelir
+- [ ] Kullanıcı geri bildirimine göre iyileştirme.
+- [ ] Premium özellikleri temel ürün güvenliğinden sonra planla.
+- [ ] Ödeme/abonelik entegrasyonunu hukuki ve teknik inceleme sonrası yap.
+- [ ] Gizliliği koruyan analitik/A-B testleri.
+- [ ] İhtiyaca göre cache, kuyruk ve ayrı medya depolama.
+
+## 12. Test ve yayın standardı
+Her özellikte başarılı, hatalı veri, yetkisiz erişim, mobil/tarayıcı, veri bütünlüğü ve tekrar istek senaryoları test edilir. Loglarda parola/token/hassas veri aranır. Kodun commit edilmesi veya workflow'un başlaması canlı dağıtım başarısı demek değildir. Özellik ancak test ve ortam doğrulaması sonrası tamamlandı işaretlenir.
+
+## 13. Dağıtım ve operasyon
+- `main` üretim dağıtım dalı; geliştirme mümkünse ayrı branch.
+- FTP bilgileri yalnızca GitHub Actions Secrets'ta.
+- Workflow yalnızca `web/` gönderir; uzak dizini temizlemez.
+- `local.php`, loglar, kullanıcı yüklemeleri ve yedekler repoda tutulmaz.
+- Her migration öncesi yedek; deploy sonrası ana sayfa, admin login, API health smoke test.
+- Hata halinde workflow logu incelenir; körlemesine tekrar deploy yapılmaz.
+
+## 14. Netleştirilecek ürün kararları
+- Hedef kitle ve yaş sınırı.
+- İlk sürüm web mi, Android de dahil mi?
+- E-posta yanında telefon doğrulaması gerekli mi?
+- Profil alanları ve görünürlük seçenekleri.
+- Mesajlaşma yalnızca karşılıklı eşleşme sonrası mı? (Önerilen varsayılan: evet.)
+- Konumun kapsamı ve hassasiyeti.
+- Fotoğraf moderasyonu ve itiraz süreci.
+- Premium kapsamı/ödeme sağlayıcısı.
+- Hukuki metinler ve veri saklama süreleri.
+
+## 15. Çalışma kuralları
+1. Değişiklikten önce mevcut kod ve şema incelenir.
+2. Büyük işler küçük, geri alınabilir commit'lere bölünür.
+3. Her tablo için migration, indeks, ilişki ve silme davranışı planlanır.
+4. UI yanında API ve sunucu tarafı yetkilendirme tamamlanır.
+5. Gerçek kimlik bilgileri sohbete, koda veya commit'e yazılmaz.
+6. Her aşama sonunda bu dosyadaki durum güncellenir.
