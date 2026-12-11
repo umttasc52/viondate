@@ -1,11 +1,26 @@
 Options -Indexes
 DirectoryIndex index.php
+RewriteEngine On
+
+# Redirect browser GET/HEAD requests from .php to clean URLs.
+# POST requests remain on the PHP handler to preserve form submissions.
+RewriteCond %{THE_REQUEST} \\s/+(.+?)\\.php(?:[?\\s]) [NC]
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+RewriteRule ^(.+)\\.php$ $1 [R=301,L,NE]
+
+# The admin folder itself is the dashboard route.
+RewriteRule ^admin/?$ admin/index.php [END]
+
+# Resolve extensionless paths to matching PHP files, including future pages.
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.+?)/?$ $1.php [END]
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
-<FilesMatch "^\.(?!well-known/)">
+<FilesMatch "^\\.(?!well-known/)">
   Require all denied
 </FilesMatch>
