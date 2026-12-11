@@ -58,8 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yönetici Girişi — AraçBaşı</title><link rel="stylesheet" href="../assets/css/base.css?v=<?=rawurlencode(site_css_version())?>">
-<link rel="stylesheet" href="../assets/css/auth.css?v=<?=rawurlencode(site_css_version())?>">
-<link rel="stylesheet" href="../assets/css/navigation.css?v=<?=rawurlencode(site_css_version())?>"></head><body class="auth-page">
+<link rel="stylesheet" href="../assets/css/auth.css?v=<?=rawurlencode(site_css_version())?>"></head><body class="auth-page">
 <header class="auth-header"><a class="brand" href="../"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a></header>
 <main class="auth-main"><section class="auth-card"><span class="section-kicker">GÜVENLİ YÖNETİM</span><h1>Yönetici girişi</h1><p class="auth-intro">Bu alan yalnızca ayrı yönetici hesabı olan kişilere açıktır.</p>
 <?php if(isset($_GET['created'])):?><div class="account-details">İlk yönetici oluşturuldu. Şimdi giriş yapabilirsin.</div><?php endif;?>
