@@ -2,6 +2,8 @@
 declare(strict_types=1);
 require __DIR__ . '/guard.php';
 $pdo = auth_db();
+$adminBase = rtrim(dirname(dirname(str_replace('\\\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '/aracbasi/admin/index.php')))), '/');
+$adminUrl = rtrim($adminBase, '/') . '/admin';
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!auth_verify_csrf()) {
@@ -15,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $version = bin2hex(random_bytes(12));
         $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES ('css_version', :version) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)");
         $stmt->execute(['version' => $version]);
-        header('Location: admin?css_refreshed=1', true, 303);
+        header('Location: ' . $adminUrl . '?css_refreshed=1', true, 303);
         exit;
     } else {
         $id = filter_input(INPUT_POST, 'listing_id', FILTER_VALIDATE_INT);
@@ -26,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $stmt = $pdo->prepare("UPDATE listings SET status=:status, published_at=CASE WHEN :published='published' THEN COALESCE(published_at,NOW()) ELSE published_at END WHERE id=:id");
             $stmt->execute(['status'=>$action,'published'=>$action,'id'=>$id]);
-            header('Location: admin?updated=1', true, 303); exit;
+            header('Location: ' . $adminUrl . '?updated=1', true, 303); exit;
         }
     }
 }
