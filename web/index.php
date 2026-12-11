@@ -26,13 +26,13 @@ $categories = [
   <meta name="description" content="AraçBaşı'nda vasıta, emlak, elektronik ve ikinci el ilanlarını keşfet. İlan vermek ücretsiz.">
   <title>AraçBaşı — Ücretsiz İlan Platformu</title>
   <link rel="stylesheet" href="assets/css/site.css">
-  <script src="/assets/js/site.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
 </head>
 <body>
   <div class="topline"><div class="container topline-inner"><span>AraçBaşı'nda ilan vermek ücretsiz.</span><div><a href="#nasil-calisir">Nasıl çalışır?</a><a href="admin">Yönetim</a></div></div></div>
   <header class="header">
     <div class="container header-inner">
-      <a class="brand" href="/" aria-label="AraçBaşı ana sayfa"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a>
+      <a class="brand" href="./" aria-label="AraçBaşı ana sayfa"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a>
       <nav class="main-nav" aria-label="Ana menü">
         <a href="#kategoriler">Kategoriler</a>
         <a href="#ilanlar">Son İlanlar</a>
@@ -117,8 +117,10 @@ $categories = [
   </main>
 
   <footer class="footer">
-    <div class="container footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a><p>Herkes için ücretsiz ilan platformu.</p><span>© <?= date('Y') ?> AraçBaşı</span></div>
+    <div class="container footer-inner"><a class="brand footer-brand" href="./"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a><p>Herkes için ücretsiz ilan platformu.</p><span>© <?= date('Y') ?> AraçBaşı</span></div>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <?php require __DIR__ . '/includes/bottom-nav.php'; ?>
+
 </body>
 </html>
