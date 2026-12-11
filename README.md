@@ -14,16 +14,15 @@
 ## Depo düzeni
 
 - `android/`, `lib/`, `pubspec.yaml`, `module.toml` — Flutter projesinin kökü. CodeAssist'te doğrudan bu repo kökünü aç.
-- `web/` — Canlı web sitesi, yönetim paneli, PHP API ve web varlıkları. FTP ile yalnızca bu klasör yayınlanır.
-- `database/` — MySQL şeması ve veritabanı notları.
-- `docs/` — Mimari ve geliştirme belgeleri.
+- `web/` — Canlı web sitesi, yönetim paneli, PHP API, veritabanı notları ve web varlıkları. FTP ile yalnızca bu klasör yayınlanır.
+- `web/database/` — MySQL şeması ve veritabanı notları.
 - `.github/workflows/deploy.yml` — Sadece `web/**` değişikliklerinde cPanel'e FTP dağıtımı.
 
 ## Geliştirme akışı
 
 1. CodeAssist'te `umttasc52/AracBasi` reposunu klonla ve repo kökünü Flutter projesi olarak aç.
 2. Flutter kaynak kodunu `lib/` altında geliştir.
-3. Web sitesi ve yönetim panelini `web/` altında geliştir.
+3. Web sitesi, yönetim paneli, API ve veritabanı dosyalarını `web/` altında geliştir.
 4. Değişiklikleri `main` dalına gönder.
 5. Yalnızca `web/` içindeki değişiklikler FTP workflow'unu çalıştırır. Flutter dosyaları FTP ile sunucuya gönderilmez.
 
@@ -35,6 +34,6 @@ GitHub Actions Secrets:
 - `FTP_PASSWORD`
 - `FTP_SERVER_DIR`
 
-`FTP_SERVER_DIR`, web sitesinin sunucudaki kök dizini olmalıdır (ör. cPanel'de `public_html/`). Workflow `web/` içeriğini bu dizine gönderir. İlk canlı dağıtımdan önce bu hedef dizini doğrula.
+`FTP_SERVER_DIR`, web sitesinin sunucudaki kök dizini olmalıdır. Workflow `web/` içeriğini bu dizine gönderir. İlk canlı dağıtımdan önce bu hedef dizini doğrula.
 
 Yönetim paneli, kimlik doğrulama ve sunucu tarafı yetkilendirme eklenene kadar kapalı bir hazırlık ekranıdır.
