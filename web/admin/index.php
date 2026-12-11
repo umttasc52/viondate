@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $stmt = $pdo->prepare("UPDATE listings SET status=:status, published_at=CASE WHEN :published='published' THEN COALESCE(published_at,NOW()) ELSE published_at END WHERE id=:id");
             $stmt->execute(['status'=>$action,'published'=>$action,'id'=>$id]);
-            header('Location: ./?updated=1', true, 303); exit;
+            header('Location: admin?updated=1', true, 303); exit;
         }
     }
 }
@@ -31,7 +31,7 @@ function h($v): string { return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AraçBaşı Yönetim</title><link rel="stylesheet" href="../assets/css/site.css"><style>
 .admin-wrap{width:min(1180px,calc(100% - 32px));margin:36px auto}.admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.admin-top h1{margin:0;font:800 28px Manrope,sans-serif}.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}.admin-stat,.admin-table-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}.admin-stat span{display:block;color:var(--muted);font-size:12px}.admin-stat strong{display:block;margin-top:8px;font-size:25px}.admin-table-wrap{overflow:auto;padding:0}.admin-table{width:100%;border-collapse:collapse;min-width:760px;font-size:13px}.admin-table th,.admin-table td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--line)}.admin-table th{background:#f7f9fc;color:#66738a}.admin-actions{display:flex;gap:7px}.admin-actions button{border:0;border-radius:6px;padding:7px 9px;cursor:pointer;font-weight:700}.approve{background:#e7f7ef;color:#147a50}.reject{background:#fff0f0;color:#a53d3d}.admin-muted{color:#8190a5}.admin-logout{color:var(--blue);font-weight:700;font-size:13px}@media(max-width:700px){.admin-stats{grid-template-columns:repeat(2,1fr)}.admin-top h1{font-size:22px}}
 </style></head><body class="auth-page"><main class="admin-wrap">
-<div class="admin-top"><div><span class="section-kicker">ARAÇBAŞI YÖNETİM</span><h1>Merhaba, <?=h($_SESSION['admin_name']??'Yönetici')?></h1></div><form method="post" action="logout"><input type="hidden" name="csrf_token" value="<?=h(auth_csrf_token())?>"><button class="admin-logout" style="border:0;background:none;cursor:pointer">Güvenli çıkış</button></form></div>
+<div class="admin-top"><div><span class="section-kicker">ARAÇBAŞI YÖNETİM</span><h1>Merhaba, <?=h($_SESSION['admin_name']??'Yönetici')?></h1></div><form method="post" action="admin/logout"><input type="hidden" name="csrf_token" value="<?=h(auth_csrf_token())?>"><button class="admin-logout" style="border:0;background:none;cursor:pointer">Güvenli çıkış</button></form></div>
 <?php if($error!==''):?><div class="auth-alert"><?=h($error)?></div><?php endif;?>
 <?php if(isset($_GET['updated'])):?><div class="account-details" style="margin-bottom:16px">İlan durumu güncellendi.</div><?php endif;?>
 <div class="admin-stats"><?php foreach(['Kullanıcı'=>$stats['users'],'Toplam ilan'=>$stats['listings'],'Onay bekleyen'=>$stats['pending'],'Yayındaki ilan'=>$stats['published']] as $label=>$value):?><div class="admin-stat"><span><?=h($label)?></span><strong><?=number_format($value,0,',','.')?></strong></div><?php endforeach;?></div>
