@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Remove one-time installer and obsolete role migration. Database check remains the fallback lock.
                 @unlink(__FILE__);
                 @unlink(__DIR__ . '/../database/admin-migration.sql');
-                header('Location: /admin/login?created=1', true, 303);
+                header('Location: ./login?created=1', true, 303);
                 exit;
             }
         } catch (Throwable $e) {
