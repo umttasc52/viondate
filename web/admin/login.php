@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['admin_id'] = (int)$admin['id'];
                 $_SESSION['admin_name'] = $admin['name'];
                 unset($_SESSION['csrf_token']);
-                header('Location: ./, true, 303);
+                header('Location: ' . $adminUrl, true, 303);
                 exit;
             }
         } catch (Throwable $e) {
