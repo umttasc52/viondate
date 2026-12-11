@@ -2,27 +2,29 @@
 
 Ücretsiz ilan platformu. Tüm kullanıcılar temel özellikleri ücretsiz kullanır; yalnızca isteğe bağlı gönüllü bağış desteği bulunur.
 
-## Teknoloji kararı
+## Teknoloji
 
-- **Android uygulaması:** Flutter / Dart
+- **Android uygulaması:** Flutter / Dart (CodeAssist IDE)
 - **Web sitesi:** PHP + HTML + CSS + JavaScript
 - **API:** PHP
 - **Veritabanı:** MySQL
 - **Sunucu:** cPanel
 - **Dağıtım:** GitHub Actions üzerinden FTP
 
-Mobil uygulama ve web sitesi aynı PHP API'sini kullanır. Böylece ilanlar, kullanıcılar ve favoriler iki platformda ortak veritabanında tutulur.
+Mobil uygulama ve web sitesi aynı PHP API'sini kullanacak. Böylece ilanlar, kullanıcılar ve favoriler iki platformda ortak veritabanında tutulacak.
 
 ## Proje klasörleri
 
-- `mobile/` — CodeAssist ile oluşturulacak Flutter uygulaması
+- `mobile/` — CodeAssist'te oluşturduğun Flutter projesinin repodaki kopyası
 - `server/` — PHP web sitesi ve API
 - `database/` — MySQL şeması ve veritabanı notları
 - `docs/` — Mimari ve geliştirme belgeleri
 - `.github/workflows/` — test ve dağıtım otomasyonları
 
-## Geliştirme
+## CodeAssist ile çalışma
 
-Önce mobil uygulamanın temel Flutter projesi oluşturulacak. Ardından PHP API ve MySQL şeması hazırlanacak. FTP dağıtımı, gerçek proje klasörleri hazır olduğunda yalnızca yayınlanması gereken dosyaları gönderecek şekilde güncellenecek.
+CodeAssist'te mevcut projeyi açarken repodaki `mobile/` klasörünü proje kökü olarak kullan. Flutter kaynak kodu `mobile/lib/main.dart` dosyasındadır. Değişiklik yapmadan önce GitHub'dan güncel `main` dalını al; sonra değişikliklerini commit ve push et.
 
-> FTP test workflow'u şu an yalnızca bağlantıyı sınamak içindir; gerçek site dosyalarını yayınlamaz.
+## Dağıtım notu
+
+FTP workflow'u şu an yalnızca bağlantı testi içindir ve `.deploy-test/` klasörünü ayrı bir test dizinine gönderir. Gerçek PHP web/API dosyaları hazır olduğunda canlı yayın workflow'u ayrıca yapılandırılacak.
