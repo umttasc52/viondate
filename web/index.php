@@ -1,2 +1,5 @@
 <?php
-declare(strict_types=1); header('Location: /admin/',true,302); exit;
+declare(strict_types=1);
+$script=str_replace('\\\\','/',(string)($_SERVER['SCRIPT_NAME']??'/index.php'));
+$base=rtrim(dirname($script),'/');if($base==='/'||$base==='.')$base='';
+header('Location: '.$base.'/admin/',true,302);exit;
