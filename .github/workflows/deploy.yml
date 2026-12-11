@@ -1,33 +1,41 @@
-name: FTP Deploy Test
+name: Deploy AracBasi Web to cPanel
 
 on:
   push:
     branches:
       - main
     paths:
-      - ".deploy-test/**"
-      - ".github/workflows/deploy.yml"
+      - "web/**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: aracbasi-web-deploy
+  cancel-in-progress: true
+
 jobs:
-  ftp-test:
-    name: Upload isolated FTP test file
+  deploy-web:
+    name: Deploy web/ to cPanel with FTP
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Upload test folder only
+      - name: Check deployment directory
+        run: |
+          test -f web/index.php
+          test -f web/.htaccess
+
+      - name: Upload only web folder
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftp
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}aracbasi-deploy-test/
-          local-dir: ./.deploy-test/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          local-dir: ./web/
           dangerous-clean-slate: false
-          log-level: verbose
+          log-level: standard
