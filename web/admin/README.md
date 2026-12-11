@@ -1,26 +1,26 @@
 # AraçBaşı yönetim paneli
 
-## Kurulum
+## İlk kurulum
 
-1. `../database/admin-migration.sql` dosyasını phpMyAdmin üzerinden `sev1d0store_aracbasi` veritabanında bir kez çalıştır.
-2. Normal kayıt sayfasından kendi yönetici hesabını oluştur.
-3. phpMyAdmin SQL ekranında yalnızca kendi e-posta adresini kullanarak hesabını yönetici yap:
+1. Site veritabanı bağlantısı yapılandırılmış ve ana şema kurulmuş olmalı.
+2. Tarayıcıdan `/admin/setup.php` adresini aç.
+3. İlk yönetici adını, e-postasını ve en az 12 karakterli güçlü şifresini oluştur.
+4. Başarılı işlemden sonra `setup.php` ve eski rol migration dosyası otomatik silinmeye çalışılır. Silme izni olmasa bile veritabanında yönetici bulunduğu için kurulum tekrar açılamaz.
+5. `/admin/login.php` adresinden yönetici girişi yap.
 
-```sql
-UPDATE users
-SET role = 'admin'
-WHERE email = 'SENIN_EPOSTA_ADRESIN'
-LIMIT 1;
-```
+## Hesap ayrımı ve güvenlik
 
-4. `/admin/login.php` adresinden aynı e-posta ve şifreyle giriş yap.
+- Yönetici hesapları `admins` tablosunda tutulur; normal kullanıcıların `users` hesaplarından tamamen ayrıdır.
+- Normal kayıt ekranı yönetici hesabı oluşturamaz veya yetki yükseltemez.
+- İlk yönetici oluşturulduktan sonra kurulum kilitlenir. İlave yönetici ekleme bu ilk kurulum ekranından yapılamaz.
+- Her yönetim isteğinde yönetici hesabı ve aktif durumu veritabanından yeniden doğrulanır.
+- CSRF koruması, parola hashleme ve güvenli oturum yenileme kullanılır.
 
-## Özellikler
+## Mevcut özellikler
 
-- Yönetici rolü veritabanından doğrulanır; normal kullanıcılar panele giremez.
 - Kullanıcı ve ilan sayaçları.
 - Son 100 ilanı görüntüleme.
 - İlan yayınlama ve reddetme.
-- CSRF korumalı yönetim işlemleri ve POST ile güvenli çıkış.
+- POST ile güvenli çıkış.
 
-İlk sürümde kullanıcı engelleme, kategori yönetimi, şikâyet yönetimi ve işlem kayıtları henüz bulunmaz. Canlı kullanıma açmadan önce bu modüller ve giriş denemesi sınırlaması eklenmelidir.
+Kullanıcı engelleme, kategori ve şikâyet yönetimi, işlem kayıtları ve giriş denemesi sınırlaması sonraki geliştirme aşamalarıdır.
