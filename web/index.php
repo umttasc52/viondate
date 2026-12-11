@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/includes/auth.php';
 
 $listings = [
     ['category' => 'Vasıta', 'title' => '2021 Model Temiz Aile Aracı', 'location' => 'Samsun / Atakum', 'price' => '845.000 TL', 'tag' => 'Vasıta', 'tone' => 'car'],
@@ -25,7 +26,7 @@ $categories = [
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="AraçBaşı'nda vasıta, emlak, elektronik ve ikinci el ilanlarını keşfet. İlan vermek ücretsiz.">
   <title>AraçBaşı — Ücretsiz İlan Platformu</title>
-  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/site.css?v=<?=rawurlencode(site_css_version())?>">
   <script src="assets/js/site.js" defer></script>
 </head>
 <body>
