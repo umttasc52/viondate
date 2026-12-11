@@ -62,4 +62,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <p class="auth-switch">Henüz hesabın yok mu? <a href="kayit">Ücretsiz kayıt ol</a></p>
 </section></main>
 <footer class="auth-footer">© <?= date('Y') ?> AraçBaşı · Ücretsiz ilan platformu</footer>
+<?php require __DIR__ . '/includes/bottom-nav.php'; ?>
 </body></html>
