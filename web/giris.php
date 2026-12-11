@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 auth_redirect('hesabim.php');
             }
         } catch (Throwable $e) {
-            error_log('AracBasi login error: ' . $e->getMessage());
+            error_log('AraçBaşı login error: ' . $e->getMessage());
             $error = 'Giriş şu anda tamamlanamadı. Lütfen daha sonra tekrar deneyin.';
         }
     }
@@ -45,10 +45,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!doctype html>
 <html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="AracBasi hesabına giriş yap."><title>Giriş Yap — AracBasi</title>
+<meta name="description" content="AraçBaşı hesabına giriş yap."><title>Giriş Yap — AraçBaşı</title>
 <link rel="stylesheet" href="assets/css/site.css">
 </head><body class="auth-page">
-<header class="auth-header"><a class="brand" href="index.php"><span class="brand-mark">A</span><span>arac<span class="brand-accent">basi</span></span></a><a href="kayit.php">Aramıza yeni mi katılıyorsun? <strong>Kayıt ol</strong></a></header>
+<header class="auth-header"><a class="brand" href="index.php"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a><a href="kayit.php">Aramıza yeni mi katılıyorsun? <strong>Kayıt ol</strong></a></header>
 <main class="auth-main"><section class="auth-card">
 <a class="auth-back" href="index.php">← Ana sayfaya dön</a>
 <span class="section-kicker">TEKRAR HOŞ GELDİN</span><h1>Hesabına giriş yap</h1><p class="auth-intro">İlanlarını ve hesap bilgilerini yönetmek için giriş yap.</p>
@@ -61,5 +61,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </form>
 <p class="auth-switch">Henüz hesabın yok mu? <a href="kayit.php">Ücretsiz kayıt ol</a></p>
 </section></main>
-<footer class="auth-footer">© <?= date('Y') ?> AracBasi · Ücretsiz ilan platformu</footer>
+<footer class="auth-footer">© <?= date('Y') ?> AraçBaşı · Ücretsiz ilan platformu</footer>
 </body></html>
