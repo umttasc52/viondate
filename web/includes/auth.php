@@ -22,6 +22,28 @@ function auth_db(): PDO {
     return $pdo;
 }
 
+function site_css_version(): string {
+    static $version = null;
+    if ($version !== null) {
+        return $version;
+    }
+    try {
+        $pdo = auth_db();
+        $pdo->exec("CREATE TABLE IF NOT EXISTS site_settings (
+            setting_key VARCHAR(100) NOT NULL PRIMARY KEY,
+            setting_value VARCHAR(255) NOT NULL,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $pdo->exec("INSERT IGNORE INTO site_settings (setting_key, setting_value) VALUES ('css_version', '1')");
+        $stmt = $pdo->query("SELECT setting_value FROM site_settings WHERE setting_key='css_version' LIMIT 1");
+        $version = (string)($stmt->fetchColumn() ?: '1');
+    } catch (Throwable $e) {
+        error_log('AraçBaşı CSS version: ' . $e->getMessage());
+        $version = '1';
+    }
+    return $version;
+}
+
 function auth_csrf_token(): string {
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
