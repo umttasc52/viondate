@@ -1,2 +1,0 @@
-AracBasi FTP deployment test
-If you can read this file on the server, GitHub Actions FTP deployment succeeded.
