@@ -3,10 +3,10 @@
 ## İlk kurulum
 
 1. Site veritabanı bağlantısı yapılandırılmış ve ana şema kurulmuş olmalı.
-2. Tarayıcıdan `/admin/setup.php` adresini aç.
+2. Tarayıcıdan `/admin/setup` adresini aç.
 3. İlk yönetici adını, e-postasını ve en az 12 karakterli güçlü şifresini oluştur.
 4. Başarılı işlemden sonra `setup.php` ve eski rol migration dosyası otomatik silinmeye çalışılır. Silme izni olmasa bile veritabanında yönetici bulunduğu için kurulum tekrar açılamaz.
-5. `/admin/login.php` adresinden yönetici girişi yap.
+5. `/admin/login` adresinden yönetici girişi yap.
 
 ## Hesap ayrımı ve güvenlik
 
