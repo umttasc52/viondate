@@ -1,11 +1,43 @@
 <?php
 declare(strict_types=1);
-http_response_code(503);
-?><!doctype html>
-<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AracBasi Yönetim Paneli</title>
-<body style="font-family:system-ui;max-width:680px;margin:12vh auto;padding:24px;color:#202a3a">
-<h1>AracBasi Yönetim Paneli</h1>
-<p>Yönetim paneli hazırlanıyor. Giriş ve yetkilendirme sistemi tamamlanmadan yönetim işlevleri açılmayacaktır.</p>
-<p><a href="/">Ana sayfaya dön</a></p>
-</body></html>
+require __DIR__ . '/../includes/auth.php';
+if (empty($_SESSION['admin_id'])) { header('Location: login.php', true, 303); exit; }
+$pdo = auth_db();
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!auth_verify_csrf()) {
+        $error = 'Oturum doğrulaması başarısız.';
+    } else {
+        $id = filter_input(INPUT_POST, 'listing_id', FILTER_VALIDATE_INT);
+        $action = (string)($_POST['action'] ?? '');
+        $allowed = ['published','rejected','archived'];
+        if (!$id || !in_array($action, $allowed, true)) {
+            $error = 'Geçersiz işlem.';
+        } else {
+            $stmt = $pdo->prepare("UPDATE listings SET status=:status, published_at=CASE WHEN :published='published' THEN COALESCE(published_at,NOW()) ELSE published_at END WHERE id=:id");
+            $stmt->execute(['status'=>$action,'published'=>$action,'id'=>$id]);
+            header('Location: index.php?updated=1', true, 303); exit;
+        }
+    }
+}
+$stats = [
+ 'users'=>(int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn(),
+ 'listings'=>(int)$pdo->query('SELECT COUNT(*) FROM listings')->fetchColumn(),
+ 'pending'=>(int)$pdo->query("SELECT COUNT(*) FROM listings WHERE status='pending'")->fetchColumn(),
+ 'published'=>(int)$pdo->query("SELECT COUNT(*) FROM listings WHERE status='published'")->fetchColumn(),
+];
+$listings = $pdo->query("SELECT l.id,l.title,l.city,l.price,l.status,l.created_at,u.name AS seller,c.name AS category FROM listings l JOIN users u ON u.id=l.user_id JOIN categories c ON c.id=l.category_id ORDER BY FIELD(l.status,'pending','published','rejected','sold','archived'),l.created_at DESC LIMIT 100")->fetchAll();
+function h($v): string { return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8'); }
+?>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AraçBaşı Yönetim</title><link rel="stylesheet" href="../assets/css/site.css"><style>
+.admin-wrap{width:min(1180px,calc(100% - 32px));margin:36px auto}.admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.admin-top h1{margin:0;font:800 28px Manrope,sans-serif}.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}.admin-stat,.admin-table-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}.admin-stat span{display:block;color:var(--muted);font-size:12px}.admin-stat strong{display:block;margin-top:8px;font-size:25px}.admin-table-wrap{overflow:auto;padding:0}.admin-table{width:100%;border-collapse:collapse;min-width:760px;font-size:13px}.admin-table th,.admin-table td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--line)}.admin-table th{background:#f7f9fc;color:#66738a}.admin-actions{display:flex;gap:7px}.admin-actions button{border:0;border-radius:6px;padding:7px 9px;cursor:pointer;font-weight:700}.approve{background:#e7f7ef;color:#147a50}.reject{background:#fff0f0;color:#a53d3d}.admin-muted{color:#8190a5}.admin-logout{color:var(--blue);font-weight:700;font-size:13px}@media(max-width:700px){.admin-stats{grid-template-columns:repeat(2,1fr)}.admin-top h1{font-size:22px}}
+</style></head><body class="auth-page"><main class="admin-wrap">
+<div class="admin-top"><div><span class="section-kicker">ARAÇBAŞI YÖNETİM</span><h1>Merhaba, <?=h($_SESSION['admin_name']??'Yönetici')?></h1></div><form method="post" action="logout.php"><input type="hidden" name="csrf_token" value="<?=h(auth_csrf_token())?>"><button class="admin-logout" style="border:0;background:none;cursor:pointer">Güvenli çıkış</button></form></div>
+<?php if($error!==''):?><div class="auth-alert"><?=h($error)?></div><?php endif;?>
+<?php if(isset($_GET['updated'])):?><div class="account-details" style="margin-bottom:16px">İlan durumu güncellendi.</div><?php endif;?>
+<div class="admin-stats"><?php foreach(['Kullanıcı'=>$stats['users'],'Toplam ilan'=>$stats['listings'],'Onay bekleyen'=>$stats['pending'],'Yayındaki ilan'=>$stats['published']] as $label=>$value):?><div class="admin-stat"><span><?=h($label)?></span><strong><?=number_format($value,0,',','.')?></strong></div><?php endforeach;?></div>
+<h2>İlan yönetimi</h2><p class="admin-muted">Son 100 ilan. Onay bekleyen ilanları yayınlayabilir veya reddedebilirsin.</p>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>İlan</th><th>Satıcı</th><th>Kategori</th><th>Konum</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
+<?php foreach($listings as $item):?><tr><td><strong><?=h($item['title'])?></strong><br><small><?=h($item['price']??'Fiyat belirtilmedi')?></small></td><td><?=h($item['seller'])?></td><td><?=h($item['category'])?></td><td><?=h($item['city'])?></td><td><?=h($item['status'])?></td><td><form class="admin-actions" method="post"><input type="hidden" name="csrf_token" value="<?=h(auth_csrf_token())?>"><input type="hidden" name="listing_id" value="<?=(int)$item['id']?>"><button class="approve" name="action" value="published">Yayınla</button><button class="reject" name="action" value="rejected">Reddet</button></form></td></tr><?php endforeach;?>
+<?php if(!$listings):?><tr><td colspan="6">Henüz ilan bulunmuyor.</td></tr><?php endif;?></tbody></table></div>
+</main></body></html>
