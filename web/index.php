@@ -23,16 +23,16 @@ $categories = [
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AracBasi'nda vasıta, emlak, elektronik ve ikinci el ilanlarını keşfet. İlan vermek ücretsiz.">
-  <title>AracBasi — Ücretsiz İlan Platformu</title>
+  <meta name="description" content="AraçBaşı'nda vasıta, emlak, elektronik ve ikinci el ilanlarını keşfet. İlan vermek ücretsiz.">
+  <title>AraçBaşı — Ücretsiz İlan Platformu</title>
   <link rel="stylesheet" href="/assets/css/site.css">
   <script src="/assets/js/site.js" defer></script>
 </head>
 <body>
-  <div class="topline"><div class="container topline-inner"><span>AracBasi'nda ilan vermek ücretsiz.</span><div><a href="#nasil-calisir">Nasıl çalışır?</a><a href="/admin/">Yönetim</a></div></div></div>
+  <div class="topline"><div class="container topline-inner"><span>AraçBaşı'nda ilan vermek ücretsiz.</span><div><a href="#nasil-calisir">Nasıl çalışır?</a><a href="/admin/">Yönetim</a></div></div></div>
   <header class="header">
     <div class="container header-inner">
-      <a class="brand" href="/" aria-label="AracBasi ana sayfa"><span class="brand-mark">A</span><span>arac<span class="brand-accent">basi</span></span></a>
+      <a class="brand" href="/" aria-label="AraçBaşı ana sayfa"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a>
       <nav class="main-nav" aria-label="Ana menü">
         <a href="#kategoriler">Kategoriler</a>
         <a href="#ilanlar">Son İlanlar</a>
@@ -51,7 +51,7 @@ $categories = [
         <div class="hero-copy">
           <span class="eyebrow"><span class="eyebrow-dot"></span> YENİ NESİL ÜCRETSİZ İLAN PLATFORMU</span>
           <h1>Aradığın burada,<br><span>aradığın kadar kolay.</span></h1>
-          <p>İhtiyacını bul, kullanmadığını değerlendir. AracBasi'nda ilan vermek de aramak da ücretsiz.</p>
+          <p>İhtiyacını bul, kullanmadığını değerlendir. AraçBaşı'nda ilan vermek de aramak da ücretsiz.</p>
         </div>
         <div class="search-panel" role="search">
           <div class="search-tabs"><span class="active">Tüm İlanlar</span><span>Satılık</span><span>Kiralık</span></div>
@@ -108,7 +108,7 @@ $categories = [
     </section>
 
     <section class="free-banner" id="ilan-ver">
-      <div class="container free-banner-inner"><div><span class="section-kicker">ÜCRETSİZ VE KOLAY</span><h2>Sen de ilanını paylaş.</h2><p>AracBasi'nda ilan vermek için ücretli paket veya zorunlu üyelik yok.</p></div><a href="kayit.php" class="banner-button">Ücretsiz İlan Ver <span>→</span></a></div>
+      <div class="container free-banner-inner"><div><span class="section-kicker">ÜCRETSİZ VE KOLAY</span><h2>Sen de ilanını paylaş.</h2><p>AraçBaşı'nda ilan vermek için ücretli paket veya zorunlu üyelik yok.</p></div><a href="kayit.php" class="banner-button">Ücretsiz İlan Ver <span>→</span></a></div>
     </section>
 
     <section class="section how-section" id="nasil-calisir">
@@ -117,7 +117,7 @@ $categories = [
   </main>
 
   <footer class="footer">
-    <div class="container footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark">A</span><span>arac<span class="brand-accent">basi</span></span></a><p>Herkes için ücretsiz ilan platformu.</p><span>© <?= date('Y') ?> AracBasi</span></div>
+    <div class="container footer-inner"><a class="brand footer-brand" href="/"><span class="brand-mark">A</span><span>Araç<span class="brand-accent">Başı</span></span></a><p>Herkes için ücretsiz ilan platformu.</p><span>© <?= date('Y') ?> AraçBaşı</span></div>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
