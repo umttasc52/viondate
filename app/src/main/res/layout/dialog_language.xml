@@ -22,73 +22,19 @@
         android:textColor="#AAA3BE"
         android:textSize="13sp" />
 
-    <LinearLayout
-        android:id="@+id/englishOption"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:layout_marginTop="22dp"
-        android:background="@drawable/bg_language_option"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:clickable="true"
-        android:focusable="true">
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:fillViewport="false"
+        android:overScrollMode="never">
 
-        <TextView
-            android:layout_width="0dp"
+        <LinearLayout
+            android:id="@+id/languageOptions"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/language_english"
-            android:textColor="#F7F3FF"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/englishCheck"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:gravity="center"
-            android:text="✓"
-            android:textColor="#211735"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:background="@drawable/bg_language_check" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/turkishOption"
-        android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:layout_marginTop="10dp"
-        android:background="@drawable/bg_language_option"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:clickable="true"
-        android:focusable="true">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/language_turkish"
-            android:textColor="#F7F3FF"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/turkishCheck"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:gravity="center"
-            android:text="✓"
-            android:textColor="#211735"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:background="@drawable/bg_language_check" />
-    </LinearLayout>
+            android:orientation="vertical" />
+    </ScrollView>
 
     <LinearLayout
         android:layout_width="match_parent"
