@@ -122,9 +122,9 @@ admin_header('Dil Yönetimi');
     <p>ISO dil kodu kullan. Bölgesel dil için <code>pt-br</code> veya <code>en-gb</code> gibi kodlar girebilirsin.</p>
     <form method="post" class="language-create-form">
         <input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="action" value="add_language">
-        <label>Dil kodu<input name="language_code" maxlength="16" placeholder="es" pattern="[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})?" required></label>
-        <label>Dil adı<input name="language_name" maxlength="80" placeholder="Spanish" required></label>
-        <label>Yerel adı<input name="native_name" maxlength="80" placeholder="Español" required></label>
+        <label><span class="field-label">Dil kodu</span><input name="language_code" maxlength="16" placeholder="es" pattern="[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})?" required></label>
+        <label><span class="field-label">Dil adı</span><input name="language_name" maxlength="80" placeholder="Spanish" required></label>
+        <label><span class="field-label">Yerel adı</span><input name="native_name" maxlength="80" placeholder="Español" required></label>
         <button class="button language-submit" type="submit">+ Dil ekle</button>
     </form>
 </section>
@@ -134,8 +134,8 @@ admin_header('Dil Yönetimi');
     <p>Çeviri anahtarları tüm dillerde aynı olmalı. Önce İngilizce anahtarları oluştur, sonra diğer dillerde aynı anahtarı kullan.</p>
     <form method="post" class="translation-create-form">
         <input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="action" value="save_translation"><input type="hidden" name="language_id" value="<?=$selectedId?>">
-        <label>Çeviri anahtarı<input name="translation_key" maxlength="190" placeholder="welcome.title" required></label>
-        <label>Çeviri metni<textarea name="translation_value" rows="2" maxlength="10000" placeholder="Welcome to Viondate" required></textarea></label>
+        <label><span class="field-label">Çeviri anahtarı</span><input name="translation_key" maxlength="190" placeholder="welcome.title" required></label>
+        <label><span class="field-label">Çeviri metni</span><textarea name="translation_value" rows="2" maxlength="10000" placeholder="Welcome to Viondate" required></textarea></label>
         <button class="button" type="submit">Çeviriyi kaydet</button>
     </form>
     <?php if ($translations): ?><div class="translation-list">
