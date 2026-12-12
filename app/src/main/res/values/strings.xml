@@ -87,4 +87,16 @@
     <string name="next_step">Continue  →</string>
     <string name="finish_profile">Finish profile  ✓</string>
     <string name="have_account_login">Already have an account?  Sign in</string>
+    <string name="register_failed">Registration could not be completed. Please try again.</string>
+    <string name="verification_title">Verify your email</string>
+    <string name="verification_message">Enter the 6-digit code sent to your email address.</string>
+    <string name="verification_code_hint">6-digit code</string>
+    <string name="verify_button">Verify</string>
+    <string name="verification_invalid">Enter the 6-digit verification code.</string>
+    <string name="verification_failed">The code is invalid or expired. Please try again.</string>
+    <string name="email_verified_title">Email verified</string>
+    <string name="email_verified_message">Your email address has been verified.</string>
+    <string name="account_exists">This username or email address is already registered.</string>
+    <string name="email_service_unavailable">Email verification is not configured on the server yet.</string>
+    <string name="too_many_attempts">Too many attempts. Please try again later.</string>
 </resources>
