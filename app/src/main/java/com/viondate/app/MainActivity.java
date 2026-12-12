@@ -191,10 +191,26 @@ public class MainActivity extends Activity {
     private void refreshRemoteTranslations(String language, boolean recreateWhenReady) {
         NETWORK.execute(() -> {
             try {
+                JSONObject englishTranslations = new JSONObject();
+                if (!"en".equals(language)) {
+                    JSONObject englishResponse = new JSONObject(request("?action=translations&lang=en"));
+                    if (englishResponse.optBoolean("ok")) {
+                        JSONObject englishData = englishResponse.optJSONObject("translations");
+                        if (englishData != null) englishTranslations = englishData;
+                    }
+                }
+
                 JSONObject response = new JSONObject(request("?action=translations&lang=" + language));
                 if (!response.optBoolean("ok")) throw new JSONException("Translation API returned an error");
-                JSONObject translations = response.optJSONObject("translations");
-                if (translations == null) translations = new JSONObject();
+                JSONObject selectedTranslations = response.optJSONObject("translations");
+                if (selectedTranslations == null) selectedTranslations = new JSONObject();
+
+                JSONObject translations = new JSONObject(englishTranslations.toString());
+                Iterator<String> keys = selectedTranslations.keys();
+                while (keys.hasNext()) {
+                    String key = keys.next();
+                    translations.put(key, selectedTranslations.get(key));
+                }
                 prefs().edit().putString(TRANSLATIONS_CACHE_PREFIX + language, translations.toString()).apply();
 
                 JSONObject finalTranslations = translations;
