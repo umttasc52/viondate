@@ -27,4 +27,6 @@ return [
     'app.footer_note' => '18+  •  Safe  •  Made for you',
     'register.coming_soon' => 'The sign-up screen is coming in the next step.',
     'login.coming_soon' => 'The login screen is coming in the next step.',
+    'legal.terms' => 'Terms of Use',
+    'legal.privacy' => 'Privacy Policy',
 ];
