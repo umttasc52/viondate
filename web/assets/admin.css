@@ -22,3 +22,30 @@
 @media(max-width:380px){.admin-identity small{display:none}.admin-identity strong{max-width:75px;overflow:hidden;text-overflow:ellipsis}.tool-link,.tool-logout{font-size:10px;padding:8px}}
 
 .tool-css{border:1px solid #465078;border-radius:9px;padding:9px 12px;background:#252044;color:#e1d7ff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}.tool-css:hover{background:#342b5b;border-color:var(--accent)}.tool-css:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.tool-css.is-refreshed{background:#12342f;border-color:#24584d;color:#b6f3db}@media(max-width:760px){.tool-css{padding:9px 10px;font-size:11px}}
+
+/* Separate right-side administrator account menu */
+.shell{grid-template-columns:245px minmax(0,1fr) 230px}
+.main{max-width:none;min-width:0}
+.account-sidebar{position:sticky;top:0;height:100vh;background:#0c1220;border-left:1px solid var(--line);padding:28px 16px;display:flex;flex-direction:column;gap:22px}
+.account-heading h2{font-size:18px;margin:5px 0 0}
+.account-profile{display:grid;justify-items:center;gap:7px;padding:22px 10px;background:#141d30;border:1px solid var(--line);border-radius:14px;text-align:center}
+.account-profile .admin-avatar{width:52px;height:52px;font-size:20px}
+.account-profile strong{font-size:14px;max-width:100%;overflow-wrap:anywhere}
+.account-profile small{color:var(--muted);font-size:11px}
+.account-nav{display:grid;gap:9px}
+.account-nav a,.account-nav button{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#111a2b;color:#dce4f2;text-align:left;font:inherit;font-size:12px;text-decoration:none;cursor:pointer}
+.account-nav a span,.account-nav button span{width:18px;text-align:center;color:var(--accent);font-size:17px}
+.account-nav a:hover,.account-nav button:hover{background:#1a2740}
+.account-nav .account-logout{color:#ffc0c9;border-color:#603746}
+.account-nav .tool-css{color:#e1d7ff;border-color:#465078;background:#252044}
+.account-nav .tool-css.is-refreshed{background:#12342f;border-color:#24584d;color:#b6f3db}
+.account-note{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+.account-check,.account-toggle{display:none}
+@media(max-width:1100px){.shell{grid-template-columns:220px minmax(0,1fr) 205px}.account-sidebar{padding:22px 12px}.main{padding:28px 20px}}
+@media(max-width:760px){
+ .shell{display:block}.account-sidebar{position:fixed;right:0;top:0;bottom:0;width:min(82vw,290px);height:100dvh;transform:translateX(105%);transition:transform .22s ease;z-index:31;padding:76px 18px 20px;box-shadow:-18px 0 50px #0008}
+ .account-check{position:fixed;opacity:0;pointer-events:none}.account-toggle{display:block;position:fixed;z-index:50;right:14px;top:13px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#151f33;color:#f4f6fb;font-size:12px;font-weight:700;cursor:pointer}
+ .right-overlay{display:block;position:fixed;inset:0;background:#0009;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+ .account-check:checked~.shell .account-sidebar{transform:translateX(0)}.account-check:checked~.right-overlay{opacity:1;pointer-events:auto}
+ .main{padding:72px 14px 24px}.topbar{padding-right:105px}
+}
