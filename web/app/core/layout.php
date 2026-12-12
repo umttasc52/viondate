@@ -63,6 +63,7 @@ function admin_footer(): void {
             <div class="account-dropdown-user"><span class="admin-avatar">' . $initial . '</span><span><strong>' . $username . '</strong><small>Hesap</small></span></div>
             <nav class="account-nav">
                 <a href="' . $url('/admin/password.php') . '"><span>♧</span>Şifre değiştir</a>
+                <button class="tool-css" type="button" id="css-refresh"><span>⟳</span>CSS yenile</button>
                 <form method="post" action="' . $url('/admin/logout.php') . '">
                     <input type="hidden" name="_csrf" value="' . $csrf . '">
                     <button class="account-logout" type="submit"><span>↪</span>Çıkış yap</button>
@@ -84,6 +85,18 @@ function admin_footer(): void {
                 if (account) account.checked = false;
             }
         });
+        const refreshButton = document.getElementById("css-refresh");
+        if (refreshButton) {
+            refreshButton.addEventListener("click", function () {
+                document.querySelectorAll('link[rel="stylesheet"]').forEach(function (link) {
+                    const freshUrl = new URL(link.href, window.location.href);
+                    freshUrl.searchParams.set("v", String(Date.now()));
+                    link.href = freshUrl.toString();
+                });
+                refreshButton.innerHTML = "<span>✓</span> CSS yenilendi";
+                refreshButton.classList.add("is-refreshed");
+            });
+        }
     })();
     </script>
     </body></html>';
