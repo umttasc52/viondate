@@ -12,189 +12,58 @@
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingStart="25dp"
-        android:paddingTop="26dp"
+        android:paddingTop="30dp"
         android:paddingEnd="25dp"
-        android:paddingBottom="24dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:background="@drawable/bg_primary_button"
-                android:gravity="center"
-                android:text="V"
-                android:textColor="#211735"
-                android:textSize="25sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="11dp"
-                android:letterSpacing="0.17"
-                android:text="VIONDATE"
-                android:textColor="#FFFFFF"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_outline_button"
-                android:paddingStart="12dp"
-                android:paddingTop="7dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="7dp"
-                android:text="YENİ NESİL TANIŞMA"
-                android:textColor="#D8C7FF"
-                android:textSize="9sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+        android:paddingBottom="26dp">
 
         <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="330dp"
-            android:layout_marginTop="27dp"
-            android:background="@drawable/bg_hero_card">
+            android:layout_width="174dp"
+            android:layout_height="174dp"
+            android:background="@drawable/bg_orbit"
+            android:elevation="5dp">
 
-            <View
-                android:layout_width="210dp"
-                android:layout_height="210dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_orbit" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top|end"
-                android:layout_marginTop="30dp"
-                android:layout_marginEnd="29dp"
-                android:text="✦"
-                android:textColor="#E8C5FF"
-                android:textSize="24sp" />
-
-            <LinearLayout
-                android:layout_width="116dp"
+            <ImageView
+                android:layout_width="148dp"
                 android:layout_height="148dp"
-                android:layout_gravity="center_vertical|start"
-                android:layout_marginStart="27dp"
-                android:background="@drawable/bg_profile_card"
-                android:elevation="8dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:rotation="-9"
-                android:padding="10dp">
-
-                <TextView
-                    android:layout_width="76dp"
-                    android:layout_height="76dp"
-                    android:background="@drawable/bg_avatar_one"
-                    android:gravity="center"
-                    android:text="A"
-                    android:textColor="#FFFFFF"
-                    android:textSize="31sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Yeni insanlar"
-                    android:textColor="#332B42"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Yeni hikâyeler"
-                    android:textColor="#766B86"
-                    android:textSize="8sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="116dp"
-                android:layout_height="148dp"
-                android:layout_gravity="center_vertical|end"
-                android:layout_marginEnd="27dp"
-                android:background="@drawable/bg_profile_card"
-                android:elevation="10dp"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:rotation="9"
-                android:padding="10dp">
-
-                <TextView
-                    android:layout_width="76dp"
-                    android:layout_height="76dp"
-                    android:background="@drawable/bg_avatar_two"
-                    android:gravity="center"
-                    android:text="M"
-                    android:textColor="#FFFFFF"
-                    android:textSize="31sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Gerçek bağlar"
-                    android:textColor="#332B42"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Güzel başlangıçlar"
-                    android:textColor="#766B86"
-                    android:textSize="8sp" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="58dp"
-                android:layout_height="58dp"
                 android:layout_gravity="center"
-                android:background="@drawable/bg_heart"
-                android:elevation="15dp"
-                android:gravity="center"
-                android:text="♥"
-                android:textColor="#FFFFFF"
-                android:textSize="27sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|center_horizontal"
-                android:layout_marginBottom="20dp"
-                android:background="@drawable/bg_tag"
-                android:paddingStart="13dp"
-                android:paddingTop="7dp"
-                android:paddingEnd="13dp"
-                android:paddingBottom="7dp"
-                android:text="Bir eşleşme, yeni bir başlangıç"
-                android:textColor="#F2E9FF"
-                android:textSize="10sp" />
+                android:contentDescription="Viondate kalp V logosu"
+                android:src="@drawable/ic_viondate_mark" />
         </FrameLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="31dp"
+            android:layout_marginTop="3dp"
             android:gravity="center"
-            android:letterSpacing="0.04"
+            android:letterSpacing="0.035"
+            android:text="Viondate"
+            android:textColor="#FFF0FF"
+            android:textSize="39sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:letterSpacing="0.13"
+            android:text="GERÇEK İNSANLAR  •  GERÇEK BAĞLANTILAR"
+            android:textColor="#D7A9FF"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="58dp"
+            android:layout_height="3dp"
+            android:layout_marginTop="23dp"
+            android:background="@drawable/bg_primary_button" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="25dp"
+            android:gravity="center"
+            android:letterSpacing="0.10"
             android:text="BAĞ KURMANIN YENİ YOLU"
             android:textColor="#C6A9FF"
             android:textSize="10sp"
@@ -203,11 +72,10 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:gravity="center"
-            android:lineSpacingExtra="1dp"
-            android:text="Güzel bir tanışma,
-bir merhaba ile başlar."
+            android:lineSpacingExtra="2dp"
+            android:text="Güzel bir tanışma,\nbir merhaba ile başlar."
             android:textColor="#FFFFFF"
             android:textSize="29sp"
             android:textStyle="bold" />
@@ -223,11 +91,46 @@ bir merhaba ile başlar."
             android:textColor="#B8B4CA"
             android:textSize="13sp" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="23dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="♥  Yeni insanlar"
+                android:textColor="#E9D8FF"
+                android:textSize="11sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="✦  Gerçek eşleşme"
+                android:textColor="#E9D8FF"
+                android:textSize="11sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="✓  Güvenli ortam"
+                android:textColor="#E9D8FF"
+                android:textSize="11sp" />
+        </LinearLayout>
+
         <Button
             android:id="@+id/startButton"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="27dp"
+            android:layout_marginTop="28dp"
             android:background="@drawable/bg_primary_button"
             android:backgroundTint="@null"
             android:elevation="3dp"
