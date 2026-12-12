@@ -41,4 +41,24 @@
     <string name="password_required">Enter your password.</string>
     <string name="forgot_password_coming_soon">Password recovery will be available soon.</string>
     <string name="login_backend_coming_soon">The login service will be connected in the next stage.</string>
+    <string name="register_heading">Create your account</string>
+    <string name="register_subtitle">Your next meaningful connection starts here.</string>
+    <string name="name_label">YOUR NAME</string>
+    <string name="name_hint">How should we call you?</string>
+    <string name="birthday_label">DATE OF BIRTH</string>
+    <string name="birthday_hint">YYYY-MM-DD</string>
+    <string name="register_password_hint">At least 8 characters</string>
+    <string name="confirm_password_label">CONFIRM PASSWORD</string>
+    <string name="confirm_password_hint">Enter your password again</string>
+    <string name="register_terms">I agree to the Terms of Use and Privacy Policy.</string>
+    <string name="register_submit">Create account  →</string>
+    <string name="have_account">Already have an account?</string>
+    <string name="open_login">Sign in</string>
+    <string name="register_age_note">Viondate is for adults aged 18 and over.</string>
+    <string name="name_invalid">Enter a name with at least 2 characters.</string>
+    <string name="birthday_invalid">Enter a valid date. You must be at least 18.</string>
+    <string name="password_too_short">Password must be at least 8 characters.</string>
+    <string name="passwords_dont_match">Passwords do not match.</string>
+    <string name="terms_required">Please accept the Terms and Privacy Policy.</string>
+    <string name="register_backend_coming_soon">The registration service will be connected in the next stage.</string>
 </resources>
