@@ -34,7 +34,7 @@
     <string name="hide_password">GİZLE</string>
     <string name="forgot_password">Şifreni mi unuttun?</string>
     <string name="login_submit">Giriş yap  →</string>
-    <string name="no_account">Viondate'e yeni misin?</string>
+    <string name="no_account">Viondate\'e yeni misin?</string>
     <string name="create_account">Hesap oluştur</string>
     <string name="login_security_note">Bağlantıların. Alanın. Gizliliğin.</string>
     <string name="invalid_email">Geçerli bir e-posta adresi gir.</string>
