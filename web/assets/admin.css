@@ -169,3 +169,27 @@ td{color:#c4cede}
  .table-wrap{margin:0 -3px}
 }
 @media(max-width:380px){.stat{padding:13px}.stat strong{font-size:27px}.stat span{font-size:10px}.welcome h2{font-size:21px}}
+
+/* Mobile layout and content overflow corrections */
+html,body{max-width:100%;overflow-x:hidden}
+.shell,.main,.panel,.welcome,.stats{min-width:0;max-width:100%}
+.panel{overflow:hidden}
+.table-wrap{display:block;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.table-wrap table{min-width:650px}
+.panel>table{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden}
+.panel>table thead,.panel>table tbody{min-width:650px}
+@media(max-width:760px){
+ .main{width:100%;padding:72px 14px 28px;overflow:hidden}
+ .topbar{width:100%;padding-right:48px}
+ .page-heading{padding-left:48px;min-width:0}
+ .panel{width:100%;padding:18px 14px}
+ .table-wrap{margin:0}
+ .sidebar{width:min(82vw,300px);max-width:300px}
+ .nav-overlay{background:rgba(4,8,16,.58);backdrop-filter:blur(2px)}
+ .nav-check:checked~.shell .sidebar{box-shadow:22px 0 70px #000b}
+ .account-dropdown{max-width:calc(100vw - 28px)}
+}
+@media(max-width:420px){
+ .main{padding-left:11px;padding-right:11px}
+ .panel{padding:15px 11px}
+}
