@@ -8,180 +8,121 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingStart="25dp"
-        android:paddingTop="30dp"
-        android:paddingEnd="25dp"
-        android:paddingBottom="26dp">
-
-        <FrameLayout
-            android:layout_width="174dp"
-            android:layout_height="174dp"
-            android:background="@drawable/bg_orbit"
-            android:elevation="5dp">
-            <ImageView
-                android:layout_width="148dp"
-                android:layout_height="148dp"
-                android:layout_gravity="center"
-                android:contentDescription="@string/logo_description"
-                android:src="@drawable/ic_viondate_mark" />
-        </FrameLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:gravity="center"
-            android:letterSpacing="0.035"
-            android:text="Viondate"
-            android:textColor="#FFF0FF"
-            android:textSize="39sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/languageButton"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_outline_button"
-            android:backgroundTint="@null"
-            android:minHeight="0dp"
-            android:paddingStart="17dp"
-            android:paddingEnd="17dp"
-            android:text="@string/language_button"
-            android:textAllCaps="false"
-            android:textColor="#E6DFFF"
-            android:textSize="12sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:gravity="center"
-            android:letterSpacing="0.13"
-            android:text="@string/brand_tagline"
-            android:textColor="#D7A9FF"
-            android:textSize="9sp"
-            android:textStyle="bold" />
-
-        <View
-            android:layout_width="58dp"
-            android:layout_height="3dp"
-            android:layout_marginTop="23dp"
-            android:background="@drawable/bg_primary_button" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="25dp"
-            android:gravity="center"
-            android:letterSpacing="0.10"
-            android:text="@string/welcome_eyebrow"
-            android:textColor="#C6A9FF"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:lineSpacingExtra="2dp"
-            android:text="@string/welcome_title"
-            android:textColor="#FFFFFF"
-            android:textSize="29sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:lineSpacingExtra="4dp"
-            android:maxWidth="330dp"
-            android:text="@string/welcome_description"
-            android:textColor="#B8B4CA"
-            android:textSize="13sp" />
+        android:paddingStart="24dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="23dp"
-            android:gravity="center"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/feature_discover"
-                android:textColor="#E9D8FF"
-                android:textSize="11sp" />
+            <ImageView
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:contentDescription="@string/logo_description"
+                android:src="@drawable/ic_viondate_mark" />
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/feature_matches"
-                android:textColor="#E9D8FF"
-                android:textSize="11sp" />
+                android:text="Viondate"
+                android:textColor="#FFF0FF"
+                android:textSize="27sp"
+                android:textStyle="bold" />
 
             <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:id="@+id/languageButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_outline_button"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
-                android:text="@string/feature_safety"
-                android:textColor="#E9D8FF"
-                android:textSize="11sp" />
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/language_button"
+                android:textColor="#E6DFFF"
+                android:textSize="12sp" />
         </LinearLayout>
+
+        <Space
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <ImageView
+            android:layout_width="132dp"
+            android:layout_height="132dp"
+            android:layout_marginBottom="28dp"
+            android:contentDescription="@string/logo_description"
+            android:src="@drawable/ic_viondate_mark" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/welcome_title"
+            android:textColor="#FFFFFF"
+            android:textSize="32sp"
+            android:lineSpacingExtra="2dp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:maxWidth="320dp"
+            android:lineSpacingExtra="4dp"
+            android:text="@string/welcome_description"
+            android:textColor="#B8B4CA"
+            android:textSize="15sp" />
+
+        <Space
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
         <Button
             android:id="@+id/startButton"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="28dp"
+            android:layout_height="58dp"
             android:background="@drawable/bg_primary_button"
             android:backgroundTint="@null"
-            android:elevation="3dp"
+            android:elevation="2dp"
             android:text="@string/start_button"
             android:textAllCaps="false"
             android:textColor="#211735"
-            android:textSize="15sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/loginButton"
             android:layout_width="match_parent"
             android:layout_height="54dp"
-            android:layout_marginTop="11dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_outline_button"
             android:backgroundTint="@null"
             android:text="@string/login_button"
             android:textAllCaps="false"
             android:textColor="#E6DFFF"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:gravity="center"
-            android:lineSpacingExtra="3dp"
             android:text="@string/legal_notice"
             android:textColor="#77738A"
-            android:textSize="10sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:text="@string/footer_note"
-            android:textColor="#9B91B4"
             android:textSize="10sp" />
     </LinearLayout>
 </ScrollView>
