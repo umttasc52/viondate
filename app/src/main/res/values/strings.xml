@@ -24,4 +24,21 @@
     <string name="terms_link">Terms of Use</string>
     <string name="privacy_link">Privacy Policy</string>
     <string name="legal_link_unavailable">This page is not available yet.</string>
+    <string name="login_heading">Welcome back</string>
+    <string name="login_subtitle">Sign in and continue your connections.</string>
+    <string name="email_label">EMAIL ADDRESS</string>
+    <string name="email_hint">you@example.com</string>
+    <string name="password_label">PASSWORD</string>
+    <string name="password_hint">Enter your password</string>
+    <string name="show_password">SHOW</string>
+    <string name="hide_password">HIDE</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="login_submit">Sign in  →</string>
+    <string name="no_account">New to Viondate?</string>
+    <string name="create_account">Create account</string>
+    <string name="login_security_note">Your connections. Your space. Your privacy.</string>
+    <string name="invalid_email">Enter a valid email address.</string>
+    <string name="password_required">Enter your password.</string>
+    <string name="forgot_password_coming_soon">Password recovery will be available soon.</string>
+    <string name="login_backend_coming_soon">The login service will be connected in the next stage.</string>
 </resources>
