@@ -556,9 +556,10 @@ Bu bölüm, proje geliştirmesinin nasıl ilerleyeceğini belirler. Bölüm 11 v
 | Nihai ürün kararlarını notes.md'ye yazma | Tamamlandı |
 | SQL hedef modelini ve API sözleşmesini dokümante etme | Tamamlandı |
 | Repo SQL tabloları ve migration dosyalarını karşılaştırma | Tamamlandı — dosya envanteri aşağıda; canlı DB ile karşılaştırma bekliyor |
-| Canlı DB'de hangi migration'ların uygulandığını doğrulama | Engellendi — cPanel/phpMyAdmin çıktısı gerekli |
+| Canlı DB yapısını SQL yedeğiyle doğrulama | Tamamlandı — 13.12.2026 tarihli yapı/veri dökümü incelendi |
+| Migration dosyalarının canlıya uygulanma geçmişini doğrulama | Bilinmiyor — DB'de migration geçmiş tablosu yok; tabloların varlığı dosyanın çalıştırıldığını kanıtlamaz |
 | Mevcut API/auth altyapısını dosya bazında inceleme | Tamamlandı — API yalnızca health/legal/languages/translations GET uçlarını içeriyor |
-| Yedekleme ve güvenli migration yöntemi belirleme | Kısmen tamamlandı — canlı DB doğrulaması ve yedek öncesi migration çalıştırılmayacak |
+| Yedekleme ve güvenli migration yöntemi belirleme | Kısmen tamamlandı — kullanıcı tam SQL dökümü sağladı; migration öncesi yeni yedek yine zorunlu |
 
 **Şu an yapılmayacaklar:** Yeni kayıt ekranı tasarlamak, rastgele SQL migration eklemek, canlı DB'ye şema uygulamak, eşleşme/mesaj özelliklerini kodlamak. Önce Aşama 0 tamamlanacak.
 
@@ -617,7 +618,30 @@ Yapılacaklar:
 - Sonra canlı tablo/kolon/FK/indeks envanteri alınarak yukarıdaki repo şemasıyla karşılaştırılmalı.
 - Canlı doğrulama gelene kadar her iki migration'ın durumu **bilinmiyor** olarak kalacak.
 
-**Görev 0.1 durumu:** Repo dosyalarının ve mevcut API/auth altyapısının incelenmesi tamamlandı. Canlı DB doğrulaması kullanıcı/cPanel çıktısı beklediği için görev bütünüyle tamamlanmadı; Aşama 1'e geçiş kapalı.
+**Canlı DB dökümü incelemesi — 13.12.2026**
+
+Kullanıcının yüklediği `sev1d0store_viondate.sql` dosyası phpMyAdmin 5.2.3 tarafından MariaDB 10.11.20 üzerinde alınmış bir dökümdür. Döküm hem yapı hem veri içerir; bu nedenle aşağıdaki kayıt/veri ayrıntıları yalnızca envanter için incelenmiştir, hassas kimlik bilgileri notlara aktarılmamıştır.
+
+| Tablo | Canlı dökümde var mı? | Repo şemasıyla durum |
+|---|---|---|
+| `admin_users` | Evet | Kolonlar uyumlu |
+| `app_settings` | Evet | Kolonlar uyumlu; terms_url/privacy_url kayıtları mevcut |
+| `login_attempts` | Evet | Kolonlar ve indeksler uyumlu |
+| `audit_logs` | Evet | Kolonlar ve indeksler uyumlu; admin FK mevcut |
+| `users` | Evet | Kolonlar ve indeksler uyumlu; kullanıcı tablosunda henüz kayıt görünmüyor |
+| `reports` | Evet | Kolonlar uyumlu; kullanıcı FK'leri yok |
+| `matches` | Evet | Kolonlar uyumlu; kullanıcı FK'leri ve çift UNIQUE kısıtı yok |
+| `app_languages` | Evet | Kolonlar/indeksler uyumlu; en, tr ve pasif es kayıtları var |
+| `app_translations` | Evet | Kolonlar/indeksler ve app_languages FK uyumlu; English katalog kayıtları mevcut |
+| `user_profiles` | **Hayır** | `002_user_profiles.sql` uygulanmış görünmüyor; tablo dökümde yok |
+
+**Önemli yorum:** Kullanıcının belirttiği gibi migration dosyaları ayrıca canlı veritabanına uygulanmamış. Dökümde dil tablolarının mevcut olması, bu tabloların `schema.sql` ile veya başka bir işlemle kurulmuş olabileceğini gösterir; `20261212_create_languages.sql` dosyasının çalıştırıldığını kanıtlamaz. Migration geçmişi tablosu bulunmadığından dosya bazında çalıştırılma kaydı doğrulanamıyor. `002_user_profiles.sql` için hedef tablo mevcut değil; bu migration canlıda uygulanmamış görünüyor.
+
+**Canlı DB'de görülen FK'ler:** `app_translations.language_id → app_languages.id ON DELETE CASCADE`; `audit_logs.admin_id → admin_users.id ON DELETE SET NULL`. `matches` ve `reports` için kullanıcı FK'si görünmüyor.
+
+**Güncel güvenlik notu:** Yüklenen dökümde yönetici hesabı ve parola hash'i gibi hassas alanlar bulunduğundan dosya paylaşımında dikkatli olunmalı. Bu değerler notes.md'ye kopyalanmadı.
+
+**Görev 0.1 durumu:** Repo envanteri, API/auth incelemesi ve canlı DB dökümünün tablo/kolon/indeks/FK karşılaştırması tamamlandı. Migration çalıştırma geçmişi kesin olarak ispatlanamıyor; ancak canlı şemada `user_profiles` eksik. Aşama 0'ın son açık maddesi, migration öncesi alınacak güncel yedek ve geri yükleme yönteminin kullanıcı tarafından doğrulanmasıdır. Aşama 1'e henüz geçilmez.
 
 ### 25.6 Durum güncelleme kuralı
 Her görev sonunda yalnızca ilgili satırın durumu ve kısa kanıtı güncellenir. Yeni kararlar Bölüm 24'e, çalışma sırası değişiklikleri Bölüm 25'e eklenir. Eski bölümler silinmez; çelişen eski varsayımlar yeni karar bölümüyle geçersiz kılınır.
