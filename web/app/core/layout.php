@@ -21,7 +21,7 @@ function admin_header(string $title): void {
         ? '<a class="' . $navClass('/admin/languages.php') . '" href="' . $url('/admin/languages.php') . '" ' . ($isActive('/admin/languages.php') ? 'aria-current="page"' : '') . '><span class="nav-icon">文</span><span>Dil Yönetimi</span></a>'
         : '';
 
-    echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . $safeTitle . ' · Viondate</title><link rel="stylesheet" href="' . $url('/assets/admin.css?v=admin-20261212-3') . '"></head><body>
+    echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . $safeTitle . ' · Viondate</title><link rel="stylesheet" href="' . $url('/assets/admin.css?v=admin-20261212-4') . '"></head><body>
     <input class="nav-check" type="checkbox" id="nav-toggle">
     <label class="menu-toggle" for="nav-toggle" aria-label="Sol menüyü aç"><span></span><span></span><span></span></label>
     <label class="nav-overlay left-overlay" for="nav-toggle" aria-label="Sol menüyü kapat"></label>
