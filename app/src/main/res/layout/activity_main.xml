@@ -21,12 +21,11 @@
             android:layout_height="174dp"
             android:background="@drawable/bg_orbit"
             android:elevation="5dp">
-
             <ImageView
                 android:layout_width="148dp"
                 android:layout_height="148dp"
                 android:layout_gravity="center"
-                android:contentDescription="Viondate kalp V logosu"
+                android:contentDescription="@string/logo_description"
                 android:src="@drawable/ic_viondate_mark" />
         </FrameLayout>
 
@@ -41,13 +40,28 @@
             android:textSize="39sp"
             android:textStyle="bold" />
 
+        <Button
+            android:id="@+id/languageButton"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_outline_button"
+            android:backgroundTint="@null"
+            android:minHeight="0dp"
+            android:paddingStart="17dp"
+            android:paddingEnd="17dp"
+            android:text="@string/language_button"
+            android:textAllCaps="false"
+            android:textColor="#E6DFFF"
+            android:textSize="12sp" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="15dp"
             android:gravity="center"
             android:letterSpacing="0.13"
-            android:text="GERÇEK İNSANLAR  •  GERÇEK BAĞLANTILAR"
+            android:text="@string/brand_tagline"
             android:textColor="#D7A9FF"
             android:textSize="9sp"
             android:textStyle="bold" />
@@ -64,7 +78,7 @@
             android:layout_marginTop="25dp"
             android:gravity="center"
             android:letterSpacing="0.10"
-            android:text="BAĞ KURMANIN YENİ YOLU"
+            android:text="@string/welcome_eyebrow"
             android:textColor="#C6A9FF"
             android:textSize="10sp"
             android:textStyle="bold" />
@@ -75,7 +89,7 @@
             android:layout_marginTop="12dp"
             android:gravity="center"
             android:lineSpacingExtra="2dp"
-            android:text="Güzel bir tanışma,\nbir merhaba ile başlar."
+            android:text="@string/welcome_title"
             android:textColor="#FFFFFF"
             android:textSize="29sp"
             android:textStyle="bold" />
@@ -87,7 +101,7 @@
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:maxWidth="330dp"
-            android:text="Sana yakın hissettiren insanları keşfet. Ortak ilgi alanlarıyla tanış, gerçek bağlantılar kur."
+            android:text="@string/welcome_description"
             android:textColor="#B8B4CA"
             android:textSize="13sp" />
 
@@ -103,7 +117,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="♥  Yeni insanlar"
+                android:text="@string/feature_discover"
                 android:textColor="#E9D8FF"
                 android:textSize="11sp" />
 
@@ -112,7 +126,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="✦  Gerçek eşleşme"
+                android:text="@string/feature_matches"
                 android:textColor="#E9D8FF"
                 android:textSize="11sp" />
 
@@ -121,7 +135,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="✓  Güvenli ortam"
+                android:text="@string/feature_safety"
                 android:textColor="#E9D8FF"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -134,7 +148,7 @@
             android:background="@drawable/bg_primary_button"
             android:backgroundTint="@null"
             android:elevation="3dp"
-            android:text="Hemen başla   →"
+            android:text="@string/start_button"
             android:textAllCaps="false"
             android:textColor="#211735"
             android:textSize="15sp"
@@ -147,7 +161,7 @@
             android:layout_marginTop="11dp"
             android:background="@drawable/bg_outline_button"
             android:backgroundTint="@null"
-            android:text="Zaten hesabım var · Giriş yap"
+            android:text="@string/login_button"
             android:textAllCaps="false"
             android:textColor="#E6DFFF"
             android:textSize="13sp" />
@@ -158,7 +172,7 @@
             android:layout_marginTop="20dp"
             android:gravity="center"
             android:lineSpacingExtra="3dp"
-            android:text="Devam ederek Kullanım Koşulları ve Gizlilik Politikası'nı kabul etmiş olursun."
+            android:text="@string/legal_notice"
             android:textColor="#77738A"
             android:textSize="10sp" />
 
@@ -166,7 +180,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="15dp"
-            android:text="18+  •  Güvenli  •  Sana özel"
+            android:text="@string/footer_note"
             android:textColor="#9B91B4"
             android:textSize="10sp" />
     </LinearLayout>
