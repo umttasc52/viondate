@@ -24,4 +24,21 @@
     <string name="terms_link">Kullanım Koşulları</string>
     <string name="privacy_link">Gizlilik Politikası</string>
     <string name="legal_link_unavailable">Bu sayfa henüz kullanıma hazır değil.</string>
+    <string name="login_heading">Tekrar hoş geldin</string>
+    <string name="login_subtitle">Bağlantılarına kaldığın yerden devam et.</string>
+    <string name="email_label">E-POSTA ADRESİ</string>
+    <string name="email_hint">ornek@eposta.com</string>
+    <string name="password_label">ŞİFRE</string>
+    <string name="password_hint">Şifreni gir</string>
+    <string name="show_password">GÖSTER</string>
+    <string name="hide_password">GİZLE</string>
+    <string name="forgot_password">Şifreni mi unuttun?</string>
+    <string name="login_submit">Giriş yap  →</string>
+    <string name="no_account">Viondate'e yeni misin?</string>
+    <string name="create_account">Hesap oluştur</string>
+    <string name="login_security_note">Bağlantıların. Alanın. Gizliliğin.</string>
+    <string name="invalid_email">Geçerli bir e-posta adresi gir.</string>
+    <string name="password_required">Şifreni gir.</string>
+    <string name="forgot_password_coming_soon">Şifre yenileme yakında kullanıma açılacak.</string>
+    <string name="login_backend_coming_soon">Giriş servisi sonraki aşamada bağlanacak.</string>
 </resources>
