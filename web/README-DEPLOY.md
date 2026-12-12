@@ -22,3 +22,10 @@ Kullanıcı ve şikâyet ekranları salt okunur listeleme yapar. Moderasyon aksi
 - Bu ekrandan dil kodu/adı/yerel adı eklenir, dil etkin/pasif yapılır ve çeviri anahtarı/metni kaydedilir.
 - Mobil/istemci entegrasyonu için `/api/v1/?action=languages` ve `/api/v1/?action=translations&lang=es` GET uçları kullanılabilir. Uçlar yalnızca etkin dilleri ve çevirileri döndürür.
 - Yeni dillerin mobil uygulamada otomatik görünmesi için Android istemcisinin bu API uçlarını tüketmesi ve çevirileri önbelleklemesi ayrıca tamamlanmalıdır.
+
+## İngilizce ana çeviri kataloğu
+- Admin → Dil Yönetimi → English → **Android İngilizce metinlerini senkronize et** düğmesi, `app/core/translation_catalog.php` içindeki anahtarları İngilizce dil kayıtlarına aktarır.
+- Yeni uygulama ekranlarında kullanıcıya görünen metinler için kararlı anahtarlar eklenmelidir. Bu anahtarlar katalog dosyasına da eklenir.
+- Diğer bir dili seçtiğinizde İngilizce kaynak metin her satırda gösterilir; altındaki alana hedef dildeki karşılığı yazılır.
+- Çeviri yüzdesi, İngilizce katalogdaki anahtar sayısına göre hesaplanır. Boş çeviriler eksik sayılır.
+- Android uygulaması API'den indirilen çevirileri anahtar üzerinden ekrana uygular; şu an dinamik API uygulaması karşılama ekranındaki `welcome.*` anahtarlarını kullanır. Yeni ekranların da aynı anahtar sistemine bağlanması gerekir.
