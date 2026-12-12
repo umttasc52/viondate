@@ -9,7 +9,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  elseif(strlen($new)<14||!preg_match('/[A-Z]/',$new)||!preg_match('/[a-z]/',$new)||!preg_match('/[0-9]/',$new)||!preg_match('/[^a-zA-Z0-9]/',$new))$error='Yeni şifre en az 14 karakter; büyük/küçük harf, rakam ve özel karakter içermeli.';
  elseif(!hash_equals($new,$confirm))$error='Yeni şifre tekrarı eşleşmiyor.';
  elseif(password_verify($new,$hash))$error='Yeni şifre mevcut şifrenle aynı olamaz.';
- else{$q=$pdo->prepare('UPDATE admin_users SET password_hash=? WHERE id=?');$q->execute([password_hash($new,PASSWORD_DEFAULT),(int)$_SESSION['admin_id']]);session_regenerate_id(true);audit_log('admin.password_changed');$success='Şifre başarıyla güncellendi.';}
+ else{$q=$pdo->prepare('UPDATE admin_users SET password_hash=? WHERE id=?');$q->execute([password_hash($new,PASSWORD_DEFAULT),(int)$_SESSION['admin_id']]);session_regenerate_id(true);unset($_SESSION['_csrf']);audit_log('admin.password_changed');$success='Şifre başarıyla güncellendi.';}
 }
 admin_header('Şifre Değiştir');?>
 <section class="panel password-panel"><h2>Yönetici şifresi</h2><p>Mevcut şifreni doğrula ve yeni bir şifre belirle.</p>
