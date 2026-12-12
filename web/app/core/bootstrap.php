@@ -5,6 +5,8 @@ $env=static function(string $k,?string $d=null):?string{$v=getenv($k);return($v=
 $db=$config['db']??[];$host=(string)($db['host']??$env('DB_HOST','localhost'));$name=(string)($db['name']??$env('DB_NAME',''));$user=(string)($db['user']??$env('DB_USER',''));$pass=(string)($db['pass']??$env('DB_PASS',''));
 if($name===''||$user===''){http_response_code(503);exit('Viondate yapılandırılmamış. app/config/local.php dosyasını oluşturun.');}
 date_default_timezone_set((string)($config['app']['timezone']??'Europe/Istanbul'));ini_set('display_errors','0');ini_set('log_errors','1');error_reporting(E_ALL);
+// Yönetim paneli ve oturum içeren yanıtlar tarayıcı/paylaşımlı önbelleğe alınmasın.
+header('Cache-Control: no-store, private');
 /* Kurulum dizinini URL'den algıla: ör. /viondate/admin/setup.php -> /viondate */
 $script=str_replace('\\','/',(string)($_SERVER['SCRIPT_NAME']??'/'));
 $base='';
