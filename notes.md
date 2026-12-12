@@ -293,3 +293,12 @@ Kontrol sınırları:
 - `web/assets/admin.css` çok sayıda üst üste eklenmiş eski tema, mobil menü ve hesap menüsü override'ından arındırıldı; mevcut premium admin görünümü tek bir düzenli stil dosyasında birleştirildi.
 - `web/README-DEPLOY.md` setup dosyasının kaldırıldığı ve yeni kurulumda manuel güvenli admin oluşturma gerektiği bilgisiyle güncellendi.
 - Canlı veritabanındaki yönetici hesabı/kurulum durumu bu kod deposundan doğrulanamaz. Mevcut yönetici girişinin çalıştığı canlı ortamda ayrıca kontrol edilmeli.
+
+
+## 17. Native Android başlangıcı — 12.12.2026
+- Android uygulaması, mevcut depo kökünde ayrı bir `app/` Gradle modülü olarak başlatıldı; mevcut `web/` sitesi korunur.
+- İlk istemci iskeleti Java + XML tabanlıdır; paket adı `com.viondate.app`.
+- İlk açılış ekranı: Viondate karşılama, marka alanı, tanışma illüstrasyonu, “Hemen başla” ve “Giriş yap” aksiyonları.
+- Android istemci kaynakları `app/` altında tutulur. Web FTP workflow'u yalnızca `web/**` değişikliklerinde çalışır; Android kaynakları web sitesine yüklenmez.
+- İlk ekrandaki kayıt/giriş butonları şimdilik sonraki ekranların hazırlanacağını bildiren geçici geri bildirim verir; gerçek üyelik akışı henüz uygulanmadı.
+- CodeAssist üzerinde Gradle senkronizasyonu ve gerçek cihaz testi yapılmalıdır. Bu aşamada Android APK derlemesi yerel cihazda doğrulanmış değildir.
