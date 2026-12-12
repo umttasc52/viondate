@@ -794,32 +794,22 @@ erDiagram
 **Görev 1.1 durumu:** İlk mantıksal ERD ve tablo sözlüğü taslağı notes.md'ye eklendi. İlk açık karar kullanıcı onayıyla kapatıldı: onboarding adımları ayrı `user_onboarding_steps` tablosunda tutulacak. Kalan teknik kararlar sırayla kullanıcıyla netleştirilecek. SQL yazılmadı, veritabanına bağlanılmadı ve mevcut canlı şemada değişiklik yapılmadı.
 
 
-### 25.8 Kayıt sistemi — ilk backend uygulaması
+### 25.8 Kayıt sistemi — backend ve veritabanı
 
-**Eklenen dosya/değişiklikler**
-- `web/database/migrations/003_registration_onboarding.sql`: users.email_verified_at, user_onboarding, user_onboarding_steps, email_verifications ve user_consents tabloları.
-- `web/api/v1/index.php`: POST `?action=register` ve POST `?action=verify-email` uçları. Kayıt; username/e-posta doğrulaması, 18+ kontrolü, parola hash'i, temel profil kaydı, onboarding başlangıç adımları ve tek kullanımlık süreli e-posta kodu üretimini kapsar.
-- `web/app/config/config.example.php`: uygulama mail gönderici adresi için `app.mail_from` örnek ayarı.
+- `web/api/v1/index.php`: POST `?action=register` ve POST `?action=verify-email` uçları mevcut. Kayıt; kullanıcı/e-posta doğrulaması, 18+ kontrolü, parola hash'i, profil, onay kayıtları, onboarding başlangıcı ve süreli tek kullanımlık e-posta kodunu kapsar.
+- `web/app/config/config.example.php`: `app.mail_from` örnek ayarı bulunur. Gerçek sunucu ayarı `web/app/config/local.php` içinde tutulur; bu dosya repoya eklenmez.
+- Kullanıcı, `002_user_profiles.sql` ve `003_registration_onboarding.sql` migration dosyalarını canlı veritabanına uyguladığını bildirdi.
+- Bu iki migration'ın tanımları `web/database/schema.sql` ana şemasına taşındı: `users.email_verified_at`, `user_profiles`, `user_onboarding`, `user_onboarding_steps`, `email_verifications`, `user_consents`.
+- Birleştirme sonrası `002_user_profiles.sql` ve `003_registration_onboarding.sql` dosyaları repodan silindi. Yeni kurulumlarda tek kaynak `web/database/schema.sql` dosyasıdır. Bu değişiklik mevcut canlı DB'ye tekrar SQL çalıştırmaz.
+- E-posta gönderimi şu anda PHP `mail()` kullanır. Sadece `mail_from` tanımlamak yeterli değildir; hosting üzerinde çalışan bir gönderim servisi gerekir. SMTP yapılandırması ve gerçek teslimat testi bekleniyor.
+- Android kayıt ekranı API'ye bağlıdır; fotoğraf seçimi henüz sunucuya yüklenmez. Login/logout, parola kurtarma ve kalan onboarding adımları kapsam dışı/sonraki işlerdir.
 
-**Önemli bağımlılık ve sınırlar**
-- Migration sırası: temel `schema.sql` → `002_user_profiles.sql` → `003_registration_onboarding.sql`.
-- Sunucu `local.php` içine geçerli bir `app.mail_from` ve çalışan PHP mail taşıma yapılandırması eklenmeden kayıt e-postası gönderilemez.
-- Android kayıt ekranı henüz bu API'ye bağlanmış değildir; mevcut RegisterActivity hâlâ geçici tamamlanma bildirimi gösterir.
-- Fotoğraf yükleme, ikinci onaylı fotoğraf şartı, kalan onboarding adımlarının API üzerinden kaydı, login/logout ve parola kurtarma henüz uygulanmamıştır.
-- SQL migration canlı DB'de çalıştırılmadı; PHP lint, API testi ve Android cihaz testi yapılmadı.
+**Durum:** Migration tanımları ana şemada birleştirildi ve iki migration dosyası kaldırıldı. E-posta taşıma yapılandırması ve uçtan uca kayıt/doğrulama testi bekliyor.
 
-**Durum:** Backend kayıt/doğrulama ilk uygulaması repoda; Android bağlantısı ve testler bekliyor. Bu iş tamamlandı olarak işaretlenmez.
+### 25.9 Android kayıt bağlantısı ve test durumu
 
-
-### 25.9 Android kayıt bağlantısı
-
-- `RegisterActivity` artık son adımda POST `?action=register` çağrısı yapar; ağ isteği arka plan executor'ında yürütülür.
-- Başarılı kayıt cevabından sonra 6 haneli e-posta doğrulama kodu diyaloğu açılır ve POST `?action=verify-email` çağrılır.
+- `RegisterActivity` son adımda POST `?action=register` çağrısı yapar; başarılı kayıt cevabından sonra 6 haneli doğrulama kodunu alıp POST `?action=verify-email` çağrısı yapar.
 - İngilizce/Türkçe doğrulama ve hata mesajları eklendi.
-- Kayıt formu; kullanıcı adı, ad/soyad, e-posta, parola, doğum tarihi, bio ve koşul kabulünü API'ye gönderir.
-- Fotoğraf seçimi bu bağlantı aşamasında sunucuya yüklenmez; onboarding'in sonraki görevidir.
-- Android derlemesi ve gerçek cihaz testi henüz çalıştırılmadı. Sunucu migration'ı da uygulanmadı.
-- Sunucu `local.php` dosyasında geçerli `app.mail_from` ve çalışan mail() yapılandırması zorunludur. Migration sırası: `002_user_profiles.sql`, ardından `003_registration_onboarding.sql`.
-- Kayıt uç noktası e-posta gönderimi başarısızsa işlemi geri alır. Bu nedenle canlı denemeden önce mail yapılandırması kontrol edilmelidir.
-
-**Durum:** Android istemci ile kayıt/doğrulama uçları kod seviyesinde bağlandı; derleme, migration ve uçtan uca test bekliyor.
+- Kayıt formu kullanıcı adı, ad/soyad, e-posta, parola, doğum tarihi, bio ve koşul kabulünü API'ye gönderir.
+- Fotoğraf seçimi bu bağlantı aşamasında sunucuya yüklenmez.
+- Android derlemesi, gerçek cihaz testi ve e-posta teslimat testi kullanıcı tarafından henüz doğrulanmadı. Test sonucu gelmeden kayıt akışı tamamlandı sayılmaz.
