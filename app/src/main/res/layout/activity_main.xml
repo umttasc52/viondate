@@ -61,6 +61,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:id="@+id/welcomeTitle"
             android:gravity="center"
             android:text="@string/welcome_title"
             android:textColor="#FFFFFF"
@@ -72,6 +73,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
+            android:id="@+id/welcomeDescription"
             android:gravity="center"
             android:maxWidth="320dp"
             android:lineSpacingExtra="4dp"
@@ -114,6 +116,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:gravity="center"
+            android:id="@+id/legalNotice"
             android:text="@string/legal_notice"
             android:textColor="#77738A"
             android:textSize="10sp" />
