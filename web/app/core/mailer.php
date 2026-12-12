@@ -34,7 +34,6 @@ function viondate_send_mail(array $config, string $to, string $subject, string $
             'verify_peer' => true,
             'verify_peer_name' => true,
             'peer_name' => $host,
-            ' SNI_enabled' => true,
         ]])
     );
     if (!$socket) {
@@ -52,7 +51,6 @@ function viondate_send_mail(array $config, string $to, string $subject, string $
             $response .= $line;
             $more = isset($line[3]) && $line[3] === '-';
         } while ($more);
-        $code = (int)substr($response, - (strlen(strrchr(rtrim($response), "\n") ?: rtrim($response)) - 1), 3);
         $last = preg_split("/\r?\n/", trim($response));
         $lastLine = (string)end($last);
         $code = (int)substr($lastLine, 0, 3);
