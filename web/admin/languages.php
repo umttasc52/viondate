@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $q = $pdo->prepare("SELECT id FROM app_languages WHERE language_code='en' LIMIT 1");
             $q->execute(); $englishId = (int)$q->fetchColumn();
             if (!$englishId) throw new RuntimeException('Varsayılan İngilizce dili bulunamadı.');
-            $save = $pdo->prepare('INSERT INTO app_translations(language_id,translation_key,translation_value) VALUES(?,?,?) ON DUPLICATE KEY UPDATE translation_value=VALUES(translation_value)');
+            $save = $pdo->prepare('INSERT IGNORE INTO app_translations(language_id,translation_key,translation_value) VALUES(?,?,?)');
             foreach ($catalog as $key => $value) {
                 $save->execute([$englishId, $key, $value]);
             }
