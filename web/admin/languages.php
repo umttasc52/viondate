@@ -42,6 +42,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             audit_log('language.create', ['code' => $code]);
             header('Location: '.app_url('/admin/languages.php?added=1')); exit;
         }
+        if ($action === 'sync_english_catalog') {
+            $catalog = require __DIR__.'/../app/core/translation_catalog.php';
+            if (!is_array($catalog) || !$catalog) throw new RuntimeException('İngilizce kaynak kataloğu okunamadı.');
+            $q = $pdo->prepare("SELECT id FROM app_languages WHERE language_code='en' LIMIT 1");
+            $q->execute(); $englishId = (int)$q->fetchColumn();
+            if (!$englishId) throw new RuntimeException('Varsayılan İngilizce dili bulunamadı.');
+            $save = $pdo->prepare('INSERT INTO app_translations(language_id,translation_key,translation_value) VALUES(?,?,?) ON DUPLICATE KEY UPDATE translation_value=VALUES(translation_value)');
+            foreach ($catalog as $key => $value) {
+                $save->execute([$englishId, $key, $value]);
+            }
+            audit_log('translation.catalog_sync', ['count' => count($catalog)]);
+            header('Location: '.app_url('/admin/languages.php?language='.$englishId.'&synced='.count($catalog).'#translations')); exit;
+        }
         if ($action === 'toggle_language') {
             $id = (int)($_POST['language_id'] ?? 0);
             $q = $pdo->prepare('SELECT language_code,is_default,is_active FROM app_languages WHERE id=?');
@@ -87,13 +100,28 @@ $selected = null;
 foreach ($languages as $language) if ((int)$language['id'] === $selectedId) $selected = $language;
 if (!$selected && $languages) { $selected = $languages[0]; $selectedId = (int)$selected['id']; }
 $translations = [];
+$translationTotal = 0;
+$translationComplete = 0;
 if ($selected) {
-    $q = $pdo->prepare('SELECT translation_key,translation_value,updated_at FROM app_translations WHERE language_id=? ORDER BY translation_key LIMIT 500');
-    $q->execute([$selectedId]); $translations = $q->fetchAll();
+    $englishQ = $pdo->query("SELECT id FROM app_languages WHERE language_code='en' LIMIT 1");
+    $englishId = (int)$englishQ->fetchColumn();
+    if ($englishId > 0) {
+        $q = $pdo->prepare('SELECT source.translation_key,source.translation_value AS source_value,target.translation_value,target.updated_at
+            FROM app_translations source
+            LEFT JOIN app_translations target ON target.translation_key=source.translation_key AND target.language_id=?
+            WHERE source.language_id=? ORDER BY source.translation_key LIMIT 1000');
+        $q->execute([$selectedId, $englishId]);
+        $translations = $q->fetchAll();
+        $translationTotal = count($translations);
+        foreach ($translations as $item) {
+            if (trim((string)($item['translation_value'] ?? '')) !== '') $translationComplete++;
+        }
+    }
 }
 if (isset($_GET['added'])) $notice = 'Yeni dil eklendi.';
 elseif (isset($_GET['updated'])) $notice = 'Dil durumu güncellendi.';
 elseif (isset($_GET['saved'])) $notice = 'Çeviri kaydedildi.';
+elseif (isset($_GET['synced'])) $notice = (int)$_GET['synced'].' İngilizce kaynak metni kataloğa aktarıldı.';
 
 admin_header('Dil Yönetimi');
 ?>
@@ -130,24 +158,42 @@ admin_header('Dil Yönetimi');
 </section>
 <?php if ($selected): ?>
 <section class="panel" id="translations">
-    <div class="section-title"><div><span class="eyebrow">TRANSLATION EDITOR</span><h2><?=e($selected['native_name'])?> çevirileri</h2></div><span class="pill"><?=count($translations)?> / 500</span></div>
-    <p>Çeviri anahtarları tüm dillerde aynı olmalı. Önce İngilizce anahtarları oluştur, sonra diğer dillerde aynı anahtarı kullan.</p>
+    <div class="section-title"><div><span class="eyebrow">TRANSLATION EDITOR</span><h2><?=e($selected['native_name'])?> çevirileri</h2></div><span class="pill"><?=$translationComplete?> / <?=$translationTotal?> tamamlandı</span></div>
+    <?php if ($selected['language_code'] === 'en'): ?>
+        <p>İngilizce ana kaynak dilidir. Android uygulamasının İngilizce metin kataloğunu buraya aktar, ardından yeni metinleri bu listeden yönet.</p>
+        <form method="post" class="catalog-sync-form">
+            <input type="hidden" name="_csrf" value="<?=e(csrf_token())?>">
+            <input type="hidden" name="action" value="sync_english_catalog">
+            <button class="button" type="submit">↻ Android İngilizce metinlerini senkronize et</button>
+        </form>
+    <?php else: ?>
+        <p><strong>İngilizce kaynak metin</strong> üstte görünür. Altındaki alana bu metnin <?=e($selected['native_name'])?> çevirisini yaz. Boş bırakılanlar eksik sayılır.</p>
+    <?php endif; ?>
     <form method="post" class="translation-create-form">
-        <input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="action" value="save_translation"><input type="hidden" name="language_id" value="<?=$selectedId?>">
-        <label><span class="field-label">Çeviri anahtarı</span><input name="translation_key" maxlength="190" placeholder="welcome.title" required></label>
-        <label><span class="field-label">Çeviri metni</span><textarea name="translation_value" rows="2" maxlength="10000" placeholder="Welcome to Viondate" required></textarea></label>
-        <button class="button" type="submit">Çeviriyi kaydet</button>
+        <input type="hidden" name="_csrf" value="<?=e(csrf_token())?>">
+        <input type="hidden" name="action" value="save_translation">
+        <input type="hidden" name="language_id" value="<?=$selectedId?>">
+        <label><span class="field-label">Yeni çeviri anahtarı</span><input name="translation_key" maxlength="190" placeholder="profile.bio.title" required></label>
+        <label><span class="field-label"><?=$selected['language_code']==='en'?'İngilizce kaynak metin':'Çeviri metni'?></span><textarea name="translation_value" rows="2" maxlength="10000" placeholder="Metni yaz..." required></textarea></label>
+        <button class="button" type="submit">Kaydet</button>
     </form>
     <?php if ($translations): ?><div class="translation-list">
     <?php foreach ($translations as $translation): ?>
         <form method="post" class="translation-row">
-            <input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="action" value="save_translation"><input type="hidden" name="language_id" value="<?=$selectedId?>"><input type="hidden" name="translation_key" value="<?=e($translation['translation_key'])?>">
-            <div><strong><?=e($translation['translation_key'])?></strong><small>Son güncelleme: <?=e($translation['updated_at'])?></small></div>
-            <textarea name="translation_value" rows="2" maxlength="10000" required><?=e($translation['translation_value'])?></textarea>
+            <input type="hidden" name="_csrf" value="<?=e(csrf_token())?>">
+            <input type="hidden" name="action" value="save_translation">
+            <input type="hidden" name="language_id" value="<?=$selectedId?>">
+            <input type="hidden" name="translation_key" value="<?=e($translation['translation_key'])?>">
+            <div class="translation-source">
+                <strong><?=e($translation['translation_key'])?></strong>
+                <span><?=e($translation['source_value'])?></span>
+                <?php if ($selected['language_code'] !== 'en' && trim((string)($translation['translation_value'] ?? '')) === ''): ?><small class="translation-missing">Çeviri bekliyor</small><?php endif; ?>
+            </div>
+            <textarea name="translation_value" rows="2" maxlength="10000" required placeholder="<?=e($selected['language_code']==='en'?'English source text':'Bu metnin '.$selected['native_name'].' çevirisi')?>"><?=e($translation['translation_value'] ?? ($selected['language_code']==='en' ? $translation['source_value'] : ''))?></textarea>
             <button class="admin-action-button" type="submit">Kaydet</button>
         </form>
     <?php endforeach; ?>
-    </div><?php else: ?><p class="empty">Bu dil için henüz çeviri girilmedi.</p><?php endif; ?>
+    </div><?php else: ?><p class="empty">Henüz İngilizce kaynak metin aktarılmadı. Önce yukarıdaki senkronizasyon düğmesine bas.</p><?php endif; ?>
 </section>
 <?php endif; ?>
 <?php admin_footer(); ?>
