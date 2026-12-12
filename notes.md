@@ -1,6 +1,6 @@
 # Viondate — Uygulama Sistemi ve Yol Haritası
 
-> Bu dosya projenin ana ürün/teknik planıdır. Planlanan özellikler kodlanıp test edilmeden tamamlanmış sayılmaz. Her aşama sonunda durum burada güncellenir.
+> Bu dosya projenin tek çalışma planıdır. Geliştirme yalnızca Bölüm 25'teki sıra ve kapı kurallarına göre ilerler. Planlanan özellikler kodlanıp test edilmeden tamamlanmış sayılmaz. Her aşama sonunda durum burada güncellenir.
 
 ## 1. Ürün vizyonu
 Viondate; kullanıcıların profil oluşturduğu, ilgi alanlarına göre kişileri keşfettiği, karşılıklı beğeniyle eşleştiği ve eşleşme sonrasında mesajlaştığı mobil öncelikli tanışma uygulamasıdır.
@@ -502,3 +502,79 @@ Tüm uçlarda JSON, doğru HTTP kodları, prepared statements, sunucu doğrulama
 10. Yetkisiz erişim, 18+, fotoğraf, tercih uyumu, premium, mesaj isteği, konum gizliliği, rate limit ve yedekten dönüş testleri.
 
 **Mevcut durum:** Android kayıt ekranı henüz nihai 9 aşamalı akış değildir; önceki 4 adımlı UI prototipi ve geçici backend mesajı vardır. Gerçek kayıt API'si, fotoğraf depolama, doğrulama, eşleşme ve mesaj istekleri tamamlanmış değildir. Bu bölüm hedef mimaridir; kodlanıp test edilmeden tamamlandı işaretlenmez.
+
+
+## 25. Zorunlu çalışma düzeni ve aşama kapıları
+
+Bu bölüm, proje geliştirmesinin nasıl ilerleyeceğini belirler. Bölüm 11 ve 24'teki listeler teknik kapsam/referans olarak korunur; günlük çalışma sırasını yalnızca bu bölüm yönetir. Aynı anda birden fazla ana aşamaya başlanmaz.
+
+### 25.1 Değişmez çalışma kuralları
+1. Her seferinde yalnızca bir aktif aşama ve o aşamada yalnızca bir aktif görev yürütülür.
+2. Bir aşamanın tüm teslimleri, testleri ve kullanıcı onayı tamamlanmadan sonraki aşamaya geçilmez.
+3. Önce mevcut dosyalar, DB şeması, migration geçmişi ve ilgili API incelenir; incelemeden tablo veya endpoint varsayılmaz.
+4. Her SQL değişikliği numaralı migration ile yapılır. Canlı DB'de uygulanma durumu bilinmeyen migration değiştirilmez; önce envanter ve yedek gerekir.
+5. Her görev için kapsam, değişecek dosyalar, kabul kriterleri, test ve geri dönüş yöntemi yazılır.
+6. Kod değişikliğinden sonra otomatik build/lint/test sonuçları kontrol edilir. CI başarısı cihaz veya canlı sunucu testi yerine geçmez.
+7. Görev ancak ilgili testler başarılı ve kullanıcı sonucu doğrulamışsa tamamlandı yapılır. Commit veya dosyanın repoda bulunması tek başına tamamlanma değildir.
+8. Kullanıcıdan gereken manuel adım açıkça belirtilir. Canlı DB, e-posta, dosya izni ve cPanel işlemleri yapılmış gibi gösterilmez.
+9. Bir hata çıkarsa yeni özelliğe geçilmez; önce hata düzeltilir ve aynı test yeniden çalıştırılır.
+10. Tasarım, API ve SQL aynı kabul edilmiş ürün kararlarına göre ilerler. Yeni ürün kararı çıkarsa önce bu not güncellenir, sonra kodlanır.
+
+### 25.2 Aşama geçiş kapıları
+
+| Sıra | Aşama | Teslim | Geçiş koşulu |
+|---|---|---|---|
+| 0 | Mevcut sistemi envanterle | Repo, canlı DB durumu, migration ve API envanteri | Çalışan şema ile dosya durumu belgeli; yedek planı net |
+| 1 | Veri modelini kesinleştir | ERD, tablo sözlüğü, FK/unique/index ve silme politikası | Her ilişki ve hassas veri saklama kararı incelendi |
+| 2 | SQL migration temeli | Sıralı migration'lar ve test veritabanı uygulaması | Temiz DB ve mevcut DB yükseltme testleri başarılı |
+| 3 | Üyelik backend'i | Register, verify email, login/logout, refresh, password reset | Güvenlik, rate limit, doğrulama ve API testleri başarılı |
+| 4 | Onboarding backend'i | Adım taslağı, devam etme, tamamlama kuralları | Her adım sunucuda doğrulanıp kaydediliyor |
+| 5 | Android onboarding | Nihai adım adım kayıt arayüzü ve API bağlantısı | Geri/ileri, uygulamayı kapatıp sürdürme ve hata durumları cihazda testli |
+| 6 | Fotoğraf ve profil | İki onaylı fotoğraf, profil alanları, moderasyon | Güvenli yükleme, sıralama, silme ve yayın şartları testli |
+| 7 | Tercihler ve konum | Kapsayıcı kimlik/tercih, ilişki amacı, şehir ve yaklaşık mesafe | Hassas veri ve konum gizliliği testli |
+| 8 | Keşfet ve eşleşme | Karşılıklı tercih filtresi, like/pass, matches, premium beğeniler | İki yönlü uygunluk, engel ve tekrar kayıt senaryoları testli |
+| 9 | Mesaj istekleri ve sohbet | İstek, kabul/ret, sohbet, mesajlar | Kabul öncesi mesaj engeli, rate limit ve engelleme testli |
+| 10 | Güvenlik ve yönetim | Rapor, moderasyon, bildirim, veri dışa aktarma/silme | Yetki, audit, gizlilik ve hesap yaşam döngüsü testli |
+| 11 | Yayına hazırlık | Güvenlik, performans, yedekleme, beta ve yayın kontrolü | Tüm kritik testler ve canlı ortam smoke testleri başarılı |
+
+### 25.3 Her görev için zorunlu mini şablon
+- Görev: tek cümlelik sonuç.
+- Ön koşul: önceki aşamadan gereken onay/çıktı.
+- İnceleme: dokunulacak mevcut dosyalar ve tablolar.
+- Değişiklik: tam olarak eklenecek/güncellenecek işler.
+- Kabul kriterleri: gözlemlenebilir tamamlanma koşulları.
+- Test: otomatik test, CI ve gerekiyorsa CodeAssist/canlı ortam testi.
+- Geri dönüş: hatalı değişiklikte nasıl güvenle geri alınacağı.
+- Durum: Bekliyor, Devam ediyor, Engellendi, Test bekliyor veya Tamamlandı.
+
+### 25.4 Güncel proje panosu
+
+**Aktif ana aşama: Aşama 0 — Mevcut sistemi envanterle.**
+
+| İş | Durum |
+|---|---|
+| Nihai ürün kararlarını notes.md'ye yazma | Tamamlandı |
+| SQL hedef modelini ve API sözleşmesini dokümante etme | Tamamlandı |
+| Mevcut SQL tabloları ve migration dosyalarını karşılaştırma | Bekliyor |
+| Canlı DB'de hangi migration'ların uygulandığını doğrulama | Bekliyor |
+| Mevcut API/auth altyapısını dosya bazında inceleme | Bekliyor |
+| Yedekleme ve güvenli migration yöntemi belirleme | Bekliyor |
+
+**Şu an yapılmayacaklar:** Yeni kayıt ekranı tasarlamak, rastgele SQL migration eklemek, canlı DB'ye şema uygulamak, eşleşme/mesaj özelliklerini kodlamak. Önce Aşama 0 tamamlanacak.
+
+### 25.5 Sıradaki tek görev — 0.1 Mevcut veritabanı ve migration envanteri
+**Amaç:** Kod deposundaki gerçek şema ile canlı veritabanının durumunu birbirinden ayırıp güvenli başlangıç noktası oluşturmak.
+
+Yapılacaklar:
+1. web/database/schema.sql ve tüm migration dosyalarını listele.
+2. Her migration'ın oluşturduğu/değiştirdiği tablo ve alanları çıkar.
+3. users, matches, reports, app_settings, app_languages, app_translations ve user_profiles tablolarının gerçek kolon/FK/indeks durumunu kaynak dosyalardan doğrula.
+4. 002_user_profiles.sql dahil her migration için canlıda uygulanma durumunu bilinmiyor olarak işaretle; cPanel/phpMyAdmin doğrulaması gelmeden uygulanmış varsayma.
+5. Çakışan/tekrarlanan şema tanımlarını ve mevcut tablolarla migration farklarını raporla.
+6. Canlı DB yedeği alınmadan migration çalıştırma.
+7. Sonuçları bu dosyadaki envanter tablosuna ekle.
+
+**0.1 kabul kriterleri:** Dosya tabanlı şema envanteri tamam; canlı DB için doğrulanmamış noktalar açıkça listelenmiş; migration sırası ve yedek gereksinimi belirlenmiş. Bu görev tamamlanınca kullanıcıya rapor sunulur ve yalnızca ondan sonra Aşama 1'e geçilir.
+
+### 25.6 Durum güncelleme kuralı
+Her görev sonunda yalnızca ilgili satırın durumu ve kısa kanıtı güncellenir. Yeni kararlar Bölüm 24'e, çalışma sırası değişiklikleri Bölüm 25'e eklenir. Eski bölümler silinmez; çelişen eski varsayımlar yeni karar bölümüyle geçersiz kılınır.
