@@ -210,3 +210,79 @@ tbody tr:hover { background: #ffffff04; }
 .security-state { color:var(--mint); font-size:11px; white-space:nowrap; }
 @media(max-width:900px) { .language-create-form,.translation-create-form { grid-template-columns:1fr 1fr; } .language-submit,.translation-create-form .button { grid-column:1/-1; } .translation-row { grid-template-columns:1fr; } }
 @media(max-width:520px) { .language-create-form,.translation-create-form { grid-template-columns:1fr; } .language-submit,.translation-create-form .button { grid-column:auto; } .language-actions { min-width:150px; } }
+
+
+/* Language manager responsive form fix */
+.language-create-form label,
+.translation-create-form label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+.language-create-form .field-label,
+.translation-create-form .field-label {
+  display: block;
+  width: 100%;
+  color: #cbd5e4;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.language-create-form input,
+.translation-create-form input,
+.translation-create-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  box-sizing: border-box;
+  border: 1px solid #3b4560;
+  border-radius: 10px;
+  background: #0b1220;
+  color: #f5f7fc;
+  padding: 11px 13px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  color-scheme: dark;
+}
+.translation-create-form textarea,
+.translation-row textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+.language-create-form,
+.translation-create-form {
+  align-items: end;
+}
+@media(max-width:760px) {
+  .language-create-form,
+  .translation-create-form {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 14px;
+    width: 100%;
+  }
+  .language-create-form .language-submit,
+  .translation-create-form .button {
+    grid-column: 1;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+  }
+  .translation-row {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 10px;
+    width: 100%;
+  }
+  .translation-row textarea { width: 100%; }
+}
+@media(min-width:761px) {
+  .language-create-form { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .translation-create-form { grid-template-columns: minmax(180px,.8fr) minmax(220px,1.5fr) auto; }
+}
