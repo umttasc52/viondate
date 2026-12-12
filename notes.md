@@ -345,3 +345,12 @@ Kontrol sınırları:
 - Ağ bağlantısı yoksa son başarılı önbellek; ilk kurulumda yerel English/Türkçe listesi kullanılıyor.
 - **Gereksinim:** Web tarafındaki dil tabloları migration'ı canlı veritabanında çalıştırılmalı ve admin/API PHP değişiklikleri sunucuya deploy edilmiş olmalı.
 - **Kontrol sınırı:** Web aracı verilen API adresine erişemedi; bu nedenle canlı API yanıtı bu oturumda doğrulanamadı. Android CI derlemesi ve gerçek cihazda yeni bir admin dili ekleyerek test bekleniyor.
+ 
+## 22. İngilizce ana çeviri kataloğu
+- `web/app/core/translation_catalog.php` içinde Android karşılama ekranı ve dil penceresi için İngilizce anahtar/değer kataloğu oluşturuldu.
+- Admin Dil Yönetimi sayfasına İngilizce katalog senkronizasyon POST işlemi eklendi; kayıtlar English diline upsert edilir ve audit log'a yazılır.
+- Dil editörü artık İngilizce kaynak metni hedef dil çevirisinin yanında gösterir.
+- Çeviri tamamlanma sayısı İngilizce katalog anahtarlarıyla karşılaştırılarak hesaplanır; eksikler işaretlenir.
+- Yeni uygulama metinleri için katalog dosyasına kararlı anahtar eklenmeli; yeni ekranlar API çeviri anahtarlarını kullanmalı.
+- Android API bağlantısı halen karşılama ekranının `welcome.*` anahtarlarını uyguluyor; dil penceresi ve sonraki ekranlar için dinamik uygulama adımları ayrıca yapılmalı.
+- **Canlı kullanım:** Web deploy tamamlandıktan sonra Admin → Dil Yönetimi → English bölümünde “Android İngilizce metinlerini senkronize et” düğmesine basılmalıdır.
