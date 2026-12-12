@@ -559,7 +559,7 @@ Bu bölüm, proje geliştirmesinin nasıl ilerleyeceğini belirler. Bölüm 11 v
 | Canlı DB yapısını SQL yedeğiyle doğrulama | Tamamlandı — 13.12.2026 tarihli yapı/veri dökümü incelendi |
 | Migration dosyalarının canlıya uygulanma geçmişini doğrulama | Bilinmiyor — DB'de migration geçmiş tablosu yok; tabloların varlığı dosyanın çalıştırıldığını kanıtlamaz |
 | Mevcut API/auth altyapısını dosya bazında inceleme | Tamamlandı — API yalnızca health/legal/languages/translations GET uçlarını içeriyor |
-| Yedekleme ve güvenli migration yöntemi belirleme | Kısmen tamamlandı — kullanıcı tam SQL dökümü sağladı; migration öncesi yeni yedek yine zorunlu |
+| Yedekleme ve güvenli migration yöntemi belirleme | Yedek mevcut — kullanıcı tam yapı+veri SQL yedeği olduğunu doğruladı; geri yükleme testi yapılmadı |
 
 **Şu an yapılmayacaklar:** Yeni kayıt ekranı tasarlamak, rastgele SQL migration eklemek, canlı DB'ye şema uygulamak, eşleşme/mesaj özelliklerini kodlamak. Önce Aşama 0 tamamlanacak.
 
@@ -641,7 +641,7 @@ Kullanıcının yüklediği `sev1d0store_viondate.sql` dosyası phpMyAdmin 5.2.3
 
 **Güncel güvenlik notu:** Yüklenen dökümde yönetici hesabı ve parola hash'i gibi hassas alanlar bulunduğundan dosya paylaşımında dikkatli olunmalı. Bu değerler notes.md'ye kopyalanmadı.
 
-**Görev 0.1 durumu:** Repo envanteri, API/auth incelemesi ve canlı DB dökümünün tablo/kolon/indeks/FK karşılaştırması tamamlandı. Migration çalıştırma geçmişi kesin olarak ispatlanamıyor; ancak canlı şemada `user_profiles` eksik. Aşama 0'ın son açık maddesi, migration öncesi alınacak güncel yedek ve geri yükleme yönteminin kullanıcı tarafından doğrulanmasıdır. Aşama 1'e henüz geçilmez.
+**Görev 0.1 durumu:** Repo envanteri, API/auth incelemesi ve canlı DB dökümünün tablo/kolon/indeks/FK karşılaştırması tamamlandı. Migration çalıştırma geçmişi kesin olarak ispatlanamıyor; ancak canlı şemada `user_profiles` eksik. Aşama 0'ın repo ve canlı şema envanteri tamamlandı; kullanıcı tam yapı+veri SQL yedeğini doğruladı. Yedek geri yükleme testi yapılmadı. Herhangi bir migration öncesinde aynı güncel yedek yeniden alınmalı; geri yükleme yöntemi/erişimi ayrıca doğrulanmalı. Aşama 0, yedek dosyasının güvenli saklandığı ve geri yükleme erişiminin mevcut olduğu teyit edilince kapatılacak.
 
 ### 25.6 Durum güncelleme kuralı
 Her görev sonunda yalnızca ilgili satırın durumu ve kısa kanıtı güncellenir. Yeni kararlar Bölüm 24'e, çalışma sırası değişiklikleri Bölüm 25'e eklenir. Eski bölümler silinmez; çelişen eski varsayımlar yeni karar bölümüyle geçersiz kılınır.
