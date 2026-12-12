@@ -21,4 +21,6 @@
     <string name="footer_note">18+  •  Güvenli  •  Sana özel</string>
     <string name="register_coming_soon">Kayıt ekranı bir sonraki aşamada hazırlanacak.</string>
     <string name="login_coming_soon">Giriş ekranı bir sonraki aşamada eklenecek.</string>
+    <string name="terms_link">Kullanım Koşulları</string>
+    <string name="privacy_link">Gizlilik Politikası</string>
 </resources>
