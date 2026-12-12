@@ -813,3 +813,19 @@ erDiagram
 - Kayıt formu kullanıcı adı, ad/soyad, e-posta, parola, doğum tarihi, bio ve koşul kabulünü API'ye gönderir.
 - Fotoğraf seçimi bu bağlantı aşamasında sunucuya yüklenmez.
 - Android derlemesi, gerçek cihaz testi ve e-posta teslimat testi kullanıcı tarafından henüz doğrulanmadı. Test sonucu gelmeden kayıt akışı tamamlandı sayılmaz.
+
+
+### 25.10 TürkTicaret SMTP entegrasyonu
+
+- TürkTicaret'in resmî destek dokümanındaki kimlik doğrulamalı SMTP ayarları esas alındı: `smtp.turkticaret.net`, SSL portu `465`; alternatif STARTTLS portu `587`.
+- `web/app/core/mailer.php` eklendi. SMTP AUTH LOGIN, SSL/TLS doğrulaması ve UTF-8 doğrulama e-postası gönderimini yapar.
+- Kayıt API'sindeki PHP `mail()` çağrısı kaldırılarak `viondate_send_mail()` ile değiştirildi.
+- `config.example.php` içine SMTP alanları eklendi. Gerçek SMTP parolası yalnızca sunucudaki `web/app/config/local.php` içinde tutulmalı; GitHub'a kesinlikle eklenmemeli.
+- Sunucu `local.php` için gereken `app` ayarları:
+  - `mail_from` = `support@mobilprof.store`
+  - `smtp_host` = `smtp.turkticaret.net`
+  - `smtp_port` = `465`
+  - `smtp_encryption` = `ssl`
+  - `smtp_username` = `support@mobilprof.store`
+  - `smtp_password` = e-posta hesabının gerçek parolası
+- SMTP kimlik bilgisi bu oturumda mevcut olmadığı ve sunucudaki `local.php` dosyasına erişim bulunmadığı için gerçek gönderim testi yapılmadı. Bu nedenle SMTP entegrasyonu kodlandı; canlı teslimat doğrulanmadı.
