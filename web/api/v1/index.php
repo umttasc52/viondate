@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/../../app/core/bootstrap.php';
+require_once __DIR__.'/../../app/core/mailer.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: public, max-age=300');
 header('X-Content-Type-Options: nosniff');
@@ -49,7 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'register') {
     }
 
     $mailFrom = trim((string)($config['app']['mail_from'] ?? ''));
-    if ($mailFrom === '' || !filter_var($mailFrom, FILTER_VALIDATE_EMAIL)) {
+    $smtpUser = trim((string)($config['app']['smtp_username'] ?? ''));
+    $smtpPass = (string)($config['app']['smtp_password'] ?? '');
+    if ($mailFrom !== 'support@mobilprof.store' || $smtpUser !== $mailFrom || $smtpPass === '') {
         http_response_code(503);
         echo json_encode(['ok'=>false,'error'=>'registration_email_not_configured']);
         exit;
@@ -104,9 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'register') {
         $subject = 'Viondate email verification';
         $body = "Your Viondate verification code is: {$code}\n\nThis code expires in 15 minutes. If you did not create this account, ignore this email.";
         $headers = "From: {$mailFrom}\r\nContent-Type: text/plain; charset=UTF-8";
-        if (!mail($email, $subject, $body, $headers)) {
-            throw new RuntimeException('Verification email could not be sent.');
-        }
+        viondate_send_mail($config, $email, $subject, $body);
         $pdo->commit();
         http_response_code(201);
         echo json_encode(['ok'=>true,'status'=>'verification_required','message'=>'verification_code_sent']);
