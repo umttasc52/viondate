@@ -84,6 +84,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'register') {
         $profile = $pdo->prepare('INSERT INTO user_profiles(user_id,first_name,last_name,birth_date,bio,profile_completed) VALUES(?,?,?,?,?,0)');
         $profile->execute([$userId, $firstName, $lastName, $birthDate, $bio !== '' ? $bio : null]);
 
+        $consent = $pdo->prepare('INSERT INTO user_consents(user_id,consent_type,document_version,accepted_at) VALUES(?,?,?,NOW())');
+        $consent->execute([$userId, 'terms', 'current']);
+        $consent->execute([$userId, 'privacy', 'current']);
+
         $onboarding = $pdo->prepare("INSERT INTO user_onboarding(user_id,current_step,status) VALUES(?,2,'in_progress')");
         $onboarding->execute([$userId]);
         $step = $pdo->prepare("INSERT INTO user_onboarding_steps(user_id,step_key,status,completed_at) VALUES(?,?,?,?)");
