@@ -2,6 +2,8 @@
 <resources>
     <string name="language_button">TR  ▾</string>
     <string name="choose_language">Dilini seç</string>
+    <string name="language_subtitle">Bu tercihi daha sonra ayarlardan değiştirebilirsin.</string>
+    <string name="apply_language">Uygula</string>
     <string name="language_english">English</string>
     <string name="language_turkish">Türkçe</string>
     <string name="cancel">İptal</string>
