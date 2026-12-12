@@ -809,3 +809,17 @@ erDiagram
 - SQL migration canlı DB'de çalıştırılmadı; PHP lint, API testi ve Android cihaz testi yapılmadı.
 
 **Durum:** Backend kayıt/doğrulama ilk uygulaması repoda; Android bağlantısı ve testler bekliyor. Bu iş tamamlandı olarak işaretlenmez.
+
+
+### 25.9 Android kayıt bağlantısı
+
+- `RegisterActivity` artık son adımda POST `?action=register` çağrısı yapar; ağ isteği arka plan executor'ında yürütülür.
+- Başarılı kayıt cevabından sonra 6 haneli e-posta doğrulama kodu diyaloğu açılır ve POST `?action=verify-email` çağrılır.
+- İngilizce/Türkçe doğrulama ve hata mesajları eklendi.
+- Kayıt formu; kullanıcı adı, ad/soyad, e-posta, parola, doğum tarihi, bio ve koşul kabulünü API'ye gönderir.
+- Fotoğraf seçimi bu bağlantı aşamasında sunucuya yüklenmez; onboarding'in sonraki görevidir.
+- Android derlemesi ve gerçek cihaz testi henüz çalıştırılmadı. Sunucu migration'ı da uygulanmadı.
+- Sunucu `local.php` dosyasında geçerli `app.mail_from` ve çalışan mail() yapılandırması zorunludur. Migration sırası: `002_user_profiles.sql`, ardından `003_registration_onboarding.sql`.
+- Kayıt uç noktası e-posta gönderimi başarısızsa işlemi geri alır. Bu nedenle canlı denemeden önce mail yapılandırması kontrol edilmelidir.
+
+**Durum:** Android istemci ile kayıt/doğrulama uçları kod seviyesinde bağlandı; derleme, migration ve uçtan uca test bekliyor.
