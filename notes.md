@@ -792,3 +792,20 @@ erDiagram
 6. Premium satın alma kayıtları ve entitlement ayrılmalı mı? Ödeme sağlayıcısı belirlendiğinde purchases/transactions tablosu ayrıca modellenmeli.
 
 **Görev 1.1 durumu:** İlk mantıksal ERD ve tablo sözlüğü taslağı notes.md'ye eklendi. İlk açık karar kullanıcı onayıyla kapatıldı: onboarding adımları ayrı `user_onboarding_steps` tablosunda tutulacak. Kalan teknik kararlar sırayla kullanıcıyla netleştirilecek. SQL yazılmadı, veritabanına bağlanılmadı ve mevcut canlı şemada değişiklik yapılmadı.
+
+
+### 25.8 Kayıt sistemi — ilk backend uygulaması
+
+**Eklenen dosya/değişiklikler**
+- `web/database/migrations/003_registration_onboarding.sql`: users.email_verified_at, user_onboarding, user_onboarding_steps, email_verifications ve user_consents tabloları.
+- `web/api/v1/index.php`: POST `?action=register` ve POST `?action=verify-email` uçları. Kayıt; username/e-posta doğrulaması, 18+ kontrolü, parola hash'i, temel profil kaydı, onboarding başlangıç adımları ve tek kullanımlık süreli e-posta kodu üretimini kapsar.
+- `web/app/config/config.example.php`: uygulama mail gönderici adresi için `app.mail_from` örnek ayarı.
+
+**Önemli bağımlılık ve sınırlar**
+- Migration sırası: temel `schema.sql` → `002_user_profiles.sql` → `003_registration_onboarding.sql`.
+- Sunucu `local.php` içine geçerli bir `app.mail_from` ve çalışan PHP mail taşıma yapılandırması eklenmeden kayıt e-postası gönderilemez.
+- Android kayıt ekranı henüz bu API'ye bağlanmış değildir; mevcut RegisterActivity hâlâ geçici tamamlanma bildirimi gösterir.
+- Fotoğraf yükleme, ikinci onaylı fotoğraf şartı, kalan onboarding adımlarının API üzerinden kaydı, login/logout ve parola kurtarma henüz uygulanmamıştır.
+- SQL migration canlı DB'de çalıştırılmadı; PHP lint, API testi ve Android cihaz testi yapılmadı.
+
+**Durum:** Backend kayıt/doğrulama ilk uygulaması repoda; Android bağlantısı ve testler bekliyor. Bu iş tamamlandı olarak işaretlenmez.
