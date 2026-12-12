@@ -87,4 +87,16 @@
     <string name="next_step">İleri  →</string>
     <string name="finish_profile">Profili tamamla  ✓</string>
     <string name="have_account_login">Zaten hesabın var mı?  Giriş yap</string>
+    <string name="register_failed">Kayıt tamamlanamadı. Lütfen tekrar dene.</string>
+    <string name="verification_title">E-posta adresini doğrula</string>
+    <string name="verification_message">E-posta adresine gönderilen 6 haneli kodu gir.</string>
+    <string name="verification_code_hint">6 haneli kod</string>
+    <string name="verify_button">Doğrula</string>
+    <string name="verification_invalid">6 haneli doğrulama kodunu gir.</string>
+    <string name="verification_failed">Kod geçersiz veya süresi dolmuş. Tekrar dene.</string>
+    <string name="email_verified_title">E-posta doğrulandı</string>
+    <string name="email_verified_message">E-posta adresin doğrulandı.</string>
+    <string name="account_exists">Bu kullanıcı adı veya e-posta adresi zaten kayıtlı.</string>
+    <string name="email_service_unavailable">Sunucuda e-posta doğrulaması yapılandırılmamış.</string>
+    <string name="too_many_attempts">Çok fazla deneme yapıldı. Daha sonra tekrar dene.</string>
 </resources>
