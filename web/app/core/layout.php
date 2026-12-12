@@ -17,6 +17,9 @@ function admin_header(string $title): void {
     $settingsLink = (($_SESSION['admin_role'] ?? '') === 'superadmin')
         ? '<a class="' . $navClass('/admin/settings.php') . '" href="' . $url('/admin/settings.php') . '" ' . ($isActive('/admin/settings.php') ? 'aria-current="page"' : '') . '><span class="nav-icon">⚙</span><span>Uygulama ayarları</span></a>'
         : '';
+    $languageLink = (($_SESSION['admin_role'] ?? '') === 'superadmin')
+        ? '<a class="' . $navClass('/admin/languages.php') . '" href="' . $url('/admin/languages.php') . '" ' . ($isActive('/admin/languages.php') ? 'aria-current="page"' : '') . '><span class="nav-icon">文</span><span>Dil Yönetimi</span></a>'
+        : '';
 
     echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . $safeTitle . ' · Viondate</title><link rel="stylesheet" href="' . $url('/assets/admin.css?v=admin-20261212-3') . '"></head><body>
     <input class="nav-check" type="checkbox" id="nav-toggle">
@@ -41,7 +44,7 @@ function admin_header(string $title): void {
                     <a class="' . $navClass('/admin/reports.php') . '" href="' . $url('/admin/reports.php') . '" ' . ($isActive('/admin/reports.php') ? 'aria-current="page"' : '') . '><span class="nav-icon">⚑</span><span>Şikâyetler</span></a>
                 </div>
                 <div class="nav-group"><div class="side-caption">SİSTEM</div>
-                    <a class="' . $navClass('/admin/languages.php') . '" href="' . $url('/admin/languages.php') . '" ' . ($isActive('/admin/languages.php') ? 'aria-current="page"' : '') . '><span class="nav-icon">文</span><span>Dil Yönetimi</span></a>
+                    ' . $languageLink . '
                     ' . $settingsLink . '
                 </div>
             </nav>
