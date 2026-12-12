@@ -76,6 +76,8 @@ public class MainActivity extends Activity {
         TextView languageButton = findViewById(R.id.languageButton);
         TextView termsLink = findViewById(R.id.termsLink);
         TextView privacyLink = findViewById(R.id.privacyLink);
+        termsLink.setVisibility(prefs().getString(TERMS_URL_KEY, "").isEmpty() ? View.GONE : View.VISIBLE);
+        privacyLink.setVisibility(prefs().getString(PRIVACY_URL_KEY, "").isEmpty() ? View.GONE : View.VISIBLE);
 
         languageButton.setOnClickListener(view -> showLanguagePicker());
         termsLink.setOnClickListener(view -> openLegalLink(TERMS_URL_KEY));
