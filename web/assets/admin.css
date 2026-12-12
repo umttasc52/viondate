@@ -301,3 +301,13 @@ tbody tr:hover { background: #ffffff04; }
   .translation-row { grid-template-columns:minmax(0,1fr); }
   .catalog-sync-form .button { width:100%; }
 }
+
+
+/* Legal links settings */
+.legal-links-form { display:grid; grid-template-columns:1fr; gap:16px; max-width:760px; margin-top:18px; }
+.legal-links-form label { display:flex; flex-direction:column; gap:7px; min-width:0; color:#cbd5e4; font-size:12px; }
+.legal-links-form .field-label { line-height:1.4; }
+.legal-links-form input { box-sizing:border-box; width:100%; min-width:0; min-height:46px; padding:12px 14px; border:1px solid #3b4560; border-radius:10px; background:#0b1220; color:#f5f7fc; color-scheme:dark; font:inherit; font-size:14px; }
+.legal-links-form input:focus { outline:1px solid var(--accent); border-color:var(--accent); }
+.legal-links-form .button { justify-self:start; min-height:46px; }
+@media(max-width:600px) { .legal-links-form .button { width:100%; } }
