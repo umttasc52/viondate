@@ -15,7 +15,7 @@ function admin_header(string $title): void {
     $navClass = static fn(string $path): string => $isActive($path) ? 'nav-link is-active' : 'nav-link';
     $initial = e(mb_strtoupper(mb_substr((string)($admin['username'] ?? 'A'), 0, 1)));
     $settingsLink = (($_SESSION['admin_role'] ?? '') === 'superadmin')
-        ? '<a class="' . $navClass('/admin/settings.php') . '" href="' . $url('/admin/settings.php') . '" aria-current="page"><span class="nav-icon">⚙</span><span>Uygulama ayarları</span></a>'
+        ? '<a class="' . $navClass('/admin/settings.php') . '" href="' . $url('/admin/settings.php') . '" ' . ($isActive('/admin/settings.php') ? 'aria-current="page"' : '') . '><span class="nav-icon">⚙</span><span>Uygulama ayarları</span></a>'
         : '';
 
     echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . $safeTitle . ' · Viondate</title><link rel="stylesheet" href="' . $url('/assets/admin.css?v=admin-20261212-3') . '"></head><body>
