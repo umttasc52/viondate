@@ -265,3 +265,23 @@ Her özellikte başarılı, hatalı veri, yetkisiz erişim, mobil/tarayıcı, ve
 4. UI yanında API ve sunucu tarafı yetkilendirme tamamlanır.
 5. Gerçek kimlik bilgileri sohbete, koda veya commit'e yazılmaz.
 6. Her aşama sonunda bu dosyadaki durum güncellenir.
+
+
+## 16. Admin paneli kod incelemesi — 12.12.2026
+Yapılan kod düzeltmeleri:
+- Çıkış işlemi GET bağlantısı olmaktan çıkarıldı; yalnızca CSRF doğrulamalı POST isteğiyle oturum kapatılır.
+- Giriş deneme sınırı IP adresine ek olarak hesap kimliğine göre de uygulanır; eski denemelerin temizliği her istekte değil seyrek yapılır.
+- Başarılı yönetici girişinde `last_login_at` alanı güncellenir.
+- Şifre değişiminden sonra oturum kimliği ve CSRF tokenı yenilenir.
+- Admin ayar ekranı yalnızca açıkça izin verilen `app_name` ve `app_timezone` değerlerini gösterir; yeni eklenecek gizli ayarlar varsayılan olarak açığa çıkmaz.
+- Yönetim yanıtlarına `Cache-Control: no-store, private` eklendi.
+- CSS yenileme için eklenmiş geliştirme butonu ve ilişkili JavaScript kaldırıldı.
+- Dolu `web/` dizininde artık anlamı kalmayan eski `.gitkeep` yer tutucusu silindi.
+- FTP dağıtımından önce tüm PHP dosyalarına `php -l` sözdizimi kontrolü eklendi.
+
+Kontrol sınırları:
+- Kod değişiklikleri GitHub'a işlendi; canlı cPanel ortamında giriş/çıkış, şifre değiştirme ve mobil tarayıcı testi henüz yapılmadı.
+- İlk yönetici kurulum dosyası (`web/admin/setup.php`) silinmedi. Veritabanındaki kurulum durumunu buradan doğrulayamıyoruz; ilk admin kurulumu tamamlandıktan ve canlı ortam yedeklendiğinden emin olunca ayrıca kaldırılmalı.
+- Admin panelindeki kullanıcı/şikâyet ekranları hâlâ salt okunur listeleme yapar. MFA, rol/izin yönetimi ve moderasyon aksiyonları tamamlanmış değildir.
+- `admin.css` dosyasında geçmiş tasarım denemelerinden kalan kademeli CSS override'ları var. Görsel regresyon testi olmadan topluca silinmedi.
+- Dağıtım başarılı sayılmadan önce GitHub Actions PHP lint ve FTP adımlarının sonucu kontrol edilmelidir.
