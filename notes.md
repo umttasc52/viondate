@@ -549,19 +549,19 @@ Bu bölüm, proje geliştirmesinin nasıl ilerleyeceğini belirler. Bölüm 11 v
 
 ### 25.4 Güncel proje panosu
 
-**Aktif ana aşama: Aşama 0 — Mevcut sistemi envanterle.**
+**Aktif ana aşama: Aşama 1 — Veri modelini kesinleştir.**
 
 | İş | Durum |
 |---|---|
 | Nihai ürün kararlarını notes.md'ye yazma | Tamamlandı |
 | SQL hedef modelini ve API sözleşmesini dokümante etme | Tamamlandı |
-| Repo SQL tabloları ve migration dosyalarını karşılaştırma | Tamamlandı — dosya envanteri aşağıda; canlı DB ile karşılaştırma bekliyor |
+| Repo SQL tabloları ve migration dosyalarını karşılaştırma | Tamamlandı — dosya envanteri aşağıda; canlı DB ile karşılaştırıldı |
 | Canlı DB yapısını SQL yedeğiyle doğrulama | Tamamlandı — 13.12.2026 tarihli yapı/veri dökümü incelendi |
 | Migration dosyalarının canlıya uygulanma geçmişini doğrulama | Bilinmiyor — DB'de migration geçmiş tablosu yok; tabloların varlığı dosyanın çalıştırıldığını kanıtlamaz |
 | Mevcut API/auth altyapısını dosya bazında inceleme | Tamamlandı — API yalnızca health/legal/languages/translations GET uçlarını içeriyor |
-| Yedekleme ve güvenli migration yöntemi belirleme | Yedek mevcut — kullanıcı tam yapı+veri SQL yedeği olduğunu doğruladı; geri yükleme testi yapılmadı |
+| Yedekleme ve güvenli migration yöntemi belirleme | Geliştirme aşaması için tam yapı+veri yedeği kullanıcı tarafından doğrulandı |
 
-**Şu an yapılmayacaklar:** Yeni kayıt ekranı tasarlamak, rastgele SQL migration eklemek, canlı DB'ye şema uygulamak, eşleşme/mesaj özelliklerini kodlamak. Önce Aşama 0 tamamlanacak.
+**Şu an yapılmayacaklar:** SQL migration yazmak/çalıştırmak veya canlı DB şemasını değiştirmek. Önce Aşama 1 veri modeli onaylanacak.
 
 ### 25.5 Sıradaki tek görev — 0.1 Mevcut veritabanı ve migration envanteri
 **Amaç:** Kod deposundaki gerçek şema ile canlı veritabanının durumunu birbirinden ayırıp güvenli başlangıç noktası oluşturmak.
@@ -645,3 +645,150 @@ Kullanıcının yüklediği `sev1d0store_viondate.sql` dosyası phpMyAdmin 5.2.3
 
 ### 25.6 Durum güncelleme kuralı
 Her görev sonunda yalnızca ilgili satırın durumu ve kısa kanıtı güncellenir. Yeni kararlar Bölüm 24'e, çalışma sırası değişiklikleri Bölüm 25'e eklenir. Eski bölümler silinmez; çelişen eski varsayımlar yeni karar bölümüyle geçersiz kılınır.
+
+
+### 25.7 Aşama 1 — Veri modelini kesinleştir
+
+**Aşama 0 kapanış notu:** Repo şeması, migration dosyaları, API/auth kodu ve kullanıcının sağladığı tam SQL dökümü karşılaştırıldı. Kullanıcı tam yedeğin saklandığını doğruladı. Geliştirme aşamasında olduğumuz ve henüz üye verisi bulunmadığı dikkate alınarak Aşama 0 kapatıldı. Geri yükleme tatbikatı yayın öncesi operasyon kontrolüne bırakıldı. Bu karar canlı DB'de değişiklik yapma izni değildir.
+
+**Aktif görev 1.1 — ERD ve tablo sözlüğü ilk taslağı**
+
+- Amaç: Ürün kararlarına uygun ilişkisel veri modelini tek yerde tanımlamak.
+- Ön koşul: Aşama 0 envanteri tamamlandı.
+- Kapsam: ERD, tablo/alan sorumlulukları, PK/FK, UNIQUE/INDEX, silme ve hassas veri politikaları.
+- Kapsam dışı: SQL migration yazmak, DB'ye bağlanmak/değişiklik yapmak, API veya Android kodlamak.
+- Kabul kriteri: Her ana ürün alanının veri sahibi tablo belli; ilişkiler ve silme davranışları açık; çakışan adlar çözülmüş; açık ürün kararları ayrı listelenmiş.
+- Test: Şema taslağının mevcut tablolarla uyumu ve ilişki bütünlüğü masa başı kontrolü.
+- Geri dönüş: Taslak yalnızca bu dokümanda değişir; henüz veritabanına etkisi yoktur.
+- Durum: **İlk taslak hazırlanıyor; kullanıcı incelemesi bekleniyor.**
+
+#### 1.1.1 Veri modelleme kuralları
+1. Her tablo InnoDB ve utf8mb4 kullanır; PK olarak BIGINT UNSIGNED AUTO_INCREMENT veya ilişki tablosunda bileşik PK/UNIQUE seçilir.
+2. Zaman damgaları UTC saklanır. Kullanıcıya gösterim Europe/Istanbul veya hesap/cihaz tercihine göre yapılır.
+3. E-posta ve kullanıcı adı normalize edilmiş değerler üzerinden benzersiz tutulur; parola yalnızca güçlü hash olarak saklanır.
+4. Kesin doğum tarihi, e-posta, kesin koordinat, yönelim ve moderasyon içeriği herkese açık profil yanıtına girmez.
+5. Kullanıcıya ait operasyonel içeriklerde hesap silme politikası tablo bazında uygulanır. Güvenlik/audit kayıtları otomatik ve kontrolsüz CASCADE ile silinmez.
+6. Katalog tabloları uygulama dili tablolarından ayrıdır. Mevcut app_languages yalnızca arayüz çevirileridir; kullanıcının konuştuğu diller için profile_languages adı kullanılır.
+7. Kullanıcı tarafından seçilen katalog seçenekleri ID ile bağlanır; serbest metin yalnızca gerçekten gerekli alanlarda tutulur.
+8. Keşfet ve mesaj erişimi her zaman sunucu tarafında; görünürlük, karşılıklı tercih, engel ve moderasyon kuralları birlikte değerlendirilir.
+
+#### 1.1.2 ERD — mantıksal ilişki taslağı
+```mermaid
+erDiagram
+  users ||--|| user_profiles : owns
+  users ||--|| user_onboarding : progresses
+  users ||--o{ user_consents : accepts
+  users ||--o{ email_verifications : verifies
+  users ||--o{ password_resets : resets
+  users ||--o{ user_photos : uploads
+  users ||--o{ user_gender_identities : identifies
+  gender_options ||--o{ user_gender_identities : catalog
+  users ||--o{ user_orientation_preferences : selects
+  orientation_options ||--o{ user_orientation_preferences : catalog
+  users ||--o{ user_relationship_goals : chooses
+  relationship_goals ||--o{ user_relationship_goals : catalog
+  users ||--o{ user_interests : chooses
+  interests ||--o{ user_interests : catalog
+  users ||--o{ user_lifestyle : selects
+  lifestyle_options ||--o{ user_lifestyle : catalog
+  users ||--o{ user_languages : speaks
+  profile_languages ||--o{ user_languages : catalog
+  users ||--o{ user_prompt_answers : writes
+  profile_prompts ||--o{ user_prompt_answers : prompt
+  users ||--|| user_preferences : configures
+  users ||--|| user_privacy_settings : configures
+  users ||--o| user_locations : has
+  cities ||--o{ user_locations : locates
+  users ||--o{ likes : acts
+  users ||--o{ likes : receives
+  users ||--o{ blocks : blocks
+  users ||--o{ blocks : blocked
+  users ||--o{ matches : participant
+  users ||--o{ reports : reporter
+  users ||--o{ reports : reported
+  users ||--o{ premium_entitlements : owns
+  users ||--o{ message_requests : sends
+  users ||--o{ message_requests : receives
+  conversations ||--o{ conversation_members : contains
+  users ||--o{ conversation_members : joins
+  conversations ||--o{ messages : contains
+  users ||--o{ messages : sends
+  messages ||--o{ message_attachments : attaches
+  users ||--o{ notifications : receives
+  users ||--o{ notification_preferences : configures
+  users ||--o{ moderation_actions : subject
+  admin_users ||--o{ moderation_actions : performs
+  users ||--o{ user_sessions : owns
+  users ||--o{ account_deletion_requests : requests
+  users ||--o{ data_export_requests : requests
+```
+
+#### 1.1.3 Tablo sözlüğü — hesap ve profil
+| Tablo | Sorumluluk | Anahtar/ilişki ve önemli kurallar |
+|---|---|---|
+| users (mevcut) | Kimlik, giriş ve hesap durumu | PK id; username/email normalize UNIQUE; password_hash; status; email_verified_at eklenir. |
+| user_profiles (mevcut migration) | Kullanıcıya ait profilin tek ana kaynağı | PK/FK user_id → users CASCADE; first/last name, birth_date, bio, occupation, education, city_id; eski avatar_url geçişte korunur. |
+| user_onboarding | Taslak adım ve ilerleme | PK/FK user_id → users CASCADE; current_step, completed_steps JSON veya ilişkisel adım tablosu kararı açık; status, updated_at. |
+| user_consents | Hukuki metin ve izin kayıtları | PK id; FK user_id → users; consent_type + document_version + accepted_at; geçmiş kayıt güncellenmez, yeni sürüm yeni satır. |
+| email_verifications | E-posta doğrulama tokenları | PK id; FK user_id; token_hash UNIQUE; expires_at, used_at; ham token saklanmaz. |
+| password_resets | Parola sıfırlama tokenları | PK id; FK user_id; token_hash UNIQUE; expires_at, used_at; ham token saklanmaz. |
+| user_sessions | Yenilenebilir oturum/refresh tokenları | PK id; FK user_id; token_hash UNIQUE; expires_at, revoked_at, device metadata; token hash saklanır. |
+
+#### 1.1.4 Tablo sözlüğü — fotoğraf, kimlik ve kataloglar
+| Tablo | Sorumluluk | Anahtar/ilişki ve önemli kurallar |
+|---|---|---|
+| user_photos | Profil fotoğrafı ve moderasyon | PK id; FK user_id; storage_key UNIQUE; mime, byte_size, width, height, sort_order, is_primary, moderation_status; kullanıcı silinince kayıt CASCADE, dosya fiziksel temizliği kuyruk/işlemle. |
+| gender_options / user_gender_identities | Cinsiyet kimliği kataloğu ve kullanıcının çoklu seçimi | Katalog PK id + stable code UNIQUE; ilişki tablosu bileşik UNIQUE(user_id, option_id); hassas, varsayılan gizli. |
+| orientation_options / user_orientation_preferences | Yönelim seçenekleri ve kullanıcının eşleşme tercihleri | Katalog + kullanıcı-katalog ilişkisi; isteğe bağlı; hassas ve yalnızca eşleşme motoru için gerekli kadar erişim. |
+| relationship_goals / user_relationship_goals | İlişki amacı kataloğu ve çoklu seçim | Stable code UNIQUE; ilişki çifti UNIQUE; keşfet uygunluğunda kullanılabilir. |
+| interests / user_interests | İlgi alanları ve çoklu seçim | Katalog stable code UNIQUE; user/catalog çifti UNIQUE; katalogda is_active/sort_order. |
+| lifestyle_options / user_lifestyle | Yaşam tarzı seçenekleri | Katalog stable code UNIQUE; kullanıcı/katalog UNIQUE; hassas alanlar için visibility veya ayrı privacy kuralı. |
+| profile_languages / user_languages | Konuşulan dil kataloğu ve seviye | profile_languages kodu UNIQUE; user_languages UNIQUE(user_id, language_id), proficiency nullable. app_languages ile karıştırılmaz. |
+| profile_prompts / user_prompt_answers | Profil soru kataloğu ve yanıtlar | Prompt kodu UNIQUE; kullanıcı/prompt UNIQUE; yanıt uzunluk sınırı ve moderasyon. |
+
+#### 1.1.5 Tablo sözlüğü — tercihler, konum ve etkileşim
+| Tablo | Sorumluluk | Anahtar/ilişki ve önemli kurallar |
+|---|---|---|
+| user_preferences | Keşfet ve eşleşme filtreleri | UNIQUE/FK user_id; min_age, max_age, max_distance_km; tutarlı aralık CHECK/uygulama doğrulaması. |
+| user_privacy_settings | Görünürlük ve alan gizliliği | UNIQUE/FK user_id; discoverable DEFAULT true; alan görünürlükleri; engel/moderasyon her zaman üstün. |
+| countries / cities | Doğrulanmış ülke/şehir kataloğu | ISO country code UNIQUE; cities için country FK + stable city key; şehir adı tek başına global UNIQUE yapılmaz. |
+| user_locations | Özel erişimli yaklaşık konum | UNIQUE/FK user_id; city_id FK; coarse geohash/grid veya yaklaşık koordinat; source, permission_at, updated_at; kesin koordinat API'de asla açılmaz. |
+| likes | Like/pass eylemleri | PK id; actor/target FK; CHECK(actor != target); UNIQUE(actor_user_id,target_user_id); action ve created_at; yeniden beğenme davranışı ayrıca tanımlanır. |
+| blocks | Engelleme ilişkisi | PK id veya bileşik PK; blocker/blocked FK; CHECK farklı kullanıcı; UNIQUE yönlü çift; karşılıklı görünmezlik sunucuda. |
+| matches (mevcut) | Karşılıklı beğeni sonucu eşleşme | Mevcut tablo korunur; user_one_id < user_two_id canonical sırası, UNIQUE çift; iki users FK; status/created_at indeksleri. Mevcut veri migration öncesi normalize edilir. |
+| premium_entitlements | Sunucu taraflı premium yetkisi | PK id; FK user_id; provider + provider_reference UNIQUE; status, starts_at, ends_at; entitlement kontrolü backend'de. |
+
+#### 1.1.6 Tablo sözlüğü — mesaj, güvenlik ve yaşam döngüsü
+| Tablo | Sorumluluk | Anahtar/ilişki ve önemli kurallar |
+|---|---|---|
+| message_requests | Eşleşme öncesi ilk mesaj talebi | PK id; sender/recipient FK; pending çift için yinelenen açık istek engeli; status, first_message, responded_at; blok varsa reddedilir. |
+| conversations | Sohbet kapsayıcısı | PK id; source (match/request), source_id uygun benzersizlik; status, created_at. |
+| conversation_members | Sohbet üyeliği | PK id; FK conversation/user; UNIQUE(conversation_id,user_id); joined_at, last_read_at, left_at. |
+| messages | Sohbet mesajları | PK id; FK conversation/sender; body, status, created_at; cursor index(conversation_id,id); üye olmayan gönderemez. |
+| message_attachments | Mesaj dosyaları | PK id; FK message; storage_key UNIQUE, MIME/boyut; güvenli medya depolama. |
+| notifications | Uygulama içi olaylar | PK id; FK user; type, payload JSON, read_at, created_at; user/read/id indeksi. |
+| notification_preferences | Bildirim tercihleri | PK id; FK user; channel/type; UNIQUE(user_id,channel,type). |
+| reports (mevcut, genişletilecek) | Kullanıcı/fotoğraf/mesaj şikâyeti | Mevcut reporter/reported FK'leri eklenecek; target_type/target_id, category, details, status; audit/moderasyon ilişkisi. |
+| moderation_actions | Moderasyon kararı ve geçmişi | PK id; subject user FK; admin FK; action, reason, expires_at, created_at; geçmiş kayıt korunur. |
+| account_deletion_requests | Hesap silme talebi ve bekleme süreci | PK id; FK user; status, requested_at, scheduled_at, completed_at. |
+| data_export_requests | Kullanıcı veri dışa aktarma talebi | PK id; FK user; status, requested_at, expires_at, completed_at; dışa aktarma dosyası süreli ve özel erişimli. |
+
+#### 1.1.7 İndeks ve silme politikası ilkeleri
+- Her FK alanı için sorgu planına göre indeks; UNIQUE kısıtları iş kuralını DB seviyesinde korur.
+- likes: UNIQUE(actor_user_id,target_user_id), ayrıca target_user_id + action + created_at indeks.
+- matches: UNIQUE(user_one_id,user_two_id), iki kullanıcı alanı FK; listeleme için user_one/status ve user_two/status indeksleri.
+- messages: (conversation_id,id) cursor indeksi; notifications: (user_id,read_at,id); reports: (status,created_at).
+- Kullanıcıya ait profil, onboarding, tercihler, fotoğraf metaverisi ve ilişki tabloları hesap silmede CASCADE adayıdır. Fiziksel fotoğraf dosyaları DB transaction'ından ayrı güvenli temizlenir.
+- Audit log, moderation_actions ve finansal satın alma kayıtları doğrudan users CASCADE ile silinmez; kullanıcı referansı anonimleştirme/SET NULL ve saklama süresi politikasına göre ele alınır.
+- Mesajların ve raporların silinmesi hukuki saklama, güvenlik ve karşı tarafın kayıt bütünlüğü değerlendirilmeden otomatik CASCADE yapılmaz.
+- Katalog kayıtları geçmiş kullanıcı seçimlerini bozmamak için hard delete yerine is_active=false ile kapatılır.
+
+#### 1.1.8 Netleştirilmesi gereken teknik kararlar
+1. user_onboarding.completed_steps: JSON alanı mı, ayrı user_onboarding_steps tablosu mu? İlk sürüm için ayrı tablo daha sorgulanabilir; karar kullanıcı onayıyla verilecek.
+2. likes tablosunda pass kayıtları kalıcı mı, belirli süre sonra tekrar öneriye izin verilecek mi? İlk modelde aynı yönlü çift tek satır; tekrar eylem UPDATE ve updated_at ile tutulabilir.
+3. user_locations kesin koordinat tutacak mı, yalnızca şehir + coarse geohash mi? Gizlilik gereği kesin koordinatı kalıcı tutmamak tercih edilir; cihazdan gelen hassas koordinat işlem belleğinde mesafe hücresine çevrilip atılabilir.
+4. conversations source_id yaklaşımı yerine match_id/message_request_id ayrı nullable FK alanları mı? Veri bütünlüğü için ayrı FK alanları daha güvenlidir.
+5. Mevcut users.username zorunluluğu korunacak mı, görünen ad ayrı mı? username login/benzersiz handle; user_profiles display_name olarak ayrı tutulabilir.
+6. Premium satın alma kayıtları ve entitlement ayrılmalı mı? Ödeme sağlayıcısı belirlendiğinde purchases/transactions tablosu ayrıca modellenmeli.
+
+**Görev 1.1 durumu:** İlk mantıksal ERD ve tablo sözlüğü taslağı notes.md'ye eklendi. SQL yazılmadı, veritabanına bağlanılmadı ve mevcut canlı şemada değişiklik yapılmadı. Kullanıcı incelemesi ve açık kararların kapatılması bekleniyor.
