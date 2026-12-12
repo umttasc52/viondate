@@ -41,4 +41,24 @@
     <string name="password_required">Şifreni gir.</string>
     <string name="forgot_password_coming_soon">Şifre yenileme yakında kullanıma açılacak.</string>
     <string name="login_backend_coming_soon">Giriş servisi sonraki aşamada bağlanacak.</string>
+    <string name="register_heading">Hesabını oluştur</string>
+    <string name="register_subtitle">Anlamlı bağlantıların ilk adımı burada.</string>
+    <string name="name_label">ADIN</string>
+    <string name="name_hint">Sana nasıl hitap edelim?</string>
+    <string name="birthday_label">DOĞUM TARİHİ</string>
+    <string name="birthday_hint">YYYY-AA-GG</string>
+    <string name="register_password_hint">En az 8 karakter</string>
+    <string name="confirm_password_label">ŞİFRE TEKRARI</string>
+    <string name="confirm_password_hint">Şifreni tekrar gir</string>
+    <string name="register_terms">Kullanım Koşulları ve Gizlilik Politikasını kabul ediyorum.</string>
+    <string name="register_submit">Hesap oluştur  →</string>
+    <string name="have_account">Zaten hesabın var mı?</string>
+    <string name="open_login">Giriş yap</string>
+    <string name="register_age_note">Viondate yalnızca 18 yaş ve üzeri yetişkinler içindir.</string>
+    <string name="name_invalid">En az 2 karakterli bir isim gir.</string>
+    <string name="birthday_invalid">Geçerli bir tarih gir. En az 18 yaşında olmalısın.</string>
+    <string name="password_too_short">Şifre en az 8 karakter olmalı.</string>
+    <string name="passwords_dont_match">Şifreler eşleşmiyor.</string>
+    <string name="terms_required">Lütfen Kullanım Koşulları ve Gizlilik Politikasını kabul et.</string>
+    <string name="register_backend_coming_soon">Kayıt servisi sonraki aşamada bağlanacak.</string>
 </resources>
