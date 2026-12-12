@@ -37,8 +37,10 @@ public class LoginActivity extends Activity {
 
         findViewById(R.id.forgotPassword).setOnClickListener(v ->
                 Toast.makeText(this, R.string.forgot_password_coming_soon, Toast.LENGTH_SHORT).show());
-        findViewById(R.id.createAccount).setOnClickListener(v ->
-                Toast.makeText(this, R.string.register_coming_soon, Toast.LENGTH_SHORT).show());
+        findViewById(R.id.createAccount).setOnClickListener(v -> {
+            startActivity(new Intent(this, RegisterActivity.class));
+            finish();
+        });
 
         Button submit = findViewById(R.id.submitLogin);
         submit.setOnClickListener(v -> {
