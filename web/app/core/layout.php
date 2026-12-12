@@ -8,7 +8,7 @@ function admin_header(string $title): void {
  <input class="account-check" type="checkbox" id="account-toggle"><label class="account-toggle" for="account-toggle" aria-label="Hesap menüsünü aç">⋮</label><label class="nav-overlay right-overlay" for="account-toggle" aria-label="Yönetici menüsünü kapat"></label>
  <div class="shell"><aside class="sidebar"><a class="brand" href="'.$url('/admin/').'">VIONDATE<span>ADMIN PANEL</span></a><div class="side-caption">ANA MENÜ</div><nav>
  <a href="'.$url('/admin/').'"><span>▦</span>Genel Bakış</a><a href="'.$url('/admin/users.php').'"><span>♙</span>Kullanıcılar</a><a href="'.$url('/admin/reports.php').'"><span>⚑</span>Şikâyetler</a><a href="'.$url('/admin/settings.php').'"><span>⚙</span>Uygulama Ayarları</a></nav>
- <div class="side-bottom"><small>OTURUM AÇAN</small><strong>'.$u.'</strong><span>Yönetici</span></div></aside>
+</aside>
  <main class="main"><header class="topbar"><div class="page-heading"><span class="eyebrow">VIONDATE / YÖNETİM</span><h1>'.$t.'</h1></div></header>';
 }
 function admin_footer():void {
