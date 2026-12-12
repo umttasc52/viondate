@@ -354,3 +354,12 @@ Kontrol sınırları:
 - Yeni uygulama metinleri için katalog dosyasına kararlı anahtar eklenmeli; yeni ekranlar API çeviri anahtarlarını kullanmalı.
 - Android API bağlantısı halen karşılama ekranının `welcome.*` anahtarlarını uyguluyor; dil penceresi ve sonraki ekranlar için dinamik uygulama adımları ayrıca yapılmalı.
 - **Canlı kullanım:** Web deploy tamamlandıktan sonra Admin → Dil Yönetimi → English bölümünde “Android İngilizce metinlerini senkronize et” düğmesine basılmalıdır.
+ 
+## 23. Terms of Use ve Privacy Policy bağlantıları
+- Admin → Uygulama Ayarları ekranına kullanım koşulları ve gizlilik politikası için HTTPS URL alanları eklendi.
+- Değerler mevcut `app_settings` tablosunda `terms_url` ve `privacy_url` anahtarlarıyla saklanır; ayrı DB migration gerekmez.
+- Admin kaydı superadmin yetkisi ve CSRF kontrolüyle yapılır; URL şeması HTTPS ile sınırlandırılır ve audit log'a yazılır.
+- Public API `?action=legal` yalnızca doğrulanmış HTTPS bağlantılarını döndürür.
+- Android karşılama ekranına markalı Terms of Use / Privacy Policy bağlantıları eklendi. Uygulama bağlantıları API'den indirip SharedPreferences'ta önbelleğe alır ve dokunulduğunda sistem tarayıcısında açar.
+- Bağlantı boşsa ilgili link gizlenir; açılamazsa yerelleştirilmiş uyarı gösterilir.
+- **Yayın öncesi:** Admin panelinden gerçek hukuki sayfa URL'leri girilmeli; henüz hukuki metinlerin kendisi hazırlanmış değildir.
