@@ -285,3 +285,11 @@ Kontrol sınırları:
 - Admin panelindeki kullanıcı/şikâyet ekranları hâlâ salt okunur listeleme yapar. MFA, rol/izin yönetimi ve moderasyon aksiyonları tamamlanmış değildir.
 - `admin.css` dosyasında geçmiş tasarım denemelerinden kalan kademeli CSS override'ları var. Görsel regresyon testi olmadan topluca silinmedi.
 - Dağıtım başarılı sayılmadan önce GitHub Actions PHP lint ve FTP adımlarının sonucu kontrol edilmelidir.
+
+
+### Admin paneli ikinci temizlik turu
+- `web/admin/setup.php` repodan kaldırıldı; ilk yönetici kurulum endpoint'i artık yayımlanmıyor.
+- `web/admin/dashboard.php` içindeki artık kullanılamayan setup başarı bildirimi kaldırıldı.
+- `web/assets/admin.css` çok sayıda üst üste eklenmiş eski tema, mobil menü ve hesap menüsü override'ından arındırıldı; mevcut premium admin görünümü tek bir düzenli stil dosyasında birleştirildi.
+- `web/README-DEPLOY.md` setup dosyasının kaldırıldığı ve yeni kurulumda manuel güvenli admin oluşturma gerektiği bilgisiyle güncellendi.
+- Canlı veritabanındaki yönetici hesabı/kurulum durumu bu kod deposundan doğrulanamaz. Mevcut yönetici girişinin çalıştığı canlı ortamda ayrıca kontrol edilmeli.
