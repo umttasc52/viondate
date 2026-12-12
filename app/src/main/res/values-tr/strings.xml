@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="language_button">Dil: Türkçe</string>
+    <string name="language_button">TR  ▾</string>
     <string name="choose_language">Dilini seç</string>
     <string name="language_english">English</string>
     <string name="language_turkish">Türkçe</string>
@@ -9,7 +9,7 @@
     <string name="brand_tagline">GERÇEK İNSANLAR  •  GERÇEK BAĞLANTILAR</string>
     <string name="welcome_eyebrow">BAĞ KURMANIN YENİ YOLU</string>
     <string name="welcome_title">Güzel bir tanışma,\nbir merhaba ile başlar.</string>
-    <string name="welcome_description">Sana yakın hissettiren insanları keşfet. Ortak ilgi alanlarıyla tanış, gerçek bağlantılar kur.</string>
+    <string name="welcome_description">Ortak ilgi alanlarına sahip insanları keşfet, anlamlı bağlantılar kur.</string>
     <string name="feature_discover">♥  Yeni insanlar</string>
     <string name="feature_matches">✦  Gerçek eşleşme</string>
     <string name="feature_safety">✓  Güvenli ortam</string>
