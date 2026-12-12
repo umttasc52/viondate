@@ -5,8 +5,8 @@ import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.Locale;
@@ -24,23 +24,20 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(0);
         setContentView(R.layout.activity_main);
 
-        Button languageButton = findViewById(R.id.languageButton);
+        TextView languageButton = findViewById(R.id.languageButton);
         Button startButton = findViewById(R.id.startButton);
         Button loginButton = findViewById(R.id.loginButton);
 
-        languageButton.setText(getString(R.string.language_button));
         languageButton.setOnClickListener(view -> showLanguagePicker());
-
         startButton.setOnClickListener(view ->
                 Toast.makeText(this, R.string.register_coming_soon, Toast.LENGTH_SHORT).show());
-
         loginButton.setOnClickListener(view ->
                 Toast.makeText(this, R.string.login_coming_soon, Toast.LENGTH_SHORT).show());
     }
 
     private void applySavedLanguage() {
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        String language = prefs.getString(LANGUAGE_KEY, "en");
+        String language = getSharedPreferences(PREFS, MODE_PRIVATE)
+                .getString(LANGUAGE_KEY, "en");
         setAppLanguage(language);
     }
 
@@ -61,10 +58,8 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.choose_language)
                 .setItems(labels, (dialog, which) -> {
-                    getSharedPreferences(PREFS, MODE_PRIVATE)
-                            .edit()
-                            .putString(LANGUAGE_KEY, codes[which])
-                            .apply();
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                            .putString(LANGUAGE_KEY, codes[which]).apply();
                     setAppLanguage(codes[which]);
                     recreate();
                 })
