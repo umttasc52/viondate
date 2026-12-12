@@ -302,3 +302,13 @@ Kontrol sınırları:
 - Android istemci kaynakları `app/` altında tutulur. Web FTP workflow'u yalnızca `web/**` değişikliklerinde çalışır; Android kaynakları web sitesine yüklenmez.
 - İlk ekrandaki kayıt/giriş butonları şimdilik sonraki ekranların hazırlanacağını bildiren geçici geri bildirim verir; gerçek üyelik akışı henüz uygulanmadı.
 - CodeAssist üzerinde Gradle senkronizasyonu ve gerçek cihaz testi yapılmalıdır. Bu aşamada Android APK derlemesi yerel cihazda doğrulanmış değildir.
+
+## 18. Dil ve yerelleştirme kararı — 12.12.2026
+- Uygulamanın varsayılan ve ana dili **İngilizce (en)** olacaktır.
+- İngilizce kaynak metinler temel alınacak; yeni ekranlardaki kullanıcıya görünen metinler kod içine sabit yazılmayacak, çeviri anahtarları üzerinden yönetilecektir.
+- Türkçe (tr) ve daha sonra eklenecek diğer diller desteklenecektir. İngilizce, eksik çeviriler için varsayılan geri dönüş dili olacaktır.
+- Yönetim paneline yetkili yöneticilerin yeni dil ekleyebileceği, dili etkin/pasif yapabileceği ve çeviri metinlerini düzenleyebileceği bir **Dil Yönetimi** modülü eklenecektir.
+- Dil ve çeviri verileri sunucu tarafında saklanacak; mobil uygulama API üzerinden etkin dilleri ve çevirileri alacaktır. Uygulama çevrimdışı/ilk açılış durumları için son başarılı çevirileri yerel önbellekte tutacaktır.
+- Kullanıcının seçtiği dil hesap tercihine kaydedilecek; oturum açılmadan önce cihaz dili destekleniyorsa kullanılacak, desteklenmiyorsa İngilizce açılacaktır.
+- Dil ekleme sistemi güvenli yetkilendirme, girdi doğrulama, önbellek yenileme ve eksik çeviri kontrolüyle geliştirilecektir.
+- **Durum:** Karar ve teknik yön belirlendi; admin arayüzü, veritabanı tabloları, API uçları ve Android dil altyapısı henüz uygulanmadı.
