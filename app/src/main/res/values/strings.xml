@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="language_button">Language: English</string>
+    <string name="language_button">EN  ▾</string>
     <string name="choose_language">Choose your language</string>
     <string name="language_english">English</string>
     <string name="language_turkish">Türkçe</string>
@@ -9,7 +9,7 @@
     <string name="brand_tagline">REAL PEOPLE  •  REAL CONNECTIONS</string>
     <string name="welcome_eyebrow">A NEW WAY TO CONNECT</string>
     <string name="welcome_title">A great connection\nstarts with hello.</string>
-    <string name="welcome_description">Discover people who feel right for you. Meet through shared interests and build real connections.</string>
+    <string name="welcome_description">Discover people who share your interests and build meaningful connections.</string>
     <string name="feature_discover">♥  Discover people</string>
     <string name="feature_matches">✦  Real matches</string>
     <string name="feature_safety">✓  Safer space</string>
