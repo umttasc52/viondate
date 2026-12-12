@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_button">Dil: Türkçe</string>
+    <string name="choose_language">Dilini seç</string>
+    <string name="language_english">English</string>
+    <string name="language_turkish">Türkçe</string>
+    <string name="cancel">İptal</string>
+    <string name="logo_description">Viondate kalp ve V logosu</string>
+    <string name="brand_tagline">GERÇEK İNSANLAR  •  GERÇEK BAĞLANTILAR</string>
+    <string name="welcome_eyebrow">BAĞ KURMANIN YENİ YOLU</string>
+    <string name="welcome_title">Güzel bir tanışma,\nbir merhaba ile başlar.</string>
+    <string name="welcome_description">Sana yakın hissettiren insanları keşfet. Ortak ilgi alanlarıyla tanış, gerçek bağlantılar kur.</string>
+    <string name="feature_discover">♥  Yeni insanlar</string>
+    <string name="feature_matches">✦  Gerçek eşleşme</string>
+    <string name="feature_safety">✓  Güvenli ortam</string>
+    <string name="start_button">Hemen başla   →</string>
+    <string name="login_button">Zaten hesabım var · Giriş yap</string>
+    <string name="legal_notice">Devam ederek Kullanım Koşulları ve Gizlilik Politikası'nı kabul etmiş olursun.</string>
+    <string name="footer_note">18+  •  Güvenli  •  Sana özel</string>
+    <string name="register_coming_soon">Kayıt ekranı bir sonraki aşamada hazırlanacak.</string>
+    <string name="login_coming_soon">Giriş ekranı bir sonraki aşamada eklenecek.</string>
+</resources>
