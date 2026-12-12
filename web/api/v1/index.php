@@ -5,7 +5,117 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: public, max-age=300');
 header('X-Content-Type-Options: nosniff');
 
-$action = (string)($_GET['action'] ?? 'health');
+$action = (string)($_GET['action'] ?? $_POST['action'] ?? 'health');
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'register') {
+    header('Cache-Control: no-store');
+    header('Pragma: no-cache');
+    $input = json_decode((string)file_get_contents('php://input'), true);
+    if (!is_array($input)) {
+        http_response_code(400);
+        echo json_encode(['ok'=>false,'error'=>'invalid_request']);
+        exit;
+    }
+
+    $username = strtolower(trim((string)($input['username'] ?? '')));
+    $firstName = trim((string)($input['first_name'] ?? ''));
+    $lastName = trim((string)($input['last_name'] ?? ''));
+    $email = strtolower(trim((string)($input['email'] ?? '')));
+    $password = (string)($input['password'] ?? '');
+    $birthDate = trim((string)($input['birth_date'] ?? ''));
+    $bio = trim((string)($input['bio'] ?? ''));
+    $accepted = ($input['accepted_terms'] ?? false) === true;
+
+    if (!preg_match('/^[a-z0-9_.]{3,32}$/', $username)
+        || mb_strlen($firstName) < 2 || mb_strlen($firstName) > 80
+        || mb_strlen($lastName) < 2 || mb_strlen($lastName) > 80
+        || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190
+        || strlen($password) < 8 || strlen($password) > 200
+        || !$accepted || mb_strlen($bio) > 300) {
+        http_response_code(422);
+        echo json_encode(['ok'=>false,'error'=>'validation_failed']);
+        exit;
+    }
+
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $birthDate);
+    $dateErrors = DateTimeImmutable::getLastErrors();
+    $isValidDate = $date && (!$dateErrors || (!$dateErrors['warning_count'] && !$dateErrors['error_count']))
+        && $date->format('Y-m-d') === $birthDate;
+    $today = new DateTimeImmutable('today');
+    if (!$isValidDate || $date > $today->modify('-18 years')) {
+        http_response_code(422);
+        echo json_encode(['ok'=>false,'error'=>'age_restriction']);
+        exit;
+    }
+
+    $mailFrom = trim((string)($config['app']['mail_from'] ?? ''));
+    if ($mailFrom === '' || !filter_var($mailFrom, FILTER_VALIDATE_EMAIL)) {
+        http_response_code(503);
+        echo json_encode(['ok'=>false,'error'=>'registration_email_not_configured']);
+        exit;
+    }
+
+    $requestIp = hash_hmac('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'), (string)($_SERVER['HTTP_HOST'] ?? 'viondate'));
+    try {
+        $limit = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE ip_hash=? AND attempted_at >= DATE_SUB(NOW(), INTERVAL 10 MINUTE)');
+        $limit->execute([$requestIp]);
+        if ((int)$limit->fetchColumn() >= 8) {
+            http_response_code(429);
+            echo json_encode(['ok'=>false,'error'=>'too_many_requests']);
+            exit;
+        }
+        $pdo->prepare('INSERT INTO login_attempts(ip_hash,identity_hash,success,attempted_at) VALUES(?,?,0,NOW())')
+            ->execute([$requestIp, hash('sha256', $email)]);
+
+        $pdo->beginTransaction();
+        $check = $pdo->prepare('SELECT id FROM users WHERE email=? OR username=? LIMIT 1');
+        $check->execute([$email, $username]);
+        if ($check->fetch()) {
+            $pdo->rollBack();
+            http_response_code(409);
+            echo json_encode(['ok'=>false,'error'=>'account_already_exists']);
+            exit;
+        }
+
+        $insert = $pdo->prepare("INSERT INTO users(username,email,password_hash,status,created_at) VALUES(?,?,?,'active',NOW())");
+        $insert->execute([$username, $email, password_hash($password, PASSWORD_DEFAULT)]);
+        $userId = (int)$pdo->lastInsertId();
+
+        $profile = $pdo->prepare('INSERT INTO user_profiles(user_id,first_name,last_name,birth_date,bio,profile_completed) VALUES(?,?,?,?,?,0)');
+        $profile->execute([$userId, $firstName, $lastName, $birthDate, $bio !== '' ? $bio : null]);
+
+        $onboarding = $pdo->prepare("INSERT INTO user_onboarding(user_id,current_step,status) VALUES(?,2,'in_progress')");
+        $onboarding->execute([$userId]);
+        $step = $pdo->prepare("INSERT INTO user_onboarding_steps(user_id,step_key,status,completed_at) VALUES(?,?,?,?)");
+        $step->execute([$userId, 'account', 'completed', date('Y-m-d H:i:s')]);
+        $step->execute([$userId, 'email_verification', 'in_progress', null]);
+        foreach (['photos','basic_info','identity','goals','profile','lifestyle','preferences','preview'] as $key) {
+            $step->execute([$userId, $key, 'pending', null]);
+        }
+
+        $code = (string)random_int(100000, 999999);
+        $verification = $pdo->prepare('INSERT INTO email_verifications(user_id,token_hash,expires_at) VALUES(?,?,DATE_ADD(NOW(), INTERVAL 15 MINUTE))');
+        $verification->execute([$userId, hash('sha256', $code)]);
+
+        $subject = 'Viondate email verification';
+        $body = "Your Viondate verification code is: {$code}\n\nThis code expires in 15 minutes. If you did not create this account, ignore this email.";
+        $headers = "From: {$mailFrom}\r\nContent-Type: text/plain; charset=UTF-8";
+        if (!mail($email, $subject, $body, $headers)) {
+            throw new RuntimeException('Verification email could not be sent.');
+        }
+        $pdo->commit();
+        http_response_code(201);
+        echo json_encode(['ok'=>true,'status'=>'verification_required','message'=>'verification_code_sent']);
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('[Viondate] registration: '.$e->getMessage());
+        http_response_code(503);
+        echo json_encode(['ok'=>false,'error'=>'registration_unavailable']);
+    }
+    exit;
+}
+
+
 if ($action === 'health' && $_SERVER['REQUEST_METHOD'] === 'GET') {
     echo json_encode(['ok'=>true,'service'=>'viondate-api','version'=>'1.0.0'], JSON_UNESCAPED_UNICODE);
     exit;
