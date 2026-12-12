@@ -28,3 +28,9 @@ Android changes do not trigger the cPanel website deployment. The web workflow o
 - New languages become selectable after they are added and activated in Admin → System → Language Management. Add matching translation keys such as `welcome.title`, `welcome.description`, `welcome.start`, `welcome.login`, and `welcome.legal`.
 - If the API is unreachable, the app keeps the last cached language list/translations; on a fresh install it falls back to English and Turkish.
 - The website database migration must be applied and the updated web files deployed before the Android app can retrieve server-managed languages.
+
+## Terms of Use and Privacy Policy links
+- Configure public HTTPS URLs in Admin → Application Settings → Legal page links.
+- Android fetches `?action=legal` from the Viondate API and caches the returned links locally.
+- The welcome screen displays branded Terms of Use and Privacy Policy text links; tapping opens the configured HTTPS page in the device browser.
+- If a URL is blank or invalid, its link is hidden or a localized unavailable message is shown.
