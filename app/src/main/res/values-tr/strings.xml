@@ -74,7 +74,7 @@
     <string name="photo_step_title">Profil fotoğrafını ekle</string>
     <string name="photo_step_subtitle">İnsanlar seni yüzünle tanısın.</string>
     <string name="birthday_step_title">Doğum günün ne zaman?</string>
-    <string name="birthday_step_subtitle">Doğum tarihin Viondate'i güvenli tutmamıza yardımcı olur.</string>
+    <string name="birthday_step_subtitle">Doğum tarihin Viondate\'i güvenli tutmamıza yardımcı olur.</string>
     <string name="bio_step_title">Kendinden biraz bahset</string>
     <string name="bio_step_subtitle">Birkaç kelime güzel bir sohbet başlatabilir.</string>
     <string name="profile_photo">Profil fotoğrafı</string>
