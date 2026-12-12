@@ -1,17 +1,30 @@
 package com.viondate.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.*;
+import org.json.JSONObject;
+import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import android.os.Handler;
+import android.os.Looper;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class RegisterActivity extends Activity {
+    private static final String API_BASE = "https://mobilprof.store/viondate/api/v1/";
+    private static final ExecutorService NETWORK = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private int step = 1;
     private EditText username, firstName, lastName, email, password, confirm, birthday, bio;
     private CheckBox terms;
@@ -57,7 +70,120 @@ public class RegisterActivity extends Activity {
             birthday.setError(getString(R.string.birthday_invalid));birthday.requestFocus();return;
         }
         if(step<4){step++;showStep();return;}
-        Toast.makeText(this,R.string.register_backend_coming_soon,Toast.LENGTH_LONG).show();
+        submitRegistration();
+    }
+
+
+    private void submitRegistration() {
+        next.setEnabled(false);
+        JSONObject data = new JSONObject();
+        try {
+            data.put("username", username.getText().toString().trim());
+            data.put("first_name", firstName.getText().toString().trim());
+            data.put("last_name", lastName.getText().toString().trim());
+            data.put("email", email.getText().toString().trim());
+            data.put("password", password.getText().toString());
+            data.put("birth_date", birthday.getText().toString().trim());
+            data.put("bio", bio.getText().toString().trim());
+            data.put("accepted_terms", terms.isChecked());
+        } catch (Exception e) {
+            next.setEnabled(true);
+            showError(getString(R.string.register_failed));
+            return;
+        }
+        NETWORK.execute(() -> {
+            String result = "network_error";
+            boolean ok = false;
+            try {
+                HttpURLConnection conn = (HttpURLConnection) new URL(API_BASE + "?action=register").openConnection();
+                conn.setRequestMethod("POST");
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(15000);
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                conn.setRequestProperty("Accept", "application/json");
+                try (OutputStream os = conn.getOutputStream()) { os.write(data.toString().getBytes(StandardCharsets.UTF_8)); }
+                int status = conn.getResponseCode();
+                InputStream stream = status >= 200 && status < 300 ? conn.getInputStream() : conn.getErrorStream();
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                if (stream != null) {
+                    byte[] bytes = new byte[2048]; int count;
+                    while ((count = stream.read(bytes)) != -1) buffer.write(bytes, 0, count);
+                    stream.close();
+                }
+                JSONObject response = new JSONObject(buffer.toString("UTF-8"));
+                ok = status == 201 && response.optBoolean("ok");
+                result = response.optString("error", "registration_unavailable");
+                conn.disconnect();
+            } catch (Exception ignored) { }
+            final boolean success = ok;
+            final String error = result;
+            mainHandler.post(() -> {
+                next.setEnabled(true);
+                if (success) showVerificationDialog();
+                else showError(errorMessage(error));
+            });
+        });
+    }
+
+    private void showVerificationDialog() {
+        EditText code = new EditText(this);
+        code.setSingleLine(true);
+        code.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        code.setHint(R.string.verification_code_hint);
+        new AlertDialog.Builder(this).setTitle(R.string.verification_title)
+            .setMessage(R.string.verification_message).setView(code)
+            .setPositiveButton(R.string.verify_button, (d, w) -> verifyEmail(code.getText().toString().trim()))
+            .setNegativeButton(R.string.cancel, null).setCancelable(false).show();
+    }
+
+    private void verifyEmail(String code) {
+        if (!code.matches("[0-9]{6}")) { showError(getString(R.string.verification_invalid)); return; }
+        NETWORK.execute(() -> {
+            boolean ok = false;
+            try {
+                JSONObject data = new JSONObject();
+                data.put("email", email.getText().toString().trim());
+                data.put("code", code);
+                HttpURLConnection conn = (HttpURLConnection) new URL(API_BASE + "?action=verify-email").openConnection();
+                conn.setRequestMethod("POST");
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(15000);
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                try (OutputStream os = conn.getOutputStream()) { os.write(data.toString().getBytes(StandardCharsets.UTF_8)); }
+                int status = conn.getResponseCode();
+                InputStream stream = status >= 200 && status < 300 ? conn.getInputStream() : conn.getErrorStream();
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                if (stream != null) {
+                    byte[] bytes = new byte[2048]; int count;
+                    while ((count = stream.read(bytes)) != -1) buffer.write(bytes, 0, count);
+                    stream.close();
+                }
+                JSONObject response = new JSONObject(buffer.toString("UTF-8"));
+                ok = status >= 200 && status < 300 && response.optBoolean("ok");
+                conn.disconnect();
+            } catch (Exception ignored) { }
+            final boolean verified = ok;
+            mainHandler.post(() -> {
+                if (verified) new AlertDialog.Builder(this).setTitle(R.string.email_verified_title)
+                    .setMessage(R.string.email_verified_message)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> finish()).setCancelable(false).show();
+                else showError(getString(R.string.verification_failed));
+            });
+        });
+    }
+
+    private String errorMessage(String error) {
+        if ("account_already_exists".equals(error)) return getString(R.string.account_exists);
+        if ("age_restriction".equals(error)) return getString(R.string.birthday_invalid);
+        if ("registration_email_not_configured".equals(error)) return getString(R.string.email_service_unavailable);
+        if ("too_many_requests".equals(error)) return getString(R.string.too_many_attempts);
+        return getString(R.string.register_failed);
+    }
+
+    private void showError(String message) {
+        new AlertDialog.Builder(this).setMessage(message).setPositiveButton(android.R.string.ok, null).show();
     }
 
     private boolean validateAccount(){
