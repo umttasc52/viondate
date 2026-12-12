@@ -23,7 +23,7 @@ function admin_header(string $title): void {
  <span class="nav-link is-disabled"><span class="nav-icon">⊘</span><span>Engellemeler</span><small>Yakında</small></span>
  <span class="nav-link is-disabled"><span class="nav-icon">◷</span><span>Moderasyon geçmişi</span><small>Yakında</small></span></div>
  <div class="nav-group"><div class="side-caption">SİSTEM</div>
- '.$settingsLink.' >
+ '.$settingsLink.'
  <span class="nav-link is-disabled"><span class="nav-icon">♙</span><span>Yönetici hesapları</span><small>Yakında</small></span>
  <span class="nav-link is-disabled"><span class="nav-icon">≡</span><span>İşlem kayıtları</span><small>Yakında</small></span></div>
  </nav>
