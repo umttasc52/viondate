@@ -784,11 +784,11 @@ erDiagram
 - Katalog kayıtları geçmiş kullanıcı seçimlerini bozmamak için hard delete yerine is_active=false ile kapatılır.
 
 #### 1.1.8 Netleştirilmesi gereken teknik kararlar
-1. user_onboarding.completed_steps: JSON alanı mı, ayrı user_onboarding_steps tablosu mu? İlk sürüm için ayrı tablo daha sorgulanabilir; karar kullanıcı onayıyla verilecek.
+1. `user_onboarding_steps` ayrı tablo olarak kullanılacak. Her kullanıcı/adım çifti UNIQUE olacak; adım durumu ve tamamlanma zamanı bağımsız saklanacak. Kullanıcı onayı: 13.12.2026.
 2. likes tablosunda pass kayıtları kalıcı mı, belirli süre sonra tekrar öneriye izin verilecek mi? İlk modelde aynı yönlü çift tek satır; tekrar eylem UPDATE ve updated_at ile tutulabilir.
 3. user_locations kesin koordinat tutacak mı, yalnızca şehir + coarse geohash mi? Gizlilik gereği kesin koordinatı kalıcı tutmamak tercih edilir; cihazdan gelen hassas koordinat işlem belleğinde mesafe hücresine çevrilip atılabilir.
 4. conversations source_id yaklaşımı yerine match_id/message_request_id ayrı nullable FK alanları mı? Veri bütünlüğü için ayrı FK alanları daha güvenlidir.
 5. Mevcut users.username zorunluluğu korunacak mı, görünen ad ayrı mı? username login/benzersiz handle; user_profiles display_name olarak ayrı tutulabilir.
 6. Premium satın alma kayıtları ve entitlement ayrılmalı mı? Ödeme sağlayıcısı belirlendiğinde purchases/transactions tablosu ayrıca modellenmeli.
 
-**Görev 1.1 durumu:** İlk mantıksal ERD ve tablo sözlüğü taslağı notes.md'ye eklendi. SQL yazılmadı, veritabanına bağlanılmadı ve mevcut canlı şemada değişiklik yapılmadı. Kullanıcı incelemesi ve açık kararların kapatılması bekleniyor.
+**Görev 1.1 durumu:** İlk mantıksal ERD ve tablo sözlüğü taslağı notes.md'ye eklendi. İlk açık karar kullanıcı onayıyla kapatıldı: onboarding adımları ayrı `user_onboarding_steps` tablosunda tutulacak. Kalan teknik kararlar sırayla kullanıcıyla netleştirilecek. SQL yazılmadı, veritabanına bağlanılmadı ve mevcut canlı şemada değişiklik yapılmadı.
