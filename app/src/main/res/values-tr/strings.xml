@@ -23,4 +23,5 @@
     <string name="login_coming_soon">Giriş ekranı bir sonraki aşamada eklenecek.</string>
     <string name="terms_link">Kullanım Koşulları</string>
     <string name="privacy_link">Gizlilik Politikası</string>
+    <string name="legal_link_unavailable">Bu sayfa henüz kullanıma hazır değil.</string>
 </resources>
