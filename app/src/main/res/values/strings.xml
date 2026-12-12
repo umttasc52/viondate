@@ -2,6 +2,8 @@
 <resources>
     <string name="language_button">EN  ▾</string>
     <string name="choose_language">Choose your language</string>
+    <string name="language_subtitle">You can change this anytime in settings.</string>
+    <string name="apply_language">Apply</string>
     <string name="language_english">English</string>
     <string name="language_turkish">Türkçe</string>
     <string name="cancel">Cancel</string>
