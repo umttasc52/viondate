@@ -120,6 +120,44 @@ if ($action === 'health' && $_SERVER['REQUEST_METHOD'] === 'GET') {
     echo json_encode(['ok'=>true,'service'=>'viondate-api','version'=>'1.0.0'], JSON_UNESCAPED_UNICODE);
     exit;
 }
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'verify-email') {
+    header('Cache-Control: no-store');
+    $input = json_decode((string)file_get_contents('php://input'), true);
+    $email = strtolower(trim((string)($input['email'] ?? '')));
+    $code = trim((string)($input['code'] ?? ''));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match('/^[0-9]{6}$/', $code)) {
+        http_response_code(422);
+        echo json_encode(['ok'=>false,'error'=>'invalid_verification']);
+        exit;
+    }
+    try {
+        $pdo->beginTransaction();
+        $q = $pdo->prepare("SELECT ev.id,ev.user_id FROM email_verifications ev JOIN users u ON u.id=ev.user_id WHERE u.email=? AND ev.token_hash=? AND ev.used_at IS NULL AND ev.expires_at>NOW() ORDER BY ev.id DESC LIMIT 1 FOR UPDATE");
+        $q->execute([$email, hash('sha256', $code)]);
+        $verification = $q->fetch();
+        if (!$verification) {
+            $pdo->rollBack();
+            http_response_code(400);
+            echo json_encode(['ok'=>false,'error'=>'verification_code_invalid_or_expired']);
+            exit;
+        }
+        $userId = (int)$verification['user_id'];
+        $pdo->prepare('UPDATE email_verifications SET used_at=NOW() WHERE id=?')->execute([(int)$verification['id']]);
+        $pdo->prepare('UPDATE users SET email_verified_at=NOW() WHERE id=?')->execute([$userId]);
+        $pdo->prepare("UPDATE user_onboarding_steps SET status='completed',completed_at=NOW() WHERE user_id=? AND step_key='email_verification'")->execute([$userId]);
+        $pdo->prepare("UPDATE user_onboarding SET current_step=3 WHERE user_id=?")->execute([$userId]);
+        $pdo->commit();
+        echo json_encode(['ok'=>true,'status'=>'email_verified','next_step'=>'photos']);
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('[Viondate] email verification: '.$e->getMessage());
+        http_response_code(503);
+        echo json_encode(['ok'=>false,'error'=>'verification_unavailable']);
+    }
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'legal') {
     try {
         $q = $pdo->query("SELECT setting_key,setting_value FROM app_settings WHERE setting_key IN ('terms_url','privacy_url')");
