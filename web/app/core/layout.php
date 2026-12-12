@@ -41,6 +41,7 @@ function admin_header(string $title): void {
                     <a class="' . $navClass('/admin/reports.php') . '" href="' . $url('/admin/reports.php') . '" ' . ($isActive('/admin/reports.php') ? 'aria-current="page"' : '') . '><span class="nav-icon">⚑</span><span>Şikâyetler</span></a>
                 </div>
                 <div class="nav-group"><div class="side-caption">SİSTEM</div>
+                    <a class="' . $navClass('/admin/languages.php') . '" href="' . $url('/admin/languages.php') . '" ' . ($isActive('/admin/languages.php') ? 'aria-current="page"' : '') . '><span class="nav-icon">文</span><span>Dil Yönetimi</span></a>
                     ' . $settingsLink . '
                 </div>
             </nav>
