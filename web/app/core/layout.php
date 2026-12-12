@@ -88,7 +88,7 @@ function admin_footer(): void {
         const refreshButton = document.getElementById("css-refresh");
         if (refreshButton) {
             refreshButton.addEventListener("click", function () {
-                document.querySelectorAll('link[rel="stylesheet"]').forEach(function (link) {
+                document.querySelectorAll("link[rel=stylesheet]").forEach(function (link) {
                     const freshUrl = new URL(link.href, window.location.href);
                     freshUrl.searchParams.set("v", String(Date.now()));
                     link.href = freshUrl.toString();
