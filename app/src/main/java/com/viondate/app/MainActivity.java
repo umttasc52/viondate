@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
         termsLink.setOnClickListener(view -> openLegalLink(TERMS_URL_KEY));
         privacyLink.setOnClickListener(view -> openLegalLink(PRIVACY_URL_KEY));
         startButton.setOnClickListener(view ->
-                Toast.makeText(this, R.string.register_coming_soon, Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, RegisterActivity.class)));
         loginButton.setOnClickListener(view ->
                 startActivity(new Intent(this, LoginActivity.class)));
 
