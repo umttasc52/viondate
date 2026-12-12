@@ -312,3 +312,13 @@ Kontrol sınırları:
 - Kullanıcının seçtiği dil hesap tercihine kaydedilecek; oturum açılmadan önce cihaz dili destekleniyorsa kullanılacak, desteklenmiyorsa İngilizce açılacaktır.
 - Dil ekleme sistemi güvenli yetkilendirme, girdi doğrulama, önbellek yenileme ve eksik çeviri kontrolüyle geliştirilecektir.
 - **Durum:** Karar ve teknik yön belirlendi; admin arayüzü, veritabanı tabloları, API uçları ve Android dil altyapısı henüz uygulanmadı.
+## 19. Android dil seçimi — ilk uygulama adımı
+- Android uygulamasının varsayılan kaynak dili `en` (English) olarak eklendi.
+- Türkçe kaynaklar `values-tr/strings.xml` altında tanımlandı.
+- Karşılama ekranındaki sabit metinler Android string kaynaklarına taşındı.
+- Karşılama ekranına dil seçme düğmesi eklendi; English/Türkçe seçimi yapılabiliyor.
+- Kullanıcının seçimi `SharedPreferences` içinde saklanıyor ve uygulama yeniden açıldığında korunuyor.
+- Seçim değişince ekran yeniden oluşturularak metinler anında güncelleniyor.
+- **Sınır:** Bu ilk adım yalnızca karşılama ekranı metinlerini kapsar. Yeni ekranlar aynı string-resource yaklaşımını kullanmalı.
+- **Henüz yapılmadı:** Admin paneli Dil Yönetimi, diller/çeviriler veritabanı tabloları, mobil çeviri API'si, hesap bazlı dil tercihi ve dinamik yeni dil indirme/önbellekleme.
+- **Test:** GitHub Actions Android derlemesi ve CodeAssist gerçek cihaz testi bekleniyor.
