@@ -32,6 +32,4 @@ admin_header('Genel Bakış');
  <div class="section-title"><div><span class="eyebrow">GÜVENLİK</span><h3>Koruma katmanları</h3></div><span class="security-state">● Etkin</span></div>
  <ul><li>Parolalar güvenli parola hash'i ile saklanır.</li><li>Veritabanı sorguları PDO prepared statements kullanır.</li><li>Formlarda CSRF doğrulaması uygulanır.</li><li>Oturum çerezleri HttpOnly ve SameSite=Strict kullanır.</li><li>Başarısız giriş denemeleri sınırlandırılır.</li><li>Yönetici işlemleri denetim kayıtlarına yazılır.</li></ul>
 </section>
-<?php if(($_GET['setup']??'')==='complete'): ?>
-<div class="success">İlk yönetici oluşturuldu. <?=($_GET['removed']??'0')==='1'?'Kurulum dosyası sunucudan silindi.':'Kurulum dosyası silinemedi; GitHub main dalından web/admin/setup.php dosyasını da silin.'?></div>
-<?php endif; admin_footer(); ?>
+<?php admin_footer(); ?>
