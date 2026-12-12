@@ -363,3 +363,142 @@ Kontrol sınırları:
 - Android karşılama ekranına markalı Terms of Use / Privacy Policy bağlantıları eklendi. Uygulama bağlantıları API'den indirip SharedPreferences'ta önbelleğe alır ve dokunulduğunda sistem tarayıcısında açar.
 - Bağlantı boşsa ilgili link gizlenir; açılamazsa yerelleştirilmiş uyarı gösterilir.
 - **Yayın öncesi:** Admin panelinden gerçek hukuki sayfa URL'leri girilmeli; henüz hukuki metinlerin kendisi hazırlanmış değildir.
+
+
+## 24. Nihai ürün kararları ve uygulama öncesi SQL/API mimarisi — 12.12.2026
+
+Bu bölüm önceki taslaklardaki farklı varsayımların yerine geçer ve backend geliştirmesinde bağlayıcı ürün kararıdır.
+
+### 24.1 Kesinleşen kararlar
+- Hedef kitle: kapsayıcı sistem. Farklı cinsiyet kimlikleri ve yönelimler desteklenir; eşleşme yalnızca iki tarafın karşılıklı tercihleri uyumluysa mümkündür. Hassas alanlar isteğe bağlı ve varsayılan olarak gizlidir.
+- Kullanım amacı: tüm ilişki amaçları. Kullanıcı ciddi ilişki, evlilik, flört, arkadaşlık, yeni insanlarla tanışma ve henüz karar vermedim seçeneklerinden bir veya birkaçını seçebilir.
+- Fotoğraf: keşfette yayınlanmak için en az iki onaylı fotoğraf zorunludur.
+- Konum: şehir + yaklaşık mesafe. Cihaz konumu açık izinle alınır. Kesin koordinat asla profil API yanıtına veya başka kullanıcılara verilmez.
+- Beğeni: karşılıklı beğeni eşleşme oluşturur. Premium üyeler kendilerini beğenenleri ayrı listede görebilir; premium güvenlik ve karşılıklı tercih kurallarını aşamaz.
+- Mesajlaşma: eşleşme öncesi mesaj isteği gönderilebilir. Alıcı kabul ederse sohbet açılır; reddetme, engelleme, raporlama ve oran sınırları uygulanır. Eşleşme olursa sohbet otomatik açılabilir.
+- Profil görünürlüğü: varsayılan herkese açık/keşfedilebilir. Kullanıcı keşfetten geçici olarak çıkabilir. Engelleme ve moderasyon kısıtları her zaman önceliklidir.
+- Yaş: yalnızca 18+. Doğum tarihi gizlidir; diğer kullanıcılara hesaplanan yaş gösterilir.
+- Dil: ana dil English (en); Türkçe ve admin tarafından eklenen diller desteklenir.
+
+### 24.2 Kayıt ve onboarding akışı
+1. Hesap: kullanıcı adı, isim, soy isim, e-posta, parola, parola tekrarı ve hukuki metin onayları.
+2. E-posta doğrulama: süreli, tek kullanımlık kod/bağlantı. Doğrulanana kadar keşfet, beğeni ve mesajlaşma kapalı.
+3. Fotoğraflar: en az iki fotoğraf, ana fotoğraf, sıralama, değiştirme ve moderasyon.
+4. Temel bilgiler: doğum tarihi (18+ kontrolü), ülke/şehir ve isteğe bağlı cihaz konumu.
+5. Kimlik ve eşleşme: cinsiyet kimliği, isteğe bağlı zamirler, eşleşmek istediği cinsiyetler ve gizlilik tercihleri.
+6. İlişki amacı: çoklu seçim.
+7. Kişisel profil: biyografi, meslek, eğitim, diller ve isteğe bağlı alanlar.
+8. Yaşam tarzı ve ilgi alanları: çoklu seçim; hassas olabilecek alanlar isteğe bağlı ve gizlilik kontrollü.
+9. Keşif tercihleri: yaş aralığı, maksimum mesafe, cinsiyet/ilişki amacı tercihleri.
+10. Önizleme ve onay: profil kartı, eksik alanlar ve yayın onayı.
+Her adım taslak olarak kaydedilir; kullanıcı kaldığı yerden devam eder. Geri/İleri navigasyonu korunur. İki onaylı fotoğraf, doğrulanmış e-posta, 18+ ve zorunlu tercih alanları tamamlanmadan profil keşfete açılmaz.
+
+### 24.3 SQL hedef modeli
+Mevcut tablolar korunur; canlı veriye zarar verecek DROP/yeniden oluşturma yapılmaz. Bütün değişiklikler sıralı migration dosyalarıyla uygulanır.
+
+**Hesap ve onboarding**
+- users: mevcut username, email, password_hash, status alanları; email_verified_at gibi gerekli alanlar migration ile eklenir. E-posta ve kullanıcı adı normalize edilerek unique tutulur.
+- user_profiles: user_id PK/FK, first_name, last_name, birth_date, bio, country_code, city_id/şehir metaverisi, occupation, education, isteğe bağlı height_cm ve profile_completed.
+- user_onboarding: user_id unique FK, current_step, tamamlanan adımlar, status ve updated_at. Asıl profil verisinin tek kaynağı kendi tablolarıdır.
+- email_verifications ve password_resets: token hash'i, son kullanma ve kullanma zamanı.
+- user_consents: onay türü, metin sürümü ve zaman.
+
+**Fotoğraf**
+- user_photos: user_id, storage_key, MIME/boyut/ölçüler, sıra, is_primary, moderation_status ve created_at.
+- Fotoğraflar web kökü dışında veya özel medya depolamasında saklanır. SQL'e yalnızca storage key/yol ve metaveri yazılır. Yüklemede MIME ve gerçek dosya türü doğrulama, yeniden kodlama, EXIF temizleme, rastgele dosya adı ve moderasyon uygulanır.
+
+**Kimlik, tercihler ve profil**
+- gender_options + user_gender_identities.
+- orientation_options + user_orientation_preferences.
+- relationship_goals + user_relationship_goals.
+- interests + user_interests.
+- lifestyle_options + user_lifestyle.
+- languages + user_languages.
+- profile_prompts + user_prompt_answers.
+- user_preferences: yaş alt/üst sınırı, maksimum mesafe ve arama filtreleri.
+- user_privacy_settings: keşfedilebilirlik ve profil alanı görünürlüğü. Varsayılan discoverable=true.
+
+**Konum**
+- user_locations: user_id, kısıtlı erişimli yaklaşık koordinat/geohash veya hücre kodu, source (manual/device), izin zamanı ve updated_at.
+- countries/cities veya doğrulanmış şehir kataloğu.
+- Mesafe sunucuda hesaplanır; API yalnızca yuvarlanmış mesafe bandı döndürür. İzin geri çekilince cihaz konumu kullanımı durur ve saklama politikası uygulanır.
+
+**Beğeni, eşleşme ve premium**
+- likes veya profile_actions: actor_user_id, target_user_id, action (like/pass), created_at; aynı yönlü çift için unique constraint.
+- Mevcut matches tablosu korunur; iki kullanıcı çifti canonical/sıralı tutulup unique yapılır. Mevcut veriler migration öncesi incelenir.
+- blocks: blocker_user_id, blocked_user_id, unique çift.
+- premium_entitlements veya subscriptions/purchases: sağlayıcı referansı, başlangıç/bitiş, durum. Premium yetkisi her zaman sunucuda doğrulanır.
+
+**Mesaj isteği ve sohbet**
+- message_requests: sender, recipient, ilk mesaj, status (pending/accepted/rejected/cancelled), yanıt ve oluşturulma zamanı. Bekleyen çift başına yinelenen istek engellenir.
+- conversations, conversation_members, messages, message_attachments.
+- İstek kabul edilmeden normal sohbet mesajı gönderilemez. Eşleşme oluşursa uygun sohbet transaction içinde açılabilir. Engelleme/raporlama her akışta geçerlidir.
+
+**Güvenlik, moderasyon ve bildirim**
+- notifications ve notification_preferences.
+- Mevcut reports tablosu hedef türü, ilgili mesaj/fotoğraf, kategori ve karar metaverisiyle genişletilir.
+- moderation_actions, user_sessions/refresh token kayıtları, account_deletion_requests ve data_export_requests.
+- Tokenlar yalnızca hash'li tutulur; parola, token ve hassas mesaj içeriği loglanmaz.
+
+### 24.4 SQL kuralları ve migration sırası
+- InnoDB, utf8mb4, foreign key, unique constraint ve sorgu indeksleri.
+- Tarihler UTC saklanır; kullanıcıya yerel saat diliminde gösterilir.
+- Silme davranışı tablo bazında açıkça tanımlanır; audit/güvenlik kayıtları gelişigüzel cascade ile silinmez.
+- Önerilen migration sırası:
+  1. Hesap doğrulama, onboarding ve consent.
+  2. Profil genişletme, fotoğraf ve medya.
+  3. Kimlik, yönelim, amaç, ilgi alanı, yaşam tarzı katalogları.
+  4. Tercihler, gizlilik ve yaklaşık konum.
+  5. Like/pass, block ve matches tablo güçlendirmesi.
+  6. Premium entitlement/abonelik.
+  7. Message requests, conversations, members, messages, attachments.
+  8. Bildirim, rapor genişletme, moderasyon, veri dışa aktarma ve silme.
+- 002_user_profiles.sql daha önce repoya eklenmiştir. Canlıda çalışıp çalışmadığı doğrulanmadan değiştirilmez. Yeni migration user_profiles tablosunu ALTER ile genişletir; eski avatar_url alanı geçiş süresince korunabilir. Yeni fotoğraflar user_photos üzerinden yönetilir.
+- Migration öncesi yedek alınır. cPanel/phpMyAdmin migration'ları manuel uygulanır; deploy workflow SQL'i otomatik çalıştırmaz.
+
+### 24.5 REST API sözleşmesi — /api/v1
+Tüm uçlarda JSON, doğru HTTP kodları, prepared statements, sunucu doğrulaması, yetkilendirme ve rate limit zorunludur. Android SQL'e doğrudan bağlanmaz.
+
+| Grup | Uçlar | İşlev |
+|---|---|---|
+| Auth | POST /auth/register, /auth/verify-email, /auth/resend-verification | Kayıt ve e-posta doğrulama |
+| Auth | POST /auth/login, /auth/logout, /auth/refresh | Oturum |
+| Auth | POST /auth/forgot-password, /auth/reset-password | Parola kurtarma |
+| Onboarding | GET /onboarding, PATCH /onboarding/steps/{step}, POST /onboarding/complete | Taslak, adım ve yayın kontrolü |
+| Me/Profile | GET /me, PATCH /me/profile | Hesap ve profil |
+| Photos | POST /me/photos, PATCH /me/photos/order, PATCH /me/photos/{id}/primary, DELETE /me/photos/{id} | Fotoğraf yönetimi |
+| Preferences | GET/PATCH /me/preferences | Eşleşme tercihleri |
+| Privacy | GET/PATCH /me/privacy | Görünürlük ve alan gizliliği |
+| Location | PUT/DELETE /me/location | İzinli yaklaşık konum |
+| Catalogs | GET /catalogs/{name} | Cinsiyet, amaç, ilgi ve yaşam tarzı katalogları |
+| Discovery | GET /discover | Karşılıklı filtreli cursor sayfalama |
+| Likes | POST /profiles/{id}/like, POST /profiles/{id}/pass | Beğeni/geçme |
+| Likes | GET /likes/received | Premium yetkisiyle gelen beğeniler |
+| Matches | GET /matches, DELETE /matches/{id} | Eşleşme listesi/sonlandırma |
+| Requests | POST /message-requests, GET /message-requests/incoming, GET /message-requests/outgoing | Mesaj istekleri |
+| Requests | POST /message-requests/{id}/accept, POST /message-requests/{id}/reject, DELETE /message-requests/{id} | İstek kararı |
+| Chat | GET /conversations, GET /conversations/{id}/messages, POST /conversations/{id}/messages, POST /conversations/{id}/read | Sohbet |
+| Safety | POST /blocks, DELETE /blocks/{id}, POST /reports | Engelleme ve şikâyet |
+| Notifications | GET /notifications, PATCH /notifications/{id}/read, GET/PATCH /notification-preferences | Bildirimler |
+| Premium | GET /entitlements, POST /purchases/validate | Sunucu doğrulamalı premium |
+| Account | POST /account/export, POST /account/deletion-request | Veri ve hesap talepleri |
+
+- Profil/keşfet API'si kesin doğum tarihi, kesin koordinat, e-posta, parola hash'i, gizli yönelim veya moderasyon notu döndürmez.
+- Premium kontrolü sunucu tarafındadır; istemci kilidi yetkilendirme değildir.
+- Mesaj isteği kabulü ve eşleşme oluşturma transaction içinde yapılır; unique constraint yinelenen kayıtları önler.
+- Fotoğraf yükleme MIME/boyut sınırı, gerçek dosya türü kontrolü, yeniden kodlama, EXIF temizliği, rastgele storage key ve moderasyon gerektirir.
+- Liste uçları cursor pagination kullanır; hassas uçlarda genel hata mesajı ve IP/hesap bazlı rate limit uygulanır.
+
+### 24.6 Uygulama ve test sırası
+1. Canlı DB envanteri ve 002 migration durumu doğrulanır; yedek alınır.
+2. ERD ve SQL migration'lar hazırlanır; FK, unique ve indeks testleri yapılır.
+3. PHP auth, e-posta doğrulama, oturum ve onboarding API'leri.
+4. Android 9 aşamalı kayıt sihirbazının API ile çalışması ve taslak kaydı.
+5. Fotoğraf yükleme, moderasyon ve iki onaylı fotoğraf kuralı.
+6. Profil, katalog, gizlilik ve konum.
+7. Keşfet, like/pass, karşılıklı eşleşme ve premium received-likes.
+8. Mesaj isteği kabul/ret, sohbet, engelleme ve raporlama.
+9. Bildirim, moderasyon, veri dışa aktarma/silme ve admin araçları.
+10. Yetkisiz erişim, 18+, fotoğraf, tercih uyumu, premium, mesaj isteği, konum gizliliği, rate limit ve yedekten dönüş testleri.
+
+**Mevcut durum:** Android kayıt ekranı henüz nihai 9 aşamalı akış değildir; önceki 4 adımlı UI prototipi ve geçici backend mesajı vardır. Gerçek kayıt API'si, fotoğraf depolama, doğrulama, eşleşme ve mesaj istekleri tamamlanmış değildir. Bu bölüm hedef mimaridir; kodlanıp test edilmeden tamamlandı işaretlenmez.
