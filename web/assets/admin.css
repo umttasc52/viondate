@@ -150,3 +150,11 @@ tbody tr:hover { background: #ffffff04; }
 }
 @media(max-width:420px) { .main { padding-right: 11px; padding-left: 11px; } .panel { padding: 15px 11px; } }
 @media(max-width:380px) { .stat { padding: 13px; } .stat strong { font-size: 27px; } .stat span { font-size: 10px; } .welcome h2 { font-size: 21px; } }
+
+
+/* Admin panel stylesheet refresh control */
+.tool-css { display:flex; align-items:center; gap:10px; width:100%; min-height:43px; padding:9px 10px; border:1px solid #465078; border-radius:10px; background:#252044; color:#e1d7ff; text-align:left; font:inherit; font-size:12px; cursor:pointer; }
+.tool-css:hover { background:#342b5b; border-color:var(--accent); }
+.tool-css:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.tool-css.is-refreshed { background:#12342f; border-color:#24584d; color:#b6f3db; }
+.account-nav .tool-css span { width:18px; color:var(--accent); text-align:center; }
