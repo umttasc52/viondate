@@ -14,3 +14,11 @@ GitHub Actions dağıtımından önce tüm PHP dosyaları PHP 8.2 ile sözdizimi
 
 ## Henüz tamamlanmayan işler
 Kullanıcı ve şikâyet ekranları salt okunur listeleme yapar. Moderasyon aksiyonları, MFA/TOTP ve ayrıntılı yönetici rol/izin yönetimi sonraki geliştirme aşamasıdır.
+
+## Dil yönetimi kurulumu
+- İlk kurulumda `database/schema.sql` dil tablolarını da oluşturur.
+- Mevcut veritabanında güncelleme yapıyorsanız `database/migrations/20261212_create_languages.sql` dosyasını phpMyAdmin üzerinden bir kez çalıştırın.
+- Yönetim panelinde **Sistem → Dil Yönetimi** bölümüne yalnızca `superadmin` rolü erişebilir.
+- Bu ekrandan dil kodu/adı/yerel adı eklenir, dil etkin/pasif yapılır ve çeviri anahtarı/metni kaydedilir.
+- Mobil/istemci entegrasyonu için `/api/v1/?action=languages` ve `/api/v1/?action=translations&lang=es` GET uçları kullanılabilir. Uçlar yalnızca etkin dilleri ve çevirileri döndürür.
+- Yeni dillerin mobil uygulamada otomatik görünmesi için Android istemcisinin bu API uçlarını tüketmesi ve çevirileri önbelleklemesi ayrıca tamamlanmalıdır.
