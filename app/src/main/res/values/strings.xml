@@ -21,4 +21,6 @@
     <string name="footer_note">18+  •  Safe  •  Made for you</string>
     <string name="register_coming_soon">The sign-up screen is coming in the next step.</string>
     <string name="login_coming_soon">The login screen is coming in the next step.</string>
+    <string name="terms_link">Terms of Use</string>
+    <string name="privacy_link">Privacy Policy</string>
 </resources>
