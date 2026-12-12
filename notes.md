@@ -555,10 +555,10 @@ Bu bölüm, proje geliştirmesinin nasıl ilerleyeceğini belirler. Bölüm 11 v
 |---|---|
 | Nihai ürün kararlarını notes.md'ye yazma | Tamamlandı |
 | SQL hedef modelini ve API sözleşmesini dokümante etme | Tamamlandı |
-| Mevcut SQL tabloları ve migration dosyalarını karşılaştırma | Bekliyor |
-| Canlı DB'de hangi migration'ların uygulandığını doğrulama | Bekliyor |
-| Mevcut API/auth altyapısını dosya bazında inceleme | Bekliyor |
-| Yedekleme ve güvenli migration yöntemi belirleme | Bekliyor |
+| Repo SQL tabloları ve migration dosyalarını karşılaştırma | Tamamlandı — dosya envanteri aşağıda; canlı DB ile karşılaştırma bekliyor |
+| Canlı DB'de hangi migration'ların uygulandığını doğrulama | Engellendi — cPanel/phpMyAdmin çıktısı gerekli |
+| Mevcut API/auth altyapısını dosya bazında inceleme | Tamamlandı — API yalnızca health/legal/languages/translations GET uçlarını içeriyor |
+| Yedekleme ve güvenli migration yöntemi belirleme | Kısmen tamamlandı — canlı DB doğrulaması ve yedek öncesi migration çalıştırılmayacak |
 
 **Şu an yapılmayacaklar:** Yeni kayıt ekranı tasarlamak, rastgele SQL migration eklemek, canlı DB'ye şema uygulamak, eşleşme/mesaj özelliklerini kodlamak. Önce Aşama 0 tamamlanacak.
 
@@ -575,6 +575,49 @@ Yapılacaklar:
 7. Sonuçları bu dosyadaki envanter tablosuna ekle.
 
 **0.1 kabul kriterleri:** Dosya tabanlı şema envanteri tamam; canlı DB için doğrulanmamış noktalar açıkça listelenmiş; migration sırası ve yedek gereksinimi belirlenmiş. Bu görev tamamlanınca kullanıcıya rapor sunulur ve yalnızca ondan sonra Aşama 1'e geçilir.
+
+### 25.5.1 Görev 0.1 — repo kaynaklarına dayalı envanter (13.12.2026)
+
+**İncelenen kaynaklar:** `web/database/schema.sql`, `web/database/migrations/002_user_profiles.sql`, `web/database/migrations/20261212_create_languages.sql`, `web/api/v1/index.php`, `web/app/core/bootstrap.php`, `web/app/core/auth.php`, `web/admin/settings.php` ve `web/admin/languages.php`.
+
+**Migration dosyaları**
+| Dosya | Etkisi | Repo/şema ilişkisi | Canlı durum |
+|---|---|---|---|
+| `002_user_profiles.sql` | `user_profiles` tablosunu oluşturur; `users(id)` alanına CASCADE FK | Ana `schema.sql` içinde bu tablo yok. Önce temel `users` tablosu kurulmuş olmalı. | Bilinmiyor |
+| `20261212_create_languages.sql` | `app_languages`, `app_translations` tabloları ve en/tr seed kayıtları | İki tablo ve seed kayıtları ana `schema.sql` içinde de mevcut. Tanımlar işlevsel olarak aynı; yeni kurulumda migration tekrar çalıştırılırsa `IF NOT EXISTS` ve `INSERT IGNORE` nedeniyle tekrar oluşturma/seed çakışması beklenmez. Ancak migration geçmişi kaydı tutulmuyor. | Bilinmiyor |
+
+**Ana şema — `schema.sql`**
+- Tanımlanan tablolar: `app_settings`, `admin_users`, `login_attempts`, `audit_logs`, `users`, `reports`, `matches`, `app_languages`, `app_translations`.
+- `users`: id, username, email, password_hash, status, created_at; username ve email UNIQUE; status/created_at indeksi.
+- `matches`: id, user_one_id, user_two_id, status, created_at; yalnızca created_at indeksi. İki kullanıcı alanında FK veya çift bazlı UNIQUE tanımı görünmüyor.
+- `reports`: id, reporter_user_id, reported_user_id, reason, status, created_at; status/created_at indeksi. Kullanıcı referanslarında FK görünmüyor.
+- `app_settings`: setting_key UNIQUE, setting_value ve updated_at. Başlangıçta admin_setup_complete, app_name ve app_timezone ekleniyor. Ayarlar ekranı ayrıca terms_url ve privacy_url anahtarlarını kullanıyor.
+- `app_languages`: language_code UNIQUE, aktif/varsayılan alanları ve aktif dil indeksi.
+- `app_translations`: language_id + translation_key UNIQUE, translation_key indeksi ve app_languages(id) alanına ON DELETE CASCADE FK.
+- `audit_logs` tablosunda admin_users(id) alanına ON DELETE SET NULL FK vardır. `login_attempts` IP ve kimlik hash'leri için zaman indeksleri içerir.
+- `user_profiles` ana şemada bulunmaz; yalnızca ayrı migration dosyasında tanımlıdır. user_id hem PK hem users(id) FK'dir; first_name/last_name zorunlu, birth_date/bio/avatar_url nullable, profile_completed varsayılan 0.
+
+**Kod bağlantıları**
+- `web/api/v1/index.php`: GET `health`, `legal`, `languages`, `translations` eylemleri mevcut. Üye register/login/verify-email, profil kaydetme veya onboarding endpoint'i bu dosyada yok.
+- `web/app/core/bootstrap.php`: local config veya DB_* ortam değişkenleriyle PDO bağlantısı, oturum başlatma, CSRF ve yönetici rol kontrolü sağlar.
+- `web/app/core/auth.php`: login deneme sınırı ve deneme kaydı yardımcıları içerir; mevcut kodda bu dosya kullanıcı üyeliği API'si olarak kullanılmıyor.
+- `web/admin/settings.php`: app_settings üzerinden app_name, app_timezone, terms_url, privacy_url okur; yasal URL'leri HTTPS ile kaydeder.
+- `web/admin/languages.php`: app_languages/app_translations tablolarına bağlıdır; tablolar yoksa tarihli dil migration dosyasının elle çalıştırılmasını ister.
+
+**Tespit edilen riskler / açık noktalar**
+1. Canlı DB tabloları, kolonları, indeksleri, FK'leri ve migration'ların uygulanma geçmişi repo üzerinden okunamaz; hepsi doğrulanmamış olarak kalır.
+2. `20261212_create_languages.sql` ana şema ile yinelenen tablo/seed tanımları içerir. İdempotent tasarlanmış olsa da kurulum prosedüründe tek kaynak seçilmeli ve migration takibi netleştirilmeli.
+3. `002_user_profiles.sql` temel `users` tablosuna bağımlıdır; canlı DB'de users tablosu/kolonları doğrulanmadan çalıştırılmamalı.
+4. `matches` ve `reports` kullanıcı ilişkileri için mevcut şemada FK görünmüyor; matches için çift sıralama/benzersizlik kısıtı da görünmüyor. Bunlar veri modelleme aşamasında mevcut veri incelenerek kararlaştırılmalı; bu aşamada değiştirilmemeli.
+5. Migration geçmiş tablosu veya uygulama kaydı repo kaynaklarında görünmüyor. Dosya adından migration'ın canlıda çalıştığı sonucu çıkarılamaz.
+
+**Yedek ve güvenli ilerleme**
+- Canlı DB üzerinde hiçbir SQL çalıştırılmadı ve migration uygulanmadı.
+- Önce cPanel/phpMyAdmin üzerinden tam veritabanı dışa aktarımı alınmalı; dosya güvenli yerde saklanmalı ve geri yüklenebilirliği doğrulanmalı.
+- Sonra canlı tablo/kolon/FK/indeks envanteri alınarak yukarıdaki repo şemasıyla karşılaştırılmalı.
+- Canlı doğrulama gelene kadar her iki migration'ın durumu **bilinmiyor** olarak kalacak.
+
+**Görev 0.1 durumu:** Repo dosyalarının ve mevcut API/auth altyapısının incelenmesi tamamlandı. Canlı DB doğrulaması kullanıcı/cPanel çıktısı beklediği için görev bütünüyle tamamlanmadı; Aşama 1'e geçiş kapalı.
 
 ### 25.6 Durum güncelleme kuralı
 Her görev sonunda yalnızca ilgili satırın durumu ve kısa kanıtı güncellenir. Yeni kararlar Bölüm 24'e, çalışma sırası değişiklikleri Bölüm 25'e eklenir. Eski bölümler silinmez; çelişen eski varsayımlar yeni karar bölümüyle geçersiz kılınır.
