@@ -1,11 +1,14 @@
 package com.viondate.app;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -50,20 +53,70 @@ public class MainActivity extends Activity {
     }
 
     private void showLanguagePicker() {
-        String[] labels = {
-                getString(R.string.language_english),
-                getString(R.string.language_turkish)
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_language);
+        dialog.setCancelable(true);
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            WindowManager.LayoutParams params = new WindowManager.LayoutParams();
+            params.copyFrom(window.getAttributes());
+            params.width = (int) (getResources().getDisplayMetrics().widthPixels
+                    - 48 * getResources().getDisplayMetrics().density);
+            params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            params.dimAmount = 0.72f;
+            window.setAttributes(params);
+        }
+
+        LinearLayout english = dialog.findViewById(R.id.englishOption);
+        LinearLayout turkish = dialog.findViewById(R.id.turkishOption);
+        TextView englishCheck = dialog.findViewById(R.id.englishCheck);
+        TextView turkishCheck = dialog.findViewById(R.id.turkishCheck);
+        TextView cancel = dialog.findViewById(R.id.cancelLanguage);
+        TextView apply = dialog.findViewById(R.id.applyLanguage);
+
+        String current = getSharedPreferences(PREFS, MODE_PRIVATE)
+                .getString(LANGUAGE_KEY, "en");
+        final String[] selected = {current};
+
+        Runnable refresh = () -> {
+            boolean isEnglish = "en".equals(selected[0]);
+            english.setBackgroundResource(isEnglish
+                    ? R.drawable.bg_language_option_selected
+                    : R.drawable.bg_language_option);
+            turkish.setBackgroundResource(!isEnglish
+                    ? R.drawable.bg_language_option_selected
+                    : R.drawable.bg_language_option);
+            englishCheck.setVisibility(isEnglish ? TextView.VISIBLE : TextView.INVISIBLE);
+            turkishCheck.setVisibility(!isEnglish ? TextView.VISIBLE : TextView.INVISIBLE);
         };
-        String[] codes = {"en", "tr"};
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.choose_language)
-                .setItems(labels, (dialog, which) -> {
-                    getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                            .putString(LANGUAGE_KEY, codes[which]).apply();
-                    setAppLanguage(codes[which]);
-                    recreate();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+
+        english.setOnClickListener(view -> {
+            selected[0] = "en";
+            refresh.run();
+        });
+        turkish.setOnClickListener(view -> {
+            selected[0] = "tr";
+            refresh.run();
+        });
+        cancel.setOnClickListener(view -> dialog.dismiss());
+        apply.setOnClickListener(view -> {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putString(LANGUAGE_KEY, selected[0]).apply();
+            setAppLanguage(selected[0]);
+            dialog.dismiss();
+            recreate();
+        });
+
+        refresh.run();
+        dialog.show();
+        if (window != null) {
+            window.setLayout((int) (getResources().getDisplayMetrics().widthPixels
+                    - 48 * getResources().getDisplayMetrics().density),
+                    WindowManager.LayoutParams.WRAP_CONTENT);
+        }
     }
 }
