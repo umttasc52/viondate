@@ -334,3 +334,14 @@ Kontrol sınırları:
 - **Canlı kurulum gereksinimi:** Mevcut veritabanında migration SQL dosyası phpMyAdmin üzerinden bir kez çalıştırılmalıdır. Kod deploy edilmesi DB migration'ını otomatik çalıştırmaz.
 - **Henüz tamamlanmadı:** Android uygulamasının bu API'den dilleri/çevirileri indirip önbelleklemesi ve kullanıcıya admin panelinde eklenen dilleri otomatik göstermesi. Şu an Android tarafında English/Türkçe yerel seçenekleri sabittir.
 - **Test durumu:** PHP syntax/deploy workflow ve canlı admin panel testi bekleniyor.
+ 
+## 21. Android admin dil API bağlantısı
+- Android API adresi kullanıcı tarafından verilen proje adresine göre `https://mobilprof.store/viondate/api/v1/` olarak ayarlandı.
+- AndroidManifest'e INTERNET izni eklendi.
+- Dil seçici artık sabit iki dil yerine sunucunun `?action=languages` uç noktasından etkin dilleri çekiyor.
+- Dil listesi ve seçilen dil çevirileri uygulama özelindeki SharedPreferences alanında önbelleğe alınıyor.
+- Seçilen dil için `?action=translations&lang=<code>` çağrılıyor; İngilizce çeviriler fallback olarak birleştiriliyor, seçilen dildeki anahtarlar bunların üzerine yazılıyor.
+- Karşılama ekranında sunucudan gelen `welcome.title`, `welcome.description`, `welcome.start`, `welcome.login` ve `welcome.legal` anahtarları uygulanıyor. Anahtar yoksa Android'in yerel kaynak metni kullanılıyor.
+- Ağ bağlantısı yoksa son başarılı önbellek; ilk kurulumda yerel English/Türkçe listesi kullanılıyor.
+- **Gereksinim:** Web tarafındaki dil tabloları migration'ı canlı veritabanında çalıştırılmalı ve admin/API PHP değişiklikleri sunucuya deploy edilmiş olmalı.
+- **Kontrol sınırı:** Web aracı verilen API adresine erişemedi; bu nedenle canlı API yanıtı bu oturumda doğrulanamadı. Android CI derlemesi ve gerçek cihazda yeni bir admin dili ekleyerek test bekleniyor.
