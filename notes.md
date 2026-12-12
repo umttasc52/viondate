@@ -322,3 +322,15 @@ Kontrol sınırları:
 - **Sınır:** Bu ilk adım yalnızca karşılama ekranı metinlerini kapsar. Yeni ekranlar aynı string-resource yaklaşımını kullanmalı.
 - **Henüz yapılmadı:** Admin paneli Dil Yönetimi, diller/çeviriler veritabanı tabloları, mobil çeviri API'si, hesap bazlı dil tercihi ve dinamik yeni dil indirme/önbellekleme.
 - **Test:** GitHub Actions Android derlemesi ve CodeAssist gerçek cihaz testi bekleniyor.
+ 
+## 20. Admin Dil Yönetimi — ilk backend adımı
+- `app_languages` ve `app_translations` tabloları için numaralı/isimlendirilmiş SQL migration eklendi; yeni kurulum şeması da güncellendi.
+- Admin menüsüne Dil Yönetimi eklendi. Sayfaya yalnızca `superadmin` erişebilir.
+- Yeni dil ekleme: dil kodu, uluslararası dil adı ve yerel adı; kod doğrulaması ve benzersizlik kontrolü var.
+- Diller etkin/pasif yapılabilir; varsayılan İngilizce devre dışı bırakılamaz.
+- Çeviri anahtarı/metni ekleme ve mevcut çeviriyi güncelleme ekranı eklendi.
+- Admin POST işlemleri CSRF korumalıdır ve işlemler audit log'a yazılır.
+- API'ye etkin dil listesi (`?action=languages`) ve seçilen dilin çevirileri (`?action=translations&lang=xx`) GET uçları eklendi.
+- **Canlı kurulum gereksinimi:** Mevcut veritabanında migration SQL dosyası phpMyAdmin üzerinden bir kez çalıştırılmalıdır. Kod deploy edilmesi DB migration'ını otomatik çalıştırmaz.
+- **Henüz tamamlanmadı:** Android uygulamasının bu API'den dilleri/çevirileri indirip önbelleklemesi ve kullanıcıya admin panelinde eklenen dilleri otomatik göstermesi. Şu an Android tarafında English/Türkçe yerel seçenekleri sabittir.
+- **Test durumu:** PHP syntax/deploy workflow ve canlı admin panel testi bekleniyor.
