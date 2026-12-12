@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
         startButton.setOnClickListener(view ->
                 Toast.makeText(this, R.string.register_coming_soon, Toast.LENGTH_SHORT).show());
         loginButton.setOnClickListener(view ->
-                Toast.makeText(this, R.string.login_coming_soon, Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, LoginActivity.class)));
 
         loadCachedLanguages();
         loadCachedTranslations(getCurrentLanguage());
