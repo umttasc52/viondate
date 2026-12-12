@@ -3,6 +3,8 @@ package com.viondate.app;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.SharedPreferences;
+import android.content.Intent;
+import android.net.Uri;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -41,6 +43,8 @@ public class MainActivity extends Activity {
     private static final String LANGUAGE_KEY = "app_language";
     private static final String LANGUAGES_CACHE = "remote_languages";
     private static final String TRANSLATIONS_CACHE_PREFIX = "translations_";
+    private static final String TERMS_URL_KEY = "terms_url";
+    private static final String PRIVACY_URL_KEY = "privacy_url";
     private static final String API_BASE = "https://mobilprof.store/viondate/api/v1/";
     private static final ExecutorService NETWORK = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -70,8 +74,12 @@ public class MainActivity extends Activity {
         Button startButton = findViewById(R.id.startButton);
         Button loginButton = findViewById(R.id.loginButton);
         TextView languageButton = findViewById(R.id.languageButton);
+        TextView termsLink = findViewById(R.id.termsLink);
+        TextView privacyLink = findViewById(R.id.privacyLink);
 
         languageButton.setOnClickListener(view -> showLanguagePicker());
+        termsLink.setOnClickListener(view -> openLegalLink(TERMS_URL_KEY));
+        privacyLink.setOnClickListener(view -> openLegalLink(PRIVACY_URL_KEY));
         startButton.setOnClickListener(view ->
                 Toast.makeText(this, R.string.register_coming_soon, Toast.LENGTH_SHORT).show());
         loginButton.setOnClickListener(view ->
@@ -83,6 +91,7 @@ public class MainActivity extends Activity {
         updateLanguageButton();
         refreshRemoteLanguages();
         refreshRemoteTranslations(getCurrentLanguage(), false);
+        refreshLegalLinks();
     }
 
     private SharedPreferences prefs() {
@@ -238,6 +247,49 @@ public class MainActivity extends Activity {
         ((Button) findViewById(R.id.startButton)).setText(translated("welcome.start", R.string.start_button));
         ((Button) findViewById(R.id.loginButton)).setText(translated("welcome.login", R.string.login_button));
         ((TextView) findViewById(R.id.legalNotice)).setText(translated("welcome.legal", R.string.legal_notice));
+        ((TextView) findViewById(R.id.termsLink)).setText(translated("legal.terms", R.string.terms_link));
+        ((TextView) findViewById(R.id.privacyLink)).setText(translated("legal.privacy", R.string.privacy_link));
+    }
+
+    private void refreshLegalLinks() {
+        NETWORK.execute(() -> {
+            try {
+                JSONObject response = new JSONObject(request("?action=legal"));
+                if (!response.optBoolean("ok")) return;
+                String terms = response.optString("terms_url", "");
+                String privacy = response.optString("privacy_url", "");
+                prefs().edit()
+                        .putString(TERMS_URL_KEY, terms)
+                        .putString(PRIVACY_URL_KEY, privacy)
+                        .apply();
+                mainHandler.post(() -> {
+                    TextView termsView = findViewById(R.id.termsLink);
+                    TextView privacyView = findViewById(R.id.privacyLink);
+                    if (termsView != null) termsView.setVisibility(terms.isEmpty() ? View.GONE : View.VISIBLE);
+                    if (privacyView != null) privacyView.setVisibility(privacy.isEmpty() ? View.GONE : View.VISIBLE);
+                });
+            } catch (Exception ignored) {
+                // Keep the last configured legal URLs available offline.
+            }
+        });
+    }
+
+    private void openLegalLink(String preferenceKey) {
+        String url = prefs().getString(preferenceKey, "");
+        if (url == null || url.trim().isEmpty()) {
+            Toast.makeText(this, R.string.legal_link_unavailable, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Uri uri = Uri.parse(url);
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) {
+            Toast.makeText(this, R.string.legal_link_unavailable, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (Exception ignored) {
+            Toast.makeText(this, R.string.legal_link_unavailable, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void updateLanguageButton() {
