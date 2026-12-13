@@ -7,6 +7,8 @@
         android:label="Viondate"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
+        <activity android:name=".ProfileActivity" android:exported="false" />
+        <activity android:name=".HomeActivity" android:exported="false" />
         <activity
             android:name=".RegisterActivity"
             android:exported="false" />

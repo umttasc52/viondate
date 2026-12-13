@@ -99,4 +99,18 @@
     <string name="account_exists">Bu kullanıcı adı veya e-posta adresi zaten kayıtlı.</string>
     <string name="email_service_unavailable">Sunucuda e-posta doğrulaması yapılandırılmamış.</string>
     <string name="too_many_attempts">Çok fazla deneme yapıldı. Daha sonra tekrar dene.</string>
+    <string name="home_greeting">Merhaba</string>
+    <string name="home_subtitle">Yeni bir tanışma burada başlayabilir.</string>
+    <string name="home_discover_title">Keşfet</string>
+    <string name="home_empty_title">Keşfet alanın hazırlanıyor</string>
+    <string name="home_empty_body">Profilini tamamladığında tercihlerine uygun kişiler burada görünecek.</string>
+    <string name="home_complete_profile">Profilimi tamamla</string>
+    <string name="nav_discover">Keşfet</string><string name="nav_likes">Beğeniler</string><string name="nav_messages">Mesajlar</string><string name="nav_profile">Profil</string>
+    <string name="profile_title">Profilim</string><string name="profile_incomplete">Profilini tamamla</string>
+    <string name="profile_incomplete_body">Diğer kullanıcıların seni tanıması için birkaç bilgi ekle.</string>
+    <string name="profile_about">Hakkımda</string><string name="profile_about_empty">Biyografin burada görünecek.</string>
+    <string name="profile_details">Profil bilgileri</string><string name="profile_photos">Fotoğraflarım</string>
+    <string name="profile_edit">Profili düzenle</string><string name="profile_settings">Ayarlar ve gizlilik</string>
+    <string name="profile_coming_soon">Bu bölüm sonraki aşamada kullanıma açılacak.</string>
+    <string name="profile_username_placeholder">@kullaniciadi</string>
 </resources>
