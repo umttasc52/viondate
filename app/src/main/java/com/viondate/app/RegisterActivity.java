@@ -168,7 +168,13 @@ public class RegisterActivity extends Activity {
             mainHandler.post(() -> {
                 if (verified) new AlertDialog.Builder(this).setTitle(R.string.email_verified_title)
                     .setMessage(R.string.email_verified_message)
-                    .setPositiveButton(android.R.string.ok, (d, w) -> finish()).setCancelable(false).show();
+                    .setPositiveButton(android.R.string.ok, (d, w) -> {
+                        Intent intent = new Intent(this, LoginActivity.class);
+                        intent.putExtra("email", email.getText().toString().trim());
+                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                        startActivity(intent);
+                        finish();
+                    }).setCancelable(false).show();
                 else showError(getString(R.string.verification_failed));
             });
         });
