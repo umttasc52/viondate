@@ -1,0 +1,7 @@
+/app/config/local.php
+/storage/*
+/logs/*
+/error/*
+!/error/.htaccess
+!/error/.gitkeep
+*.log

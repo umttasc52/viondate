@@ -1,0 +1,45 @@
+name: Deploy Viondate Web to cPanel
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "web/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viondate-web-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-web:
+    name: Deploy web/ to cPanel with FTP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Check deployment directory
+        run: |
+          test -f web/index.php
+          test -f web/.htaccess
+      - name: Set up PHP for syntax checks
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Validate PHP syntax
+        run: find web -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Upload only web folder
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          local-dir: ./web/
+          dangerous-clean-slate: false
+          log-level: standard

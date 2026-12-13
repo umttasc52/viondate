@@ -1,0 +1,107 @@
+package com.viondate.app;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.TextView;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class HomeActivity extends Activity {
+    private static final String API_BASE="https://mobilprof.store/viondate/api/v1/";
+    private static final ExecutorService NETWORK=Executors.newSingleThreadExecutor();
+    private final Handler mainHandler=new Handler(Looper.getMainLooper());
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state); getWindow().setStatusBarColor(0xFF090914); getWindow().setNavigationBarColor(0xFF090914);
+        if(!AuthSession.hasToken(this)){goToLogin();return;}
+        setContentView(R.layout.activity_home);
+        findViewById(R.id.openProfile).setOnClickListener(v -> openProfile());
+        findViewById(R.id.completeProfileButton).setOnClickListener(v -> openProfile());
+        findViewById(R.id.profileTab).setOnClickListener(v -> openProfile());
+        findViewById(R.id.likesTab).setOnClickListener(v -> comingSoon());
+        findViewById(R.id.messagesTab).setOnClickListener(v -> comingSoon());
+        findViewById(R.id.resendVerificationButton).setOnClickListener(v -> resendVerification());
+        findViewById(R.id.refreshVerificationButton).setOnClickListener(v -> validateSession());
+    }
+    @Override protected void onResume(){super.onResume();if(AuthSession.hasToken(this))validateSession();}
+    private void validateSession(){
+        NETWORK.execute(() -> {
+            boolean valid=false, invalidSession=false, emailVerified=false;
+            String firstName="";
+            HttpURLConnection connection=null;
+            try{
+                connection=(HttpURLConnection)new URL(API_BASE+"?action=me").openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(12000);
+                connection.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
+                int status=connection.getResponseCode();
+                invalidSession=status==HttpURLConnection.HTTP_UNAUTHORIZED;
+                InputStream in=status>=200&&status<300?connection.getInputStream():connection.getErrorStream();
+                if(in!=null){
+                    try(BufferedReader reader=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))){
+                        StringBuilder body=new StringBuilder();
+                        String line;
+                        while((line=reader.readLine())!=null)body.append(line);
+                        JSONObject response=new JSONObject(body.toString());
+                        valid=status>=200&&status<300&&response.optBoolean("ok");
+                        JSONObject user=response.optJSONObject("user");
+                        if(valid&&user!=null){
+                            firstName=user.optString("first_name","");
+                            emailVerified=user.optBoolean("email_verified",false);
+                        }
+                    }
+                }
+            }catch(Exception ignored){
+                // A timeout or connection failure is not proof that the bearer session is invalid.
+            }finally{
+                if(connection!=null)connection.disconnect();
+            }
+            final boolean sessionValid=valid, sessionInvalid=invalidSession, verified=emailVerified;
+            final String name=firstName;
+            mainHandler.post(() -> {
+                if(sessionInvalid){
+                    AuthSession.clear(this);
+                    goToLogin();
+                    return;
+                }
+                if(!sessionValid)return; // Preserve the local session during network/server failures.
+                TextView greeting=findViewById(R.id.homeGreeting);
+                if(greeting!=null&&!name.isEmpty())greeting.setText(getString(R.string.home_greeting)+" "+name);
+                findViewById(R.id.emailVerificationBanner).setVisibility(verified?android.view.View.GONE:android.view.View.VISIBLE);
+            });
+        });
+    }
+    private void goToLogin(){Intent i=new Intent(this,LoginActivity.class);i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);startActivity(i);finish();}
+    private void openProfile(){startActivity(new Intent(this,ProfileActivity.class));}
+    private void resendVerification(){
+        NETWORK.execute(()->{
+            String result="verification_email_unavailable";
+            try{
+                HttpURLConnection c=(HttpURLConnection)new URL(API_BASE+"?action=resend-verification").openConnection();
+                c.setRequestMethod("POST");c.setConnectTimeout(12000);c.setReadTimeout(12000);c.setDoOutput(true);
+                c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
+                c.setRequestProperty("Content-Type","application/json; charset=UTF-8");
+                c.getOutputStream().close();
+                int status=c.getResponseCode();InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
+                if(in!=null){java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] b=new byte[1024];int n;while((n=in.read(b))!=-1)out.write(b,0,n);in.close();JSONObject response=new JSONObject(out.toString("UTF-8"));result=response.optString("status",response.optString("error",result));}
+                c.disconnect();
+            }catch(Exception ignored){}
+            final String response=result;
+            mainHandler.post(()->ViondateOverlay.showMessage(this, getString(R.string.notice_title),
+                    getString("verification_link_sent".equals(response)?R.string.verification_link_sent:
+                    "verification_resend_too_soon".equals(response)?R.string.verification_resend_wait:
+                    R.string.verification_link_failed), getString(R.string.ok_button), null));
+        });
+    }
+    private void comingSoon(){ViondateOverlay.showMessage(this,getString(R.string.notice_title),getString(R.string.profile_coming_soon),getString(R.string.ok_button),null);}
+}
