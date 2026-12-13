@@ -31,6 +31,19 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/openMatchFilters"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_profile_panel"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="☷"
+            android:textColor="#E8D8FF"
+            android:textSize="23sp" />
+
+        <TextView
             android:id="@+id/openProfile"
             android:layout_width="42dp"
             android:layout_height="42dp"
