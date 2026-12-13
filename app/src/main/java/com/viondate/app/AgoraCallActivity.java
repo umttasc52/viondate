@@ -56,10 +56,10 @@ public class AgoraCallActivity extends Activity {
         getWindow().setStatusBarColor(Color.BLACK);
         getWindow().setNavigationBarColor(Color.BLACK);
 
-        channelName = getIntent().getStringExtra(AgoraConfig.EXTRA_CHANNEL);
-        rtcToken = getIntent().getStringExtra(AgoraConfig.EXTRA_TOKEN);
-        localUid = getIntent().getIntExtra(AgoraConfig.EXTRA_UID, 0);
-        videoEnabled = getIntent().getBooleanExtra(AgoraConfig.EXTRA_VIDEO_ENABLED, true);
+        channelName = getIntent().getStringExtra(Config.EXTRA_CALL_CHANNEL);
+        rtcToken = getIntent().getStringExtra(Config.EXTRA_CALL_TOKEN);
+        localUid = getIntent().getIntExtra(Config.EXTRA_CALL_UID, 0);
+        videoEnabled = getIntent().getBooleanExtra(Config.EXTRA_CALL_VIDEO_ENABLED, true);
 
         buildCallUi();
         if (channelName == null || channelName.trim().isEmpty()) {
@@ -167,7 +167,7 @@ public class AgoraCallActivity extends Activity {
         try {
             RtcEngineConfig config = new RtcEngineConfig();
             config.mContext = getApplicationContext();
-            config.mAppId = AgoraConfig.APP_ID;
+            config.mAppId = Config.AGORA_APP_ID;
             config.mEventHandler = eventHandler;
             rtcEngine = RtcEngine.create(config);
 
