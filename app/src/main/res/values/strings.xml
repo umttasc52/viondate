@@ -99,4 +99,18 @@
     <string name="account_exists">This username or email address is already registered.</string>
     <string name="email_service_unavailable">Email verification is not configured on the server yet.</string>
     <string name="too_many_attempts">Too many attempts. Please try again later.</string>
+    <string name="home_greeting">Hello</string>
+    <string name="home_subtitle">Your next connection could start here.</string>
+    <string name="home_discover_title">Discover</string>
+    <string name="home_empty_title">Your discovery feed is getting ready</string>
+    <string name="home_empty_body">Once your profile is complete, people who match your preferences will appear here.</string>
+    <string name="home_complete_profile">Complete my profile</string>
+    <string name="nav_discover">Discover</string><string name="nav_likes">Likes</string><string name="nav_messages">Messages</string><string name="nav_profile">Profile</string>
+    <string name="profile_title">My profile</string><string name="profile_incomplete">Complete your profile</string>
+    <string name="profile_incomplete_body">Add a few details so people can get to know you.</string>
+    <string name="profile_about">About me</string><string name="profile_about_empty">Your bio will appear here.</string>
+    <string name="profile_details">Profile details</string><string name="profile_photos">My photos</string>
+    <string name="profile_edit">Edit profile</string><string name="profile_settings">Settings and privacy</string>
+    <string name="profile_coming_soon">This section will be available in a later step.</string>
+    <string name="profile_username_placeholder">@username</string>
 </resources>

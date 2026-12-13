@@ -829,3 +829,12 @@ erDiagram
   - `smtp_username` = `support@mobilprof.store`
   - `smtp_password` = e-posta hesabının gerçek parolası
 - SMTP kimlik bilgisi bu oturumda mevcut olmadığı ve sunucudaki `local.php` dosyasına erişim bulunmadığı için gerçek gönderim testi yapılmadı. Bu nedenle SMTP entegrasyonu kodlandı; canlı teslimat doğrulanmadı.
+
+### 25.11 Android — temel ana sayfa ve profil arayüzü
+
+- HomeActivity ve activity_home.xml eklendi. İlk sürümde sade keşfet alanı, boş durum açıklaması ve profil ekranına geçiş bulunur.
+- ProfileActivity ve activity_profile.xml eklendi. Profil özeti, biyografi, fotoğraflar, profil bilgileri ve ayarlar için temel bölümler oluşturuldu.
+- Ana sayfa ve profil arasında alt gezinme eklendi. Beğeniler ve mesajlar sekmeleri şimdilik yer tutucudur.
+- Metinler İngilizce ve Türkçe Android kaynaklarına eklendi.
+- Bu commit yalnızca arayüz iskeletidir. Login API/oturum henüz mevcut olmadığı için giriş sonrası yönlendirme, gerçek kullanıcı verisi, profil düzenleme, fotoğraf yükleme ve keşfet API bağlantısı bağlanmadı.
+- Veritabanı veya canlı sunucu üzerinde değişiklik yapılmadı.
