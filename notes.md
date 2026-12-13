@@ -838,3 +838,13 @@ erDiagram
 - Metinler İngilizce ve Türkçe Android kaynaklarına eklendi.
 - Bu commit yalnızca arayüz iskeletidir. Login API/oturum henüz mevcut olmadığı için giriş sonrası yönlendirme, gerçek kullanıcı verisi, profil düzenleme, fotoğraf yükleme ve keşfet API bağlantısı bağlanmadı.
 - Veritabanı veya canlı sunucu üzerinde değişiklik yapılmadı.
+
+
+### 25.12 Android giriş, oturum ve yönlendirme
+
+- POST action=login: e-posta/parola doğrulaması, e-posta doğrulama ve hesap durumu kontrolü, başarısız deneme sınırı ve 30 günlük rastgele bearer token üretimi.
+- user_sessions tablosunda yalnızca SHA-256 token özeti saklanır; ham token Android özel SharedPreferences alanında tutulur.
+- GET action=me Bearer token ile oturumu doğrular; POST action=logout tokenı iptal eder.
+- Android giriş başarılı olduğunda oturum kaydedilir ve geri gezinme yığını temizlenerek HomeActivity açılır. Uygulama yeniden başlatıldığında kayıtlı oturum ana sayfaya yönlendirilir; HomeActivity sunucuda oturumu doğrular, geçersiz oturumu temizleyip giriş ekranına döner.
+- E-posta doğrulaması tamamlanan kayıt akışı, e-posta alanı doldurulmuş LoginActivity'ye yönlendirilir. Kullanıcı parolasıyla giriş yaptığında ana sayfa açılır.
+- Canlı DB için 004_user_sessions.sql migration'ı bir kez uygulanmalıdır. Canlı DB migration'ı çalıştırılmadan giriş akışı canlıda tamamlanmış sayılmaz.
