@@ -18,6 +18,9 @@ import android.widget.Toast;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import io.agora.rtc2.ChannelMediaOptions;
 import io.agora.rtc2.Constants;
@@ -53,8 +56,9 @@ public class AgoraCallActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.BLACK);
-        getWindow().setNavigationBarColor(Color.BLACK);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
 
         channelName = getIntent().getStringExtra(Config.EXTRA_CALL_CHANNEL);
         rtcToken = getIntent().getStringExtra(Config.EXTRA_CALL_TOKEN);
@@ -83,6 +87,16 @@ public class AgoraCallActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.rgb(12, 10, 22));
         root.setPadding(dp(16), dp(16), dp(16), dp(16));
+        final int baseLeft = root.getPaddingLeft();
+        final int baseTop = root.getPaddingTop();
+        final int baseRight = root.getPaddingRight();
+        final int baseBottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, windowInsets) -> {
+            android.graphics.Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            view.setPadding(baseLeft + bars.left, baseTop + bars.top,
+                    baseRight + bars.right, baseBottom + bars.bottom);
+            return windowInsets;
+        });
 
         statusText = new TextView(this);
         statusText.setText("Görüşmeye bağlanıyor…");
@@ -185,7 +199,7 @@ public class AgoraCallActivity extends Activity {
 
             if (videoEnabled) {
                 rtcEngine.enableVideo();
-                SurfaceView localView = RtcEngine.CreateRendererView(getApplicationContext());
+                SurfaceView localView = new SurfaceView(this);
                 localView.setZOrderMediaOverlay(true);
                 localContainer.addView(localView);
                 rtcEngine.setupLocalVideo(new VideoCanvas(localView, VideoCanvas.RENDER_MODE_HIDDEN, 0));
