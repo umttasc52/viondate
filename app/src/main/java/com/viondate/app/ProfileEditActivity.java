@@ -21,7 +21,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ProfileEditActivity extends Activity {
-    private static final String API_BASE="https://mobilprof.store/viondate/api/v1/";
     private static final ExecutorService NETWORK=Executors.newSingleThreadExecutor();
     private final Handler main=new Handler(Looper.getMainLooper());
     private EditText username,firstName,lastName,bio;
@@ -41,7 +40,7 @@ public class ProfileEditActivity extends Activity {
         NETWORK.execute(()->{
             JSONObject user=null;String error=null;HttpURLConnection c=null;
             try{
-                c=(HttpURLConnection)new URL(API_BASE+"?action=me").openConnection();c.setRequestMethod("GET");c.setConnectTimeout(15000);c.setReadTimeout(15000);
+                c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_ME)).openConnection();c.setRequestMethod("GET");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);
                 c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
                 int status=c.getResponseCode();InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
                 ByteArrayOutputStream out=new ByteArrayOutputStream();if(in!=null){try(InputStream s=in){byte[] b=new byte[2048];int n;while((n=s.read(b))!=-1)out.write(b,0,n);}}
@@ -64,7 +63,7 @@ public class ProfileEditActivity extends Activity {
             boolean ok=false;String error="profile_update_failed";HttpURLConnection c=null;
             try{
                 JSONObject data=new JSONObject().put("username",u).put("first_name",f).put("last_name",l).put("bio",b);
-                c=(HttpURLConnection)new URL(API_BASE+"?action=update-profile").openConnection();c.setRequestMethod("POST");c.setConnectTimeout(15000);c.setReadTimeout(15000);c.setDoOutput(true);
+                c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_UPDATE_PROFILE)).openConnection();c.setRequestMethod("POST");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);c.setDoOutput(true);
                 c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));c.setRequestProperty("Content-Type","application/json; charset=UTF-8");c.setRequestProperty("Accept","application/json");
                 try(OutputStream os=c.getOutputStream()){os.write(data.toString().getBytes(StandardCharsets.UTF_8));}
                 int status=c.getResponseCode();InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
