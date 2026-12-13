@@ -43,7 +43,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ProfileActivity extends Activity {
-    private static final String API_BASE="https://mobilprof.store/viondate/api/v1/";
     private static final int PHOTO_PICK_REQUEST=6101,MAX_IMAGE_EDGE=1600,MAX_PHOTOS=4;
     private static final ExecutorService NETWORK=Executors.newSingleThreadExecutor();
     private final Handler mainHandler=new Handler(Looper.getMainLooper());
@@ -130,7 +129,7 @@ public class ProfileActivity extends Activity {
     @Override protected void onResume(){super.onResume();if(grid!=null)loadProfileSummary();}
     private void loadProfileSummary(){
         NETWORK.execute(()->{HttpURLConnection c=null;try{
-            c=(HttpURLConnection)new URL(API_BASE+"?action=me").openConnection();c.setRequestMethod("GET");c.setConnectTimeout(12000);c.setReadTimeout(15000);c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
+            c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_ME)).openConnection();c.setRequestMethod("GET");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
             JSONObject response=new JSONObject(readBody(c.getInputStream()));if(!response.optBoolean("ok"))return;JSONObject user=response.optJSONObject("user");if(user==null)return;
             String name=(user.optString("first_name","")+" "+user.optString("last_name","")).trim();String username="@"+user.optString("username","");String bio=user.isNull("bio")?"":user.optString("bio","");String gender=user.isNull("gender")?"":user.optString("gender","");String orientation=user.isNull("sexual_orientation")?"":user.optString("sexual_orientation","");String countryCode=user.isNull("country_code")?"":user.optString("country_code","");String countryName=user.isNull("country_name")?"":user.optString("country_name","");String cityName=user.isNull("city_name")?"":user.optString("city_name","");
             mainHandler.post(()->{if(isFinishing())return;((TextView)findViewById(R.id.profileDisplayName)).setText(name.isEmpty()?getString(R.string.profile_incomplete):name);((TextView)findViewById(R.id.profileDisplayUsername)).setText(username);((TextView)findViewById(R.id.profileDisplayBio)).setText(bio.isEmpty()?getString(R.string.profile_incomplete_body):bio);profileEditUsername.setText(user.optString("username",""));profileEditUsername.setEnabled(false);profileEditUsername.setFocusable(false);profileEditUsername.setAlpha(0.72f);profileEditFirstName.setText(user.optString("first_name",""));profileEditLastName.setText(user.optString("last_name",""));profileEditBio.setText(bio);selectedGender=gender;updateGenderLabel();genderPicker.setEnabled(selectedGender.isEmpty());genderPicker.setAlpha(selectedGender.isEmpty()?1f:0.72f);selectedOrientation=orientation;updateOrientationLabel();if(!countryCode.isEmpty())selectedCountryCode=countryCode;if(!countryName.isEmpty())selectedCountryName=countryName;countryPicker.setEnabled(selectedCountryCode.isEmpty());countryPicker.setAlpha(selectedCountryCode.isEmpty()?1f:0.72f);if(!cityName.isEmpty())selectedCityName=cityName;updateLocationLabels();profileSummaryLoaded=true;updateProfileMeta();updateProfileCompletion();});
@@ -354,7 +353,7 @@ public class ProfileActivity extends Activity {
             boolean ok=false;String error="profile_update_failed";HttpURLConnection c=null;
             try{
                 JSONObject data=new JSONObject().put("username",u).put("first_name",f).put("last_name",l).put("bio",b).put("gender",selectedGender).put("sexual_orientation",selectedOrientation);
-                c=(HttpURLConnection)new URL(API_BASE+"?action=update-profile").openConnection();c.setRequestMethod("POST");c.setConnectTimeout(15000);c.setReadTimeout(15000);c.setDoOutput(true);
+                c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_UPDATE_PROFILE)).openConnection();c.setRequestMethod("POST");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);c.setDoOutput(true);
                 c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));c.setRequestProperty("Content-Type","application/json; charset=UTF-8");c.setRequestProperty("Accept","application/json");
                 try(OutputStream os=c.getOutputStream()){os.write(data.toString().getBytes(StandardCharsets.UTF_8));}
                 int status=c.getResponseCode();JSONObject response=new JSONObject(readBody(status>=200&&status<300?c.getInputStream():c.getErrorStream()));
@@ -387,8 +386,8 @@ public class ProfileActivity extends Activity {
         NETWORK.execute(()->{
             HttpURLConnection c=null;JSONArray data=null;
             try{
-                c=(HttpURLConnection)new URL("https://countriesnow.space/api/v0.1/countries/iso").openConnection();
-                c.setRequestMethod("GET");c.setConnectTimeout(12000);c.setReadTimeout(20000);
+                c=(HttpURLConnection)new URL(Config.COUNTRIES_API_BASE_URL + "countries/iso").openConnection();
+                c.setRequestMethod("GET");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);
                 JSONObject response=new JSONObject(readBody(c.getInputStream()));
                 if(!response.optBoolean("error"))data=response.optJSONArray("data");
             }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
@@ -420,8 +419,8 @@ public class ProfileActivity extends Activity {
         NETWORK.execute(()->{
             HttpURLConnection c=null;JSONArray data=null;
             try{
-                c=(HttpURLConnection)new URL("https://countriesnow.space/api/v0.1/countries/cities").openConnection();
-                c.setRequestMethod("POST");c.setConnectTimeout(12000);c.setReadTimeout(25000);c.setDoOutput(true);
+                c=(HttpURLConnection)new URL(Config.COUNTRIES_API_BASE_URL + "countries/cities").openConnection();
+                c.setRequestMethod("POST");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);c.setDoOutput(true);
                 c.setRequestProperty("Content-Type","application/json; charset=UTF-8");
                 JSONObject payload=new JSONObject().put("country",country);
                 try(OutputStream os=c.getOutputStream()){os.write(payload.toString().getBytes(StandardCharsets.UTF_8));}
@@ -455,8 +454,8 @@ public class ProfileActivity extends Activity {
             HttpURLConnection c=null;boolean ok=false;String error="";int remainingDays=0;
             try{
                 JSONObject payload=new JSONObject().put("country_code",selectedCountryCode).put("country_name",selectedCountryName).put("city_name",selectedCityName);
-                c=(HttpURLConnection)new URL(API_BASE+"?action=profile-location").openConnection();
-                c.setRequestMethod("POST");c.setConnectTimeout(12000);c.setReadTimeout(15000);c.setDoOutput(true);
+                c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_PROFILE_LOCATION)).openConnection();
+                c.setRequestMethod("POST");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);c.setDoOutput(true);
                 c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));c.setRequestProperty("Content-Type","application/json; charset=UTF-8");
                 try(OutputStream os=c.getOutputStream()){os.write(payload.toString().getBytes(StandardCharsets.UTF_8));}
                 int status=c.getResponseCode();JSONObject response=new JSONObject(readBody(status>=200&&status<300?c.getInputStream():c.getErrorStream()));
@@ -484,8 +483,8 @@ public class ProfileActivity extends Activity {
         NETWORK.execute(()->{
             HttpURLConnection c=null;JSONArray items=null,selected=null;String error=null;
             try{
-                c=(HttpURLConnection)new URL(API_BASE+"?action=hobbies").openConnection();
-                c.setRequestMethod("GET");c.setConnectTimeout(12000);c.setReadTimeout(15000);
+                c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_HOBBIES)).openConnection();
+                c.setRequestMethod("GET");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);
                 c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
                 int status=c.getResponseCode();
                 JSONObject response=new JSONObject(readBody(status>=200&&status<300?c.getInputStream():c.getErrorStream()));
@@ -553,8 +552,8 @@ public class ProfileActivity extends Activity {
             HttpURLConnection c=null;boolean ok=false;
             try{
                 JSONObject payload=new JSONObject().put("hobby_ids",ids);
-                c=(HttpURLConnection)new URL(API_BASE+"?action=hobbies").openConnection();
-                c.setRequestMethod("POST");c.setConnectTimeout(12000);c.setReadTimeout(15000);c.setDoOutput(true);
+                c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_HOBBIES)).openConnection();
+                c.setRequestMethod("POST");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);c.setDoOutput(true);
                 c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
                 c.setRequestProperty("Content-Type","application/json; charset=UTF-8");
                 try(OutputStream os=c.getOutputStream()){os.write(payload.toString().getBytes(StandardCharsets.UTF_8));}
@@ -625,7 +624,7 @@ public class ProfileActivity extends Activity {
         if(!photosLoaded||photoOperationInProgress||count()>=MAX_PHOTOS)return;int slot=firstFreeSlot();if(slot<1)return;photoOperationInProgress=true;renderGallery();
         NETWORK.execute(()->{HttpURLConnection c=null;try{
             byte[] image=compressToWebp(uri);String boundary="Viondate"+Long.toHexString(System.nanoTime());
-            c=(HttpURLConnection)new URL(API_BASE+"?action=upload-profile-photo").openConnection();c.setRequestMethod("POST");c.setConnectTimeout(20000);c.setReadTimeout(30000);c.setDoOutput(true);
+            c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_UPLOAD_PROFILE_PHOTO)).openConnection();c.setRequestMethod("POST");c.setConnectTimeout(Config.UPLOAD_CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.UPLOAD_READ_TIMEOUT_MS);c.setDoOutput(true);
             c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));c.setRequestProperty("Accept","application/json");c.setRequestProperty("Content-Type","multipart/form-data; boundary="+boundary);
             ByteArrayOutputStream body=new ByteArrayOutputStream();body.write(("--"+boundary+"\r\nContent-Disposition: form-data; name=\"slot\"\r\n\r\n"+slot+"\r\n").getBytes(StandardCharsets.UTF_8));
             body.write(("--"+boundary+"\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"photo.webp\"\r\nContent-Type: image/webp\r\n\r\n").getBytes(StandardCharsets.UTF_8));
@@ -641,10 +640,10 @@ public class ProfileActivity extends Activity {
         NETWORK.execute(()->{
             HttpURLConnection c=null;
             try{
-                c=(HttpURLConnection)new URL(API_BASE+"?action=profile-photos").openConnection();
+                c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_PROFILE_PHOTOS)).openConnection();
                 c.setRequestMethod("GET");
-                c.setConnectTimeout(15000);
-                c.setReadTimeout(20000);
+                c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);
+                c.setReadTimeout(Config.READ_TIMEOUT_MS);
                 c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
                 c.setRequestProperty("Accept","application/json");
                 int status=c.getResponseCode();
@@ -699,7 +698,7 @@ public class ProfileActivity extends Activity {
     }
     private void loadRemoteImage(ImageView target,String imageUrl){
         NETWORK.execute(()->{HttpURLConnection c=null;try{
-            c=(HttpURLConnection)new URL(imageUrl).openConnection();c.setConnectTimeout(12000);c.setReadTimeout(15000);
+            c=(HttpURLConnection)new URL(imageUrl).openConnection();c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);
             c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
             Bitmap b;try(InputStream in=c.getInputStream()){b=BitmapFactory.decodeStream(in);}
             if(b!=null)mainHandler.post(()->{if(!isFinishing())target.setImageBitmap(b);});
@@ -714,7 +713,7 @@ public class ProfileActivity extends Activity {
     private void deletePhoto(int index){
         int n=count();if(photoOperationInProgress||index<0||index>=n)return;if(n<=2){ViondateOverlay.showMessage(this,getString(R.string.notice_title),getString(R.string.photo_minimum_two),getString(R.string.ok_button),null);return;}
         int slot=serverSlots[index];photoOperationInProgress=true;renderGallery();NETWORK.execute(()->{HttpURLConnection c=null;try{
-            c=(HttpURLConnection)new URL(API_BASE+"?action=delete-profile-photo").openConnection();c.setRequestMethod("POST");c.setConnectTimeout(15000);c.setReadTimeout(20000);c.setDoOutput(true);
+            c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_DELETE_PROFILE_PHOTO)).openConnection();c.setRequestMethod("POST");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);c.setDoOutput(true);
             c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));c.setRequestProperty("Content-Type","application/json; charset=utf-8");
             byte[] body=new JSONObject().put("slot",slot).toString().getBytes(StandardCharsets.UTF_8);try(OutputStream os=c.getOutputStream()){os.write(body);}
             int status=c.getResponseCode();JSONObject r=new JSONObject(readBody(status>=200&&status<300?c.getInputStream():c.getErrorStream()));
