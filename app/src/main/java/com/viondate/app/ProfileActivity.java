@@ -510,7 +510,7 @@ public class ProfileActivity extends Activity {
                 hobbiesSaving=false;
                 updateHobbySelectionUi();
                 if(success){
-                    savedHobbies.clear();savedHobbies.addAll(selectedHobbies);updateProfileMeta();
+                    savedHobbies.clear();savedHobbies.addAll(selectedHobbies);updateProfileMeta();updateProfileCompletion();
                     saveHobbiesButton.setEnabled(false);
                     hobbiesFeedback.setText(R.string.hobbies_saved);
                     hobbiesFeedback.setVisibility(View.VISIBLE);
