@@ -19,7 +19,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class AccountSettingsActivity extends Activity {
-    private static final String API_BASE="https://mobilprof.store/viondate/api/v1/";
     private static final ExecutorService NETWORK=Executors.newSingleThreadExecutor();
     private final Handler mainHandler=new Handler(Looper.getMainLooper());
     private boolean deleting=false;
@@ -105,10 +104,10 @@ public class AccountSettingsActivity extends Activity {
                 JSONObject body = new JSONObject()
                         .put("current_password", currentPassword)
                         .put("new_password", newPassword);
-                connection = (HttpURLConnection) new URL(API_BASE + "?action=change-password").openConnection();
+                connection = (HttpURLConnection) new URL(Config.apiAction(Config.ACTION_CHANGE_PASSWORD)).openConnection();
                 connection.setRequestMethod("POST");
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(15000);
+                connection.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);
+                connection.setReadTimeout(Config.READ_TIMEOUT_MS);
                 connection.setDoOutput(true);
                 connection.setRequestProperty("Accept", "application/json");
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
@@ -168,8 +167,8 @@ public class AccountSettingsActivity extends Activity {
         ViondateOverlay.showMessage(this, getString(R.string.delete_account_processing_title), getString(R.string.delete_account_processing), getString(R.string.ok_button), null);
         NETWORK.execute(()->{
             try{
-                HttpURLConnection c=(HttpURLConnection)new URL(API_BASE+"?action=delete-account").openConnection();
-                c.setRequestMethod("POST");c.setConnectTimeout(15000);c.setReadTimeout(15000);c.setDoOutput(true);
+                HttpURLConnection c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_DELETE_ACCOUNT)).openConnection();
+                c.setRequestMethod("POST");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);c.setDoOutput(true);
                 c.setRequestProperty("Accept","application/json");
                 c.setRequestProperty("Content-Type","application/json; charset=utf-8");
                 c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
@@ -214,10 +213,10 @@ public class AccountSettingsActivity extends Activity {
             HttpURLConnection c = null;
             boolean success = false;
             try {
-                c = (HttpURLConnection) new URL(API_BASE + "?action=logout").openConnection();
+                c = (HttpURLConnection) new URL(Config.apiAction(Config.ACTION_LOGOUT)).openConnection();
                 c.setRequestMethod("POST");
-                c.setConnectTimeout(15000);
-                c.setReadTimeout(15000);
+                c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);
+                c.setReadTimeout(Config.READ_TIMEOUT_MS);
                 c.setRequestProperty("Accept", "application/json");
                 c.setRequestProperty("Authorization", "Bearer " + AuthSession.token(this));
                 int status = c.getResponseCode();
