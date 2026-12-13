@@ -121,6 +121,85 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'register') {
 }
 
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'login') {
+    header('Cache-Control: no-store');
+    $input = json_decode((string)file_get_contents('php://input'), true);
+    $email = strtolower(trim((string)($input['email'] ?? '')));
+    $password = (string)($input['password'] ?? '');
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '' || strlen($password) > 200) {
+        http_response_code(422); echo json_encode(['ok'=>false,'error'=>'invalid_request']); exit;
+    }
+    $ip = ip_hash(); $identityHash = hash('sha256', $email);
+    try {
+        $limit = $pdo->prepare("SELECT COUNT(*) FROM login_attempts WHERE (ip_hash=? OR identity_hash=?) AND attempted_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)");
+        $limit->execute([$ip, $identityHash]);
+        if ((int)$limit->fetchColumn() >= 10) {
+            http_response_code(429); echo json_encode(['ok'=>false,'error'=>'too_many_requests']); exit;
+        }
+        $q = $pdo->prepare("SELECT id,username,email,password_hash,email_verified_at,status FROM users WHERE email=? LIMIT 1");
+        $q->execute([$email]); $user = $q->fetch();
+        $valid = $user && password_verify($password, (string)$user['password_hash']);
+        $pdo->prepare('INSERT INTO login_attempts(ip_hash,identity_hash,success,attempted_at) VALUES(?,?,?,NOW())')
+            ->execute([$ip, $identityHash, $valid ? 1 : 0]);
+        if (!$valid) { http_response_code(401); echo json_encode(['ok'=>false,'error'=>'invalid_credentials']); exit; }
+        if ((string)$user['status'] !== 'active') { http_response_code(403); echo json_encode(['ok'=>false,'error'=>'account_unavailable']); exit; }
+        if (empty($user['email_verified_at'])) { http_response_code(403); echo json_encode(['ok'=>false,'error'=>'email_not_verified']); exit; }
+        $token = bin2hex(random_bytes(32));
+        $session = $pdo->prepare("INSERT INTO user_sessions(user_id,token_hash,expires_at,created_at) VALUES(?,?,DATE_ADD(NOW(), INTERVAL 30 DAY),NOW())");
+        $session->execute([(int)$user['id'], hash('sha256', $token)]);
+        $profileQuery = $pdo->prepare('SELECT first_name,last_name,bio,profile_completed FROM user_profiles WHERE user_id=? LIMIT 1');
+        $profileQuery->execute([(int)$user['id']]); $profile = $profileQuery->fetch() ?: [];
+        echo json_encode(['ok'=>true,'token'=>$token,'expires_in'=>2592000,'user'=>[
+            'id'=>(int)$user['id'],'username'=>(string)$user['username'],'email'=>(string)$user['email'],
+            'first_name'=>(string)($profile['first_name'] ?? ''),'last_name'=>(string)($profile['last_name'] ?? ''),
+            'bio'=>(string)($profile['bio'] ?? ''),'profile_completed'=>(bool)($profile['profile_completed'] ?? false)
+        ]], JSON_UNESCAPED_UNICODE);
+    } catch (Throwable $e) {
+        error_log('[Viondate] login: '.$e->getMessage());
+        http_response_code(503); echo json_encode(['ok'=>false,'error'=>'login_unavailable']);
+    }
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'me') {
+    header('Cache-Control: no-store');
+    $authorization = (string)($_SERVER['HTTP_AUTHORIZATION'] ?? '');
+    if (!preg_match('/^Bearer\s+([a-f0-9]{64})$/i', $authorization, $matches)) {
+        http_response_code(401); echo json_encode(['ok'=>false,'error'=>'unauthorized']); exit;
+    }
+    try {
+        $hash = hash('sha256', $matches[1]);
+        $q = $pdo->prepare("SELECT u.id,u.username,u.email,p.first_name,p.last_name,p.bio,p.profile_completed
+            FROM user_sessions s JOIN users u ON u.id=s.user_id
+            LEFT JOIN user_profiles p ON p.user_id=u.id
+            WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>NOW() AND u.status='active' AND u.email_verified_at IS NOT NULL LIMIT 1");
+        $q->execute([$hash]); $user = $q->fetch();
+        if (!$user) { http_response_code(401); echo json_encode(['ok'=>false,'error'=>'session_expired']); exit; }
+        $pdo->prepare('UPDATE user_sessions SET last_used_at=NOW() WHERE token_hash=?')->execute([$hash]);
+        $user['id']=(int)$user['id']; $user['profile_completed']=(bool)$user['profile_completed'];
+        echo json_encode(['ok'=>true,'user'=>$user], JSON_UNESCAPED_UNICODE);
+    } catch (Throwable $e) {
+        error_log('[Viondate] current user: '.$e->getMessage());
+        http_response_code(503); echo json_encode(['ok'=>false,'error'=>'session_unavailable']);
+    }
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'logout') {
+    header('Cache-Control: no-store');
+    $authorization = (string)($_SERVER['HTTP_AUTHORIZATION'] ?? '');
+    if (preg_match('/^Bearer\s+([a-f0-9]{64})$/i', $authorization, $matches)) {
+        try {
+            $pdo->prepare('UPDATE user_sessions SET revoked_at=NOW() WHERE token_hash=? AND revoked_at IS NULL')
+                ->execute([hash('sha256', $matches[1])]);
+        } catch (Throwable $e) {
+            error_log('[Viondate] logout: '.$e->getMessage());
+            http_response_code(503); echo json_encode(['ok'=>false,'error'=>'logout_unavailable']); exit;
+        }
+    }
+    echo json_encode(['ok'=>true]); exit;
+}
+
 if ($action === 'health' && $_SERVER['REQUEST_METHOD'] === 'GET') {
     echo json_encode(['ok'=>true,'service'=>'viondate-api','version'=>'1.0.0'], JSON_UNESCAPED_UNICODE);
     exit;
