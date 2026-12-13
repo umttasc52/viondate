@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -20,6 +21,7 @@ import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import org.json.JSONObject;
 import org.json.JSONArray;
@@ -78,6 +80,9 @@ public class ProfileActivity extends Activity {
     private boolean profileSummaryLoaded=false;
     private TextView completionPercent,completionCount;
     private ProgressBar completionProgress;
+    private LinearLayout completionMissingList;
+    private ScrollView profileScrollView;
+    private boolean completionDetailsExpanded=false;
 
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);getWindow().setStatusBarColor(0xFF090914);getWindow().setNavigationBarColor(0xFF090914);
@@ -90,6 +95,9 @@ public class ProfileActivity extends Activity {
         completionPercent=findViewById(R.id.profileCompletionPercent);
         completionCount=findViewById(R.id.profileCompletionCount);
         completionProgress=findViewById(R.id.profileCompletionProgress);
+        completionMissingList=findViewById(R.id.profileCompletionMissingList);
+        profileScrollView=findViewById(R.id.profileScrollView);
+        findViewById(R.id.profileCompletionPanel).setOnClickListener(v->{completionDetailsExpanded=!completionDetailsExpanded;completionMissingList.setVisibility(completionDetailsExpanded?View.VISIBLE:View.GONE);});
         profileSectionsContainer=findViewById(R.id.profileSectionsContainer);
         profileSectionsExpandButton=findViewById(R.id.profileSectionsExpandButton);
         profileEditUsername=findViewById(R.id.profileEditUsername);profileEditFirstName=findViewById(R.id.profileEditFirstName);profileEditLastName=findViewById(R.id.profileEditLastName);profileEditBio=findViewById(R.id.profileEditBio);genderPicker=findViewById(R.id.genderPicker);orientationPicker=findViewById(R.id.orientationPicker);profileInlineEditFeedback=findViewById(R.id.profileInlineEditFeedback);saveInlineProfileButton=findViewById(R.id.saveInlineProfileButton);
@@ -157,6 +165,55 @@ public class ProfileActivity extends Activity {
         completionProgress.setProgress(completed);
         completionPercent.setText(percent+"%");
         completionCount.setText(getString(R.string.profile_completion_count,completed,total));
+        renderMissingProfileSteps();
+    }
+    private void renderMissingProfileSteps(){
+        completionMissingList.removeAllViews();
+        boolean missing=false;
+        if(profileEditFirstName.getText().toString().trim().length()<2||profileEditLastName.getText().toString().trim().length()<2){
+            missing=true;addMissingProfileStep(getString(R.string.profile_step_name),()->openProfileEditor(profileEditFirstName));
+        }
+        if(profileEditBio.getText().toString().trim().isEmpty()){
+            missing=true;addMissingProfileStep(getString(R.string.profile_step_bio),()->openProfileEditor(profileEditBio));
+        }
+        if(selectedGender.isEmpty()){
+            missing=true;addMissingProfileStep(getString(R.string.profile_step_gender),()->{openProfileEditor(genderPicker);openGenderPicker();});
+        }
+        if(selectedCountryCode.isEmpty()||selectedCityName.isEmpty()){
+            missing=true;addMissingProfileStep(getString(R.string.profile_step_location),()->openProfileEditor(countryPicker));
+        }
+        if(selectedHobbies.size()<2){
+            missing=true;addMissingProfileStep(getString(R.string.profile_step_hobbies),()->{
+                openProfileEditor(hobbiesDropdownButton);
+                if(!hobbiesExpanded){hobbiesExpanded=true;updateHobbiesDropdown();}
+            });
+        }
+        if(count()<2){
+            missing=true;addMissingProfileStep(getString(R.string.profile_step_photos),()->{
+                openProfileEditor(findViewById(R.id.photosExpandButton));
+                if(grid.getVisibility()!=View.VISIBLE){grid.setVisibility(View.VISIBLE);((TextView)findViewById(R.id.photosExpandButton)).setText(R.string.photos_section_collapse);}
+            });
+        }
+        if(!missing){
+            TextView done=new TextView(this);done.setText(R.string.profile_all_steps_complete);done.setTextColor(0xFFBCE8C8);done.setTextSize(13);done.setPadding(dp(4),dp(12),dp(4),dp(4));completionMissingList.addView(done);
+        }
+    }
+    private void addMissingProfileStep(String label,Runnable action){
+        TextView row=new TextView(this);
+        row.setText("•  "+label+"     "+getString(R.string.profile_step_complete_action));
+        row.setTextColor(0xFFE4D5FF);row.setTextSize(13);row.setPadding(dp(12),dp(12),dp(12),dp(12));
+        GradientDrawable background=new GradientDrawable();background.setColor(0xFF211B32);background.setCornerRadius(dp(12));background.setStroke(dp(1),0xFF514267);row.setBackground(background);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(7);completionMissingList.addView(row,lp);
+        row.setOnClickListener(v->action.run());
+    }
+    private void openProfileEditor(View target){
+        if(profileSectionsContainer.getVisibility()!=View.VISIBLE){
+            profileSectionsContainer.setVisibility(View.VISIBLE);
+            profileSectionsExpandButton.setText(R.string.profile_sections_collapse);
+        }
+        Rect rect=new Rect();profileScrollView.offsetDescendantRectToMyCoords(target,rect);
+        profileScrollView.post(()->profileScrollView.smoothScrollTo(0,Math.max(0,rect.top-dp(24))));
+        target.requestFocus();
     }
     private void updateGenderLabel(){
         int label;
@@ -183,7 +240,7 @@ public class ProfileActivity extends Activity {
             else if(value.equals(getString(R.string.gender_non_binary)))selectedGender="non_binary";
             else if(value.equals(getString(R.string.gender_other)))selectedGender="other";
             else selectedGender="prefer_not_to_say";
-            updateGenderLabel();
+            updateGenderLabel();updateProfileCompletion();
         });
     }
     private void updateOrientationLabel(){

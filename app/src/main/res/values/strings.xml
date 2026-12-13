@@ -288,4 +288,13 @@
     <string name="profile_completion_title">Profile completion</string>
     <string name="profile_completion_count">%1$d of %2$d steps completed</string>
     <string name="profile_completion_count_initial">0 of 6 steps completed</string>
+    <string name="profile_completion_tap_hint">Tap to view and complete missing steps</string>
+    <string name="profile_step_name">Add your first and last name</string>
+    <string name="profile_step_bio">Write a short bio</string>
+    <string name="profile_step_gender">Choose your gender</string>
+    <string name="profile_step_location">Add your country and city</string>
+    <string name="profile_step_hobbies">Select at least 2 interests</string>
+    <string name="profile_step_photos">Add at least 2 profile photos</string>
+    <string name="profile_step_complete_action">Complete</string>
+    <string name="profile_all_steps_complete">All profile steps are complete.</string>
 </resources>
