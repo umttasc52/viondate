@@ -20,7 +20,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class RegisterActivity extends Activity {
-    private static final String API_BASE = "https://mobilprof.store/viondate/api/v1/";
     private static final ExecutorService NETWORK = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private int step = 1;
@@ -119,10 +118,10 @@ public class RegisterActivity extends Activity {
             String error="email_check_unavailable";
             HttpURLConnection conn=null;
             try {
-                conn=(HttpURLConnection)new URL(API_BASE+"?action=check-email").openConnection();
+                conn=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_CHECK_EMAIL)).openConnection();
                 conn.setRequestMethod("POST");
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(15000);
+                conn.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);
+                conn.setReadTimeout(Config.READ_TIMEOUT_MS);
                 conn.setDoOutput(true);
                 conn.setRequestProperty("Content-Type","application/json; charset=UTF-8");
                 conn.setRequestProperty("Accept","application/json");
@@ -195,10 +194,10 @@ public class RegisterActivity extends Activity {
             String error = "username_check_unavailable";
             HttpURLConnection conn = null;
             try {
-                conn = (HttpURLConnection) new URL(API_BASE + "?action=check-username").openConnection();
+                conn = (HttpURLConnection) new URL(Config.apiAction(Config.ACTION_CHECK_USERNAME)).openConnection();
                 conn.setRequestMethod("POST");
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(15000);
+                conn.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);
+                conn.setReadTimeout(Config.READ_TIMEOUT_MS);
                 conn.setDoOutput(true);
                 conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
                 conn.setRequestProperty("Accept", "application/json");
@@ -300,10 +299,10 @@ public class RegisterActivity extends Activity {
             boolean ok=false;
 
             try {
-                HttpURLConnection conn=(HttpURLConnection)new URL(API_BASE+"?action=register").openConnection();
+                HttpURLConnection conn=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_REGISTER)).openConnection();
                 conn.setRequestMethod("POST");
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(15000);
+                conn.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);
+                conn.setReadTimeout(Config.READ_TIMEOUT_MS);
                 conn.setDoOutput(true);
                 conn.setRequestProperty("Content-Type","application/json; charset=UTF-8");
                 conn.setRequestProperty("Accept","application/json");
