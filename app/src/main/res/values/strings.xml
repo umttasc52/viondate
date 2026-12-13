@@ -41,6 +41,10 @@
     <string name="password_required">Enter your password.</string>
     <string name="forgot_password_coming_soon">Password recovery will be available soon.</string>
     <string name="login_backend_coming_soon">The login service will be connected in the next stage.</string>
+    <string name="login_invalid_credentials">Email or password is incorrect.</string>
+    <string name="login_email_not_verified">Please verify your email address before signing in.</string>
+    <string name="login_account_unavailable">This account is currently unavailable.</string>
+    <string name="login_network_error">Could not sign in. Check your connection and try again.</string>
     <string name="register_heading">Create your account</string>
     <string name="register_subtitle">Your next meaningful connection starts here.</string>
     <string name="name_label">YOUR NAME</string>
