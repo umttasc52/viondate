@@ -34,18 +34,18 @@ public class HomeActivity extends Activity {
     }
     private void validateSession(){
         NETWORK.execute(() -> {
-            boolean valid=false; String firstName="";
+            boolean valid=false, rejected=false; String firstName="";
             try{
                 HttpURLConnection c=(HttpURLConnection)new URL(API_BASE+"?action=me").openConnection();
                 c.setRequestMethod("GET");c.setConnectTimeout(12000);c.setReadTimeout(12000);
                 c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
-                int status=c.getResponseCode();InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
+                int status=c.getResponseCode(); rejected=status==401||status==403; InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
                 if(in!=null){BufferedReader r=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8));StringBuilder b=new StringBuilder();String line;while((line=r.readLine())!=null)b.append(line);r.close();
                     JSONObject response=new JSONObject(b.toString());valid=status>=200&&status<300&&response.optBoolean("ok");
                     JSONObject user=response.optJSONObject("user");if(valid&&user!=null)firstName=user.optString("first_name","");
                 }c.disconnect();
             }catch(Exception ignored){}
-            final boolean sessionValid=valid;final String name=firstName;
+            final boolean sessionValid=valid, sessionRejected=rejected;final String name=firstName;
             mainHandler.post(() -> {
                 if(!sessionValid){AuthSession.clear(this);goToLogin();}
                 else if(!name.isEmpty()){
