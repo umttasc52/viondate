@@ -44,10 +44,10 @@ public class AgoraCallActivity extends Activity {
 
     public static void start(Activity activity, String channelName, String token, int uid, boolean videoEnabled) {
         Intent intent = new Intent(activity, AgoraCallActivity.class);
-        intent.putExtra(AgoraConfig.EXTRA_CHANNEL, channelName);
-        intent.putExtra(AgoraConfig.EXTRA_TOKEN, token);
-        intent.putExtra(AgoraConfig.EXTRA_UID, uid);
-        intent.putExtra(AgoraConfig.EXTRA_VIDEO_ENABLED, videoEnabled);
+        intent.putExtra(Config.EXTRA_CALL_CHANNEL, channelName);
+        intent.putExtra(Config.EXTRA_CALL_TOKEN, token);
+        intent.putExtra(Config.EXTRA_CALL_UID, uid);
+        intent.putExtra(Config.EXTRA_CALL_VIDEO_ENABLED, videoEnabled);
         activity.startActivity(intent);
     }
 
@@ -66,11 +66,11 @@ public class AgoraCallActivity extends Activity {
             showError("Görüşme kanalı belirtilmedi.");
             return;
         }
-        if (AgoraConfig.APP_ID.startsWith("YOUR_")) {
-            showError("Agora App ID henüz AgoraConfig.java dosyasına eklenmedi.");
+        if (Config.AGORA_APP_ID.startsWith("YOUR_")) {
+            showError("Agora App ID henüz Config.java dosyasına eklenmedi.");
             return;
         }
-        if (AgoraConfig.TOKEN_REQUIRED && (rtcToken == null || rtcToken.trim().isEmpty())) {
+        if (Config.AGORA_TOKEN_REQUIRED && (rtcToken == null || rtcToken.trim().isEmpty())) {
             showError("Güvenli görüşme token'ı alınamadı.");
             return;
         }
