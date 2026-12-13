@@ -199,7 +199,14 @@ Bu bölüm kaynak kod incelemesidir; canlı penetrasyon testi veya sunucu deneti
 - Ülke ve şehir listeleri CountriesNow açık veri API'sinden alınır; ülke seçilince o ülkenin şehirleri getirilir. Liste arama destekler; ülke/şehir seçimi `user_profiles.country_code`, `country_name`, `city_name` alanlarına kaydedilir.
 - Konum API action'ı `profile-location` Bearer oturumuyla kayıt yapar; `me` endpoint'i seçili konumu döndürür. CountriesNow servisinin erişilebilirliği dış bağımlılıktır.
 
-## 10. Kod değişikliği ve doğrulama ilkeleri
+## 10. Ana sayfa eşleşme filtreleri
+
+- Ana sayfanın üst bölümünde profil kısayolunun yanında Match filters kısayolu bulunur; özel `MatchFilterActivity` ekranını açar.
+- Kullanıcı arama tercihini Women, Men veya Everyone olarak seçebilir ve şehir adını girebilir.
+- Seçimler `viondate_match_filters` adlı Android SharedPreferences alanında `gender` (`female`, `male`, `any`) ve `city` anahtarlarıyla yerel cihazda saklanır.
+- Bu tercihler henüz backend/API veya eşleşme arama akışına bağlı değildir. Gerçek keşif/eşleşme sistemi ayrıca geliştirilmelidir.
+
+## 11. Kod değişikliği ve doğrulama ilkeleri
 
 - Her işe başlamadan önce ilgili Java/XML/PHP/SQL dosyaları, çağırdıkları endpoint'ler ve DB şeması birlikte incelenir. Bu notlar eski olabileceğinden güncel `main` kaynakları esas alınır.
 - Bir davranışın varlığı yalnızca buton/ekran görünümünden çıkarılmaz; istemci, API ve DB akışı birlikte izlenir.
