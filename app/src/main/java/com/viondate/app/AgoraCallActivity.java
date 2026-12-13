@@ -18,6 +18,7 @@ import android.widget.Toast;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -92,7 +93,7 @@ public class AgoraCallActivity extends Activity {
         final int baseRight = root.getPaddingRight();
         final int baseBottom = root.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, windowInsets) -> {
-            android.graphics.Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
             view.setPadding(baseLeft + bars.left, baseTop + bars.top,
                     baseRight + bars.right, baseBottom + bars.bottom);
             return windowInsets;
@@ -228,7 +229,7 @@ public class AgoraCallActivity extends Activity {
             runOnUiThread(() -> {
                 if (!videoEnabled || rtcEngine == null) return;
                 remoteContainer.removeAllViews();
-                SurfaceView remoteView = RtcEngine.CreateRendererView(getApplicationContext());
+                SurfaceView remoteView = new SurfaceView(this);
                 remoteContainer.addView(remoteView);
                 rtcEngine.setupRemoteVideo(new VideoCanvas(remoteView, VideoCanvas.RENDER_MODE_HIDDEN, uid));
                 statusText.setText("Karşı taraf bağlandı");
