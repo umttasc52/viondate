@@ -229,7 +229,7 @@ public class AgoraCallActivity extends Activity {
             runOnUiThread(() -> {
                 if (!videoEnabled || rtcEngine == null) return;
                 remoteContainer.removeAllViews();
-                SurfaceView remoteView = new SurfaceView(this);
+                SurfaceView remoteView = new SurfaceView(AgoraCallActivity.this);
                 remoteContainer.addView(remoteView);
                 rtcEngine.setupRemoteVideo(new VideoCanvas(remoteView, VideoCanvas.RENDER_MODE_HIDDEN, uid));
                 statusText.setText("Karşı taraf bağlandı");
