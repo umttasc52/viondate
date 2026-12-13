@@ -26,7 +26,6 @@ public class MainActivity extends Activity {
     private static final String PREFS = "viondate_preferences";
     private static final String TERMS_URL_KEY = "terms_url";
     private static final String PRIVACY_URL_KEY = "privacy_url";
-    private static final String API_BASE = "https://mobilprof.store/viondate/api/v1/";
     private static final ExecutorService NETWORK = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -84,10 +83,10 @@ public class MainActivity extends Activity {
     }
 
     private String request(String endpoint) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(API_BASE + endpoint).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) new URL(Config.API_BASE_URL + endpoint).openConnection();
         connection.setRequestMethod("GET");
-        connection.setConnectTimeout(10000);
-        connection.setReadTimeout(10000);
+        connection.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);
+        connection.setReadTimeout(Config.READ_TIMEOUT_MS);
         connection.setRequestProperty("Accept", "application/json");
         connection.setRequestProperty("User-Agent", "Viondate-Android/1.0");
         try {
@@ -109,7 +108,7 @@ public class MainActivity extends Activity {
     private void refreshLegalLinks() {
         NETWORK.execute(() -> {
             try {
-                JSONObject response = new JSONObject(request("?action=legal"));
+                JSONObject response = new JSONObject(request("?action=" + Config.ACTION_LEGAL));
                 if (!response.optBoolean("ok")) return;
                 String terms = response.optString("terms_url", "");
                 String privacy = response.optString("privacy_url", "");
