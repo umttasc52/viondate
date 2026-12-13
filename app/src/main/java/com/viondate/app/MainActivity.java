@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(0xFF090914);
         getWindow().setNavigationBarColor(0xFF090914);
         getWindow().getDecorView().setSystemUiVisibility(0);
-        setContentView(R.layout.activity_main);
+        if (AuthSession.hasToken(this)) {\n            startActivity(new Intent(this, HomeActivity.class));\n            finish();\n            return;\n        }\n        setContentView(R.layout.activity_main);
 
         Button startButton = findViewById(R.id.startButton);
         Button loginButton = findViewById(R.id.loginButton);
