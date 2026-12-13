@@ -3,6 +3,11 @@ package com.viondate.app;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.Toast;
 import android.os.Handler;
 import android.os.Looper;
 import android.widget.TextView;
@@ -25,6 +30,8 @@ public class HomeActivity extends Activity {
         if(!AuthSession.hasToken(this)){goToLogin();return;}
         setContentView(R.layout.activity_home);
         findViewById(R.id.openProfile).setOnClickListener(v -> openProfile());
+        findViewById(R.id.matchSearchButton).setOnClickListener(v -> ViondateOverlay.showMessage(this, "Eşleşme arama", "Eşleşme arama sistemi henüz hazır değil.", getString(R.string.ok_button), null));
+        loadHomeAvatar();
         findViewById(R.id.completeProfileButton).setOnClickListener(v -> openProfile());
         findViewById(R.id.profileTab).setOnClickListener(v -> openProfile());
         findViewById(R.id.likesTab).setOnClickListener(v -> comingSoon());
@@ -117,6 +124,48 @@ public class HomeActivity extends Activity {
         }catch(Exception ignored){return null;}
         finally{if(c!=null)c.disconnect();}
     }
+
+    private void loadHomeAvatar(){
+        NETWORK.execute(()->{
+            HttpURLConnection c=null;
+            try{
+                c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_PROFILE_PHOTOS)).openConnection();
+                c.setRequestMethod("GET");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);
+                c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
+                int status=c.getResponseCode();
+                InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
+                if(in==null)return;
+                JSONObject response=new JSONObject(readBody(in));
+                if(status<200||status>=300||!response.optBoolean("ok"))return;
+                JSONArray items=response.optJSONArray("items");
+                if(items==null||items.length()==0)return;
+                JSONObject first=items.optJSONObject(0);
+                if(first==null)return;
+                String imageUrl=first.optString("url","");
+                if(imageUrl.isEmpty())return;
+                HttpURLConnection imageConnection=(HttpURLConnection)new URL(imageUrl).openConnection();
+                imageConnection.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);
+                imageConnection.setReadTimeout(Config.READ_TIMEOUT_MS);
+                imageConnection.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
+                Bitmap bitmap;
+                try(InputStream imageStream=imageConnection.getInputStream()){bitmap=BitmapFactory.decodeStream(imageStream);}
+                finally{imageConnection.disconnect();}
+                if(bitmap!=null)mainHandler.post(()->{
+                    ImageView avatar=findViewById(R.id.matchSearchButton);
+                    if(avatar!=null&&!isFinishing())avatar.setImageBitmap(bitmap);
+                });
+            }catch(Exception ignored){}
+            finally{if(c!=null)c.disconnect();}
+        });
+    }
+    private String readBody(InputStream stream)throws Exception{
+        StringBuilder body=new StringBuilder();
+        try(BufferedReader reader=new BufferedReader(new InputStreamReader(stream,StandardCharsets.UTF_8))){
+            String line;while((line=reader.readLine())!=null)body.append(line);
+        }
+        return body.toString();
+    }
+
     private void goToLogin(){Intent i=new Intent(this,LoginActivity.class);i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);startActivity(i);finish();}
     private void openProfile(){startActivity(new Intent(this,ProfileActivity.class));}
     private void resendVerification(){
