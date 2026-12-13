@@ -19,6 +19,7 @@ import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import org.json.JSONObject;
 import org.json.JSONArray;
@@ -74,6 +75,9 @@ public class ProfileActivity extends Activity {
     private boolean photoLoadErrorVisible=false;
     private boolean profileLoadErrorVisible=false;
     private boolean photoOperationInProgress=false;
+    private boolean profileSummaryLoaded=false;
+    private TextView completionPercent,completionCount;
+    private ProgressBar completionProgress;
 
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);getWindow().setStatusBarColor(0xFF090914);getWindow().setNavigationBarColor(0xFF090914);
@@ -83,6 +87,9 @@ public class ProfileActivity extends Activity {
         findViewById(R.id.messagesTab).setOnClickListener(v->comingSoon());
         findViewById(R.id.profileSettingsButton).setOnClickListener(v->startActivity(new Intent(this,AccountSettingsActivity.class)));
         grid=findViewById(R.id.photosGridContainer);
+        completionPercent=findViewById(R.id.profileCompletionPercent);
+        completionCount=findViewById(R.id.profileCompletionCount);
+        completionProgress=findViewById(R.id.profileCompletionProgress);
         profileSectionsContainer=findViewById(R.id.profileSectionsContainer);
         profileSectionsExpandButton=findViewById(R.id.profileSectionsExpandButton);
         profileEditUsername=findViewById(R.id.profileEditUsername);profileEditFirstName=findViewById(R.id.profileEditFirstName);profileEditLastName=findViewById(R.id.profileEditLastName);profileEditBio=findViewById(R.id.profileEditBio);genderPicker=findViewById(R.id.genderPicker);orientationPicker=findViewById(R.id.orientationPicker);profileInlineEditFeedback=findViewById(R.id.profileInlineEditFeedback);saveInlineProfileButton=findViewById(R.id.saveInlineProfileButton);
@@ -118,7 +125,7 @@ public class ProfileActivity extends Activity {
             c=(HttpURLConnection)new URL(API_BASE+"?action=me").openConnection();c.setRequestMethod("GET");c.setConnectTimeout(12000);c.setReadTimeout(15000);c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
             JSONObject response=new JSONObject(readBody(c.getInputStream()));if(!response.optBoolean("ok"))return;JSONObject user=response.optJSONObject("user");if(user==null)return;
             String name=(user.optString("first_name","")+" "+user.optString("last_name","")).trim();String username="@"+user.optString("username","");String bio=user.isNull("bio")?"":user.optString("bio","");String gender=user.isNull("gender")?"":user.optString("gender","");String orientation=user.isNull("sexual_orientation")?"":user.optString("sexual_orientation","");String countryCode=user.isNull("country_code")?"":user.optString("country_code","");String countryName=user.isNull("country_name")?"":user.optString("country_name","");String cityName=user.isNull("city_name")?"":user.optString("city_name","");
-            mainHandler.post(()->{if(isFinishing())return;((TextView)findViewById(R.id.profileDisplayName)).setText(name.isEmpty()?getString(R.string.profile_incomplete):name);((TextView)findViewById(R.id.profileDisplayUsername)).setText(username);((TextView)findViewById(R.id.profileDisplayBio)).setText(bio.isEmpty()?getString(R.string.profile_incomplete_body):bio);profileEditUsername.setText(user.optString("username",""));profileEditUsername.setEnabled(false);profileEditUsername.setFocusable(false);profileEditUsername.setAlpha(0.72f);profileEditFirstName.setText(user.optString("first_name",""));profileEditLastName.setText(user.optString("last_name",""));profileEditBio.setText(bio);selectedGender=gender;updateGenderLabel();genderPicker.setEnabled(selectedGender.isEmpty());genderPicker.setAlpha(selectedGender.isEmpty()?1f:0.72f);selectedOrientation=orientation;updateOrientationLabel();if(!countryCode.isEmpty())selectedCountryCode=countryCode;if(!countryName.isEmpty())selectedCountryName=countryName;countryPicker.setEnabled(selectedCountryCode.isEmpty());countryPicker.setAlpha(selectedCountryCode.isEmpty()?1f:0.72f);if(!cityName.isEmpty())selectedCityName=cityName;updateLocationLabels();updateProfileMeta();});
+            mainHandler.post(()->{if(isFinishing())return;((TextView)findViewById(R.id.profileDisplayName)).setText(name.isEmpty()?getString(R.string.profile_incomplete):name);((TextView)findViewById(R.id.profileDisplayUsername)).setText(username);((TextView)findViewById(R.id.profileDisplayBio)).setText(bio.isEmpty()?getString(R.string.profile_incomplete_body):bio);profileEditUsername.setText(user.optString("username",""));profileEditUsername.setEnabled(false);profileEditUsername.setFocusable(false);profileEditUsername.setAlpha(0.72f);profileEditFirstName.setText(user.optString("first_name",""));profileEditLastName.setText(user.optString("last_name",""));profileEditBio.setText(bio);selectedGender=gender;updateGenderLabel();genderPicker.setEnabled(selectedGender.isEmpty());genderPicker.setAlpha(selectedGender.isEmpty()?1f:0.72f);selectedOrientation=orientation;updateOrientationLabel();if(!countryCode.isEmpty())selectedCountryCode=countryCode;if(!countryName.isEmpty())selectedCountryName=countryName;countryPicker.setEnabled(selectedCountryCode.isEmpty());countryPicker.setAlpha(selectedCountryCode.isEmpty()?1f:0.72f);if(!cityName.isEmpty())selectedCityName=cityName;updateLocationLabels();profileSummaryLoaded=true;updateProfileMeta();updateProfileCompletion();});
         }catch(Exception e){
             mainHandler.post(()->{
                 if(!isFinishing()&&!isDestroyed()&&!profileLoadErrorVisible){
@@ -130,6 +137,26 @@ public class ProfileActivity extends Activity {
                 }
             });
         }finally{if(c!=null)c.disconnect();}});
+    }
+
+    private void updateProfileCompletion(){
+        if(!profileSummaryLoaded||!hobbiesLoaded||!photosLoaded||completionProgress==null)return;
+        int completed=0;
+        String first=profileEditFirstName.getText().toString().trim();
+        String last=profileEditLastName.getText().toString().trim();
+        String bio=profileEditBio.getText().toString().trim();
+        if(first.length()>=2&&last.length()>=2)completed++;
+        if(!bio.isEmpty())completed++;
+        if(!selectedGender.isEmpty())completed++;
+        if(!selectedCountryCode.isEmpty()&&!selectedCityName.isEmpty())completed++;
+        if(selectedHobbies.size()>=2)completed++;
+        if(count()>=2)completed++;
+        int total=6;
+        int percent=Math.round(completed*100f/total);
+        completionProgress.setMax(total);
+        completionProgress.setProgress(completed);
+        completionPercent.setText(percent+"%");
+        completionCount.setText(getString(R.string.profile_completion_count,completed,total));
     }
     private void updateGenderLabel(){
         int label;
@@ -282,7 +309,7 @@ public class ProfileActivity extends Activity {
                 if(success){
                     ((TextView)findViewById(R.id.profileDisplayName)).setText(f+" "+l);
                     ((TextView)findViewById(R.id.profileDisplayUsername)).setText("@"+u);
-                    ((TextView)findViewById(R.id.profileDisplayBio)).setText(b.isEmpty()?getString(R.string.profile_incomplete_body):b);if(!selectedGender.isEmpty()){genderPicker.setEnabled(false);genderPicker.setAlpha(0.72f);}updateProfileMeta();
+                    ((TextView)findViewById(R.id.profileDisplayBio)).setText(b.isEmpty()?getString(R.string.profile_incomplete_body):b);if(!selectedGender.isEmpty()){genderPicker.setEnabled(false);genderPicker.setAlpha(0.72f);}profileSummaryLoaded=true;updateProfileMeta();updateProfileCompletion();
                     profileInlineEditFeedback.setText(R.string.profile_saved);profileInlineEditFeedback.setVisibility(View.VISIBLE);
                 }else{
                     profileInlineEditFeedback.setText("username_already_taken".equals(failure)?getString(R.string.username_already_taken):"too_many_requests".equals(failure)?getString(R.string.too_many_attempts):getString(R.string.profile_update_failed));
@@ -381,7 +408,7 @@ public class ProfileActivity extends Activity {
             final boolean success=ok;final String failure=error;final int days=remainingDays;
             mainHandler.post(()->{
                 locationBusy=false;updateLocationLabels();
-                if(success){countryPicker.setEnabled(false);countryPicker.setAlpha(0.72f);}
+                if(success){countryPicker.setEnabled(false);countryPicker.setAlpha(0.72f);updateProfileCompletion();}
                 if("city_change_cooldown".equals(failure))locationFeedback.setText(getString(R.string.location_city_cooldown,days));
                 else locationFeedback.setText(success?R.string.location_saved:R.string.location_save_failed);
                 locationFeedback.setVisibility(View.VISIBLE);
@@ -416,7 +443,7 @@ public class ProfileActivity extends Activity {
                 for(int i=0;i<result.length();i++)hobbyItems.put(result.optJSONObject(i));
                 if(chosen!=null)for(int i=0;i<chosen.length();i++)selectedHobbies.add(chosen.optInt(i));
                 savedHobbies.clear();savedHobbies.addAll(selectedHobbies);
-                hobbiesLoaded=true;renderHobbies();updateHobbiesDropdown();updateHobbySelectionUi();updateProfileMeta();
+                hobbiesLoaded=true;renderHobbies();updateHobbiesDropdown();updateHobbySelectionUi();updateProfileMeta();updateProfileCompletion();
             });
         });
     }
@@ -512,6 +539,7 @@ public class ProfileActivity extends Activity {
             TextView plus=new TextView(this);plus.setText("+\n"+getString(R.string.profile_photo_add));plus.setTextColor(0xFFE8DDF7);plus.setTextSize(14);plus.setGravity(Gravity.CENTER);
             addTile.addView(plus,new FrameLayout.LayoutParams(-1,-1));addTile.setOnClickListener(v->choosePhoto());grid.addView(addTile);
         }
+        updateProfileCompletion();
     }
     private void choosePhoto(){
         if(!photosLoaded||photoOperationInProgress||count()>=MAX_PHOTOS)return;Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.addCategory(Intent.CATEGORY_OPENABLE);intent.setType("image/*");

@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.widget.TextView;
 import org.json.JSONObject;
+import org.json.JSONArray;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -35,8 +36,9 @@ public class HomeActivity extends Activity {
     @Override protected void onResume(){super.onResume();if(AuthSession.hasToken(this))validateSession();}
     private void validateSession(){
         NETWORK.execute(() -> {
-            boolean valid=false, invalidSession=false, emailVerified=false;
+            boolean valid=false, invalidSession=false, emailVerified=false, profileComplete=false;
             String firstName="";
+            JSONObject userData=null;
             HttpURLConnection connection=null;
             try{
                 connection=(HttpURLConnection)new URL(API_BASE+"?action=me").openConnection();
@@ -56,6 +58,7 @@ public class HomeActivity extends Activity {
                         valid=status>=200&&status<300&&response.optBoolean("ok");
                         JSONObject user=response.optJSONObject("user");
                         if(valid&&user!=null){
+                            userData=user;
                             firstName=user.optString("first_name","");
                             emailVerified=user.optBoolean("email_verified",false);
                         }
@@ -66,6 +69,20 @@ public class HomeActivity extends Activity {
             }finally{
                 if(connection!=null)connection.disconnect();
             }
+            if(valid&&userData!=null){
+                JSONObject photos=requestJson("profile-photos");
+                JSONObject hobbies=requestJson("hobbies");
+                JSONArray photoItems=photos==null?null:photos.optJSONArray("items");
+                JSONArray selectedItems=hobbies==null?null:hobbies.optJSONArray("selected_ids");
+                int photoCount=photoItems==null?0:photoItems.length();
+                int hobbyCount=selectedItems==null?0:selectedItems.length();
+                boolean names=userData.optString("first_name","").trim().length()>=2&&userData.optString("last_name","").trim().length()>=2;
+                boolean bio=!userData.optString("bio","").trim().isEmpty();
+                boolean gender=!userData.optString("gender","").trim().isEmpty();
+                boolean location=!userData.optString("country_code","").trim().isEmpty()&&!userData.optString("city_name","").trim().isEmpty();
+                profileComplete=names&&bio&&gender&&location&&hobbyCount>=2&&photoCount>=2;
+            }
+            final boolean isProfileComplete=profileComplete;
             final boolean sessionValid=valid, sessionInvalid=invalidSession, verified=emailVerified;
             final String name=firstName;
             mainHandler.post(() -> {
@@ -78,8 +95,28 @@ public class HomeActivity extends Activity {
                 TextView greeting=findViewById(R.id.homeGreeting);
                 if(greeting!=null&&!name.isEmpty())greeting.setText(getString(R.string.home_greeting)+" "+name);
                 findViewById(R.id.emailVerificationBanner).setVisibility(verified?android.view.View.GONE:android.view.View.VISIBLE);
+                findViewById(R.id.completeProfileButton).setVisibility(isProfileComplete?android.view.View.GONE:android.view.View.VISIBLE);
             });
         });
+    }
+
+    private JSONObject requestJson(String action){
+        HttpURLConnection c=null;
+        try{
+            c=(HttpURLConnection)new URL(API_BASE+"?action="+action).openConnection();
+            c.setRequestMethod("GET");c.setConnectTimeout(10000);c.setReadTimeout(12000);
+            c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
+            int status=c.getResponseCode();
+            InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
+            if(in==null)return null;
+            try(BufferedReader reader=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))){
+                StringBuilder body=new StringBuilder();String line;
+                while((line=reader.readLine())!=null)body.append(line);
+                JSONObject response=new JSONObject(body.toString());
+                return status>=200&&status<300&&response.optBoolean("ok")?response:null;
+            }
+        }catch(Exception ignored){return null;}
+        finally{if(c!=null)c.disconnect();}
     }
     private void goToLogin(){Intent i=new Intent(this,LoginActivity.class);i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);startActivity(i);finish();}
     private void openProfile(){startActivity(new Intent(this,ProfileActivity.class));}

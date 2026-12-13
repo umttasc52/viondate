@@ -285,4 +285,7 @@
     <string name="orientation_queer">Queer</string>
     <string name="orientation_questioning">Questioning</string>
     <string name="orientation_public_label">Sexual orientation: %1$s</string>
+    <string name="profile_completion_title">Profile completion</string>
+    <string name="profile_completion_count">%1$d of %2$d steps completed</string>
+    <string name="profile_completion_count_initial">0 of 6 steps completed</string>
 </resources>
