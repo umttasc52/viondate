@@ -18,7 +18,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class HomeActivity extends Activity {
-    private static final String API_BASE="https://mobilprof.store/viondate/api/v1/";
     private static final ExecutorService NETWORK=Executors.newSingleThreadExecutor();
     private final Handler mainHandler=new Handler(Looper.getMainLooper());
     @Override protected void onCreate(Bundle state) {
@@ -41,10 +40,10 @@ public class HomeActivity extends Activity {
             JSONObject userData=null;
             HttpURLConnection connection=null;
             try{
-                connection=(HttpURLConnection)new URL(API_BASE+"?action=me").openConnection();
+                connection=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_ME)).openConnection();
                 connection.setRequestMethod("GET");
-                connection.setConnectTimeout(12000);
-                connection.setReadTimeout(12000);
+                connection.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);
+                connection.setReadTimeout(Config.READ_TIMEOUT_MS);
                 connection.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
                 int status=connection.getResponseCode();
                 invalidSession=status==HttpURLConnection.HTTP_UNAUTHORIZED;
@@ -103,8 +102,8 @@ public class HomeActivity extends Activity {
     private JSONObject requestJson(String action){
         HttpURLConnection c=null;
         try{
-            c=(HttpURLConnection)new URL(API_BASE+"?action="+action).openConnection();
-            c.setRequestMethod("GET");c.setConnectTimeout(10000);c.setReadTimeout(12000);
+            c=(HttpURLConnection)new URL(Config.apiAction(action)).openConnection();
+            c.setRequestMethod("GET");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);
             c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
             int status=c.getResponseCode();
             InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
@@ -124,8 +123,8 @@ public class HomeActivity extends Activity {
         NETWORK.execute(()->{
             String result="verification_email_unavailable";
             try{
-                HttpURLConnection c=(HttpURLConnection)new URL(API_BASE+"?action=resend-verification").openConnection();
-                c.setRequestMethod("POST");c.setConnectTimeout(12000);c.setReadTimeout(12000);c.setDoOutput(true);
+                HttpURLConnection c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_RESEND_VERIFICATION)).openConnection();
+                c.setRequestMethod("POST");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);c.setDoOutput(true);
                 c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
                 c.setRequestProperty("Content-Type","application/json; charset=UTF-8");
                 c.getOutputStream().close();
