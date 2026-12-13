@@ -17,6 +17,7 @@
         <activity android:name=".AccountSettingsActivity" android:exported="false" />
         <activity android:name=".ProfileActivity" android:exported="false" />
         <activity android:name=".ProfileEditActivity" android:exported="false" />
+        <activity android:name=".MatchFilterActivity" android:exported="false" />
         <activity android:name=".HomeActivity" android:exported="false" />
         <activity android:name=".RegisterActivity" android:exported="false" />
         <activity android:name=".LoginActivity" android:exported="false" />
