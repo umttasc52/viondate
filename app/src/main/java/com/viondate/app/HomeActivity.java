@@ -30,6 +30,7 @@ public class HomeActivity extends Activity {
         if(!AuthSession.hasToken(this)){goToLogin();return;}
         setContentView(R.layout.activity_home);
         findViewById(R.id.openProfile).setOnClickListener(v -> openProfile());
+        findViewById(R.id.openMatchFilters).setOnClickListener(v -> startActivity(new Intent(this, MatchFilterActivity.class)));
         findViewById(R.id.matchSearchButton).setOnClickListener(v -> ViondateOverlay.showMessage(this, "Eşleşme arama", "Eşleşme arama sistemi henüz hazır değil.", getString(R.string.ok_button), null));
         loadHomeAvatar();
         findViewById(R.id.completeProfileButton).setOnClickListener(v -> openProfile());
