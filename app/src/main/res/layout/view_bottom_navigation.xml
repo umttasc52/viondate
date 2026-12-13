@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="66dp" android:background="#100F1D" android:gravity="center" android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="8dp">
- <TextView android:id="@+id/homeTab" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:gravity="center" android:text="@string/nav_discover" android:textColor="#DCCBFA" android:textSize="11sp" android:textStyle="bold"/>
- <TextView android:id="@+id/likesTab" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:gravity="center" android:text="@string/nav_likes" android:textColor="#8F879F" android:textSize="11sp"/>
- <TextView android:id="@+id/messagesTab" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:gravity="center" android:text="@string/nav_messages" android:textColor="#8F879F" android:textSize="11sp"/>
- <TextView android:id="@+id/profileTab" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:gravity="center" android:text="@string/nav_profile" android:textColor="#8F879F" android:textSize="11sp"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="76dp"
+    android:background="@drawable/bg_bottom_navigation" android:gravity="center"
+    android:orientation="horizontal" android:elevation="12dp"
+    android:paddingStart="7dp" android:paddingTop="5dp" android:paddingEnd="7dp" android:paddingBottom="5dp">
+    <TextView android:id="@+id/homeTab" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:drawableTop="@drawable/ic_nav_discover" android:drawablePadding="3dp" android:gravity="center" android:paddingTop="5dp"
+        android:text="@string/nav_discover" android:textColor="#E5B9E1" android:textSize="10sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/likesTab" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:drawableTop="@drawable/ic_nav_likes" android:drawablePadding="3dp" android:gravity="center" android:paddingTop="5dp"
+        android:text="@string/nav_likes" android:textColor="#9B98B5" android:textSize="10sp"/>
+    <TextView android:id="@+id/messagesTab" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:drawableTop="@drawable/ic_nav_messages" android:drawablePadding="3dp" android:gravity="center" android:paddingTop="5dp"
+        android:text="@string/nav_messages" android:textColor="#9B98B5" android:textSize="10sp"/>
+    <TextView android:id="@+id/profileTab" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:drawableTop="@drawable/ic_nav_profile" android:drawablePadding="3dp" android:gravity="center" android:paddingTop="5dp"
+        android:text="@string/nav_profile" android:textColor="#9B98B5" android:textSize="10sp"/>
 </LinearLayout>
