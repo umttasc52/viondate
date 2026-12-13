@@ -1,20 +1,18 @@
 package com.viondate.app;
 
 /**
- * Central Agora configuration.
- * App ID is public client configuration. Never put App Certificate or server secrets here.
+ * Backward-compatible Agora configuration aliases.
+ * New application settings belong in Config.java.
  */
+@Deprecated
 public final class AgoraConfig {
     private AgoraConfig() {}
 
-    // Replace this placeholder with the App ID from Agora Console.
-    public static final String APP_ID = "YOUR_AGORA_APP_ID";
+    public static final String APP_ID = Config.AGORA_APP_ID;
+    public static final boolean TOKEN_REQUIRED = Config.AGORA_TOKEN_REQUIRED;
 
-    // Production calls should receive a short-lived RTC token from the backend.
-    public static final boolean TOKEN_REQUIRED = false;
-
-    public static final String EXTRA_CHANNEL = "agora_channel";
-    public static final String EXTRA_TOKEN = "agora_token";
-    public static final String EXTRA_UID = "agora_uid";
-    public static final String EXTRA_VIDEO_ENABLED = "agora_video_enabled";
+    public static final String EXTRA_CHANNEL = Config.EXTRA_CALL_CHANNEL;
+    public static final String EXTRA_TOKEN = Config.EXTRA_CALL_TOKEN;
+    public static final String EXTRA_UID = Config.EXTRA_CALL_UID;
+    public static final String EXTRA_VIDEO_ENABLED = Config.EXTRA_CALL_VIDEO_ENABLED;
 }
