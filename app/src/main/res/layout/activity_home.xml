@@ -49,11 +49,18 @@
         android:layout_weight="1"
         android:foregroundGravity="center">
 
-        <View
+        <ImageView
+            android:id="@+id/matchSearchButton"
             android:layout_width="112dp"
             android:layout_height="112dp"
             android:layout_gravity="center"
-            android:background="@drawable/bg_home_empty_circle" />
+            android:background="@drawable/bg_home_empty_circle"
+            android:clickable="true"
+            android:clipToOutline="true"
+            android:contentDescription="Eşleşme ara"
+            android:focusable="true"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_viondate_mark" />
     </FrameLayout>
 
     <!-- Hidden compatibility views for existing HomeActivity references. -->
