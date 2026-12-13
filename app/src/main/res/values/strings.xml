@@ -45,6 +45,7 @@
     <string name="login_email_not_verified">Please verify your email address before signing in.</string>
     <string name="login_account_unavailable">This account is currently unavailable.</string>
     <string name="login_network_error">Could not sign in. Check your connection and try again.</string>
+    <string name="session_check_failed">Could not verify your session. Check your connection and try again.</string>
     <string name="register_heading">Create your account</string>
     <string name="register_subtitle">Your next meaningful connection starts here.</string>
     <string name="name_label">YOUR NAME</string>
