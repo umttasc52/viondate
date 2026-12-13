@@ -41,6 +41,10 @@
     <string name="password_required">Şifreni gir.</string>
     <string name="forgot_password_coming_soon">Şifre yenileme yakında kullanıma açılacak.</string>
     <string name="login_backend_coming_soon">Giriş servisi sonraki aşamada bağlanacak.</string>
+    <string name="login_invalid_credentials">E-posta veya şifre hatalı.</string>
+    <string name="login_email_not_verified">Giriş yapmadan önce e-posta adresini doğrula.</string>
+    <string name="login_account_unavailable">Bu hesap şu anda kullanılamıyor.</string>
+    <string name="login_network_error">Giriş yapılamadı. İnternet bağlantını kontrol edip tekrar dene.</string>
     <string name="register_heading">Hesabını oluştur</string>
     <string name="register_subtitle">Anlamlı bağlantıların ilk adımı burada.</string>
     <string name="name_label">ADIN</string>
