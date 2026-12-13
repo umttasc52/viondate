@@ -22,7 +22,6 @@ import android.os.Handler;
 import android.os.Looper;
 
 public class LoginActivity extends Activity {
-    private static final String API_BASE = "https://mobilprof.store/viondate/api/v1/";
     private static final ExecutorService NETWORK = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private boolean passwordVisible = false;
@@ -64,8 +63,8 @@ public class LoginActivity extends Activity {
             HttpURLConnection c=null;
             try {
                 JSONObject data=new JSONObject(); data.put("email",emailValue); data.put("password",passwordValue);
-                c=(HttpURLConnection)new URL(API_BASE+"?action=login").openConnection();
-                c.setRequestMethod("POST"); c.setConnectTimeout(15000); c.setReadTimeout(15000); c.setDoOutput(true);
+                c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_LOGIN)).openConnection();
+                c.setRequestMethod("POST"); c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS); c.setReadTimeout(Config.READ_TIMEOUT_MS); c.setDoOutput(true);
                 c.setRequestProperty("Content-Type","application/json; charset=UTF-8"); c.setRequestProperty("Accept","application/json");
                 try(OutputStream os=c.getOutputStream()){os.write(data.toString().getBytes(StandardCharsets.UTF_8));}
                 int status=c.getResponseCode(); InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
@@ -109,8 +108,8 @@ public class LoginActivity extends Activity {
             HttpURLConnection c=null;
             try {
                 JSONObject data=new JSONObject().put("email",address);
-                c=(HttpURLConnection)new URL(API_BASE+"?action=request-password-reset").openConnection();
-                c.setRequestMethod("POST");c.setConnectTimeout(15000);c.setReadTimeout(15000);c.setDoOutput(true);
+                c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_REQUEST_PASSWORD_RESET)).openConnection();
+                c.setRequestMethod("POST");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);c.setDoOutput(true);
                 c.setRequestProperty("Content-Type","application/json; charset=UTF-8");c.setRequestProperty("Accept","application/json");
                 try(OutputStream os=c.getOutputStream()){os.write(data.toString().getBytes(StandardCharsets.UTF_8));}
                 int status=c.getResponseCode();InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
@@ -164,8 +163,8 @@ public class LoginActivity extends Activity {
             String error="password_reset_unavailable";boolean ok=false;HttpURLConnection c=null;
             try {
                 JSONObject data=new JSONObject().put("email",address).put("code",code).put("new_password",newPassword);
-                c=(HttpURLConnection)new URL(API_BASE+"?action=reset-password").openConnection();
-                c.setRequestMethod("POST");c.setConnectTimeout(15000);c.setReadTimeout(15000);c.setDoOutput(true);
+                c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_RESET_PASSWORD)).openConnection();
+                c.setRequestMethod("POST");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);c.setDoOutput(true);
                 c.setRequestProperty("Content-Type","application/json; charset=UTF-8");c.setRequestProperty("Accept","application/json");
                 try(OutputStream os=c.getOutputStream()){os.write(data.toString().getBytes(StandardCharsets.UTF_8));}
                 int status=c.getResponseCode();InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
