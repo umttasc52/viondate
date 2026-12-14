@@ -14,7 +14,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
+
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -42,12 +42,14 @@ public class AgoraCallActivity extends Activity {
     private boolean joined = false;
     private boolean muted = false;
     private boolean videoEnabled = true;
+    private String appId;
     private String channelName;
     private String rtcToken;
     private int localUid;
 
-    public static void start(Activity activity, String channelName, String token, int uid, boolean videoEnabled) {
+    public static void start(Activity activity, String appId, String channelName, String token, int uid, boolean videoEnabled) {
         Intent intent = new Intent(activity, AgoraCallActivity.class);
+        intent.putExtra(Config.EXTRA_CALL_APP_ID, appId);
         intent.putExtra(Config.EXTRA_CALL_CHANNEL, channelName);
         intent.putExtra(Config.EXTRA_CALL_TOKEN, token);
         intent.putExtra(Config.EXTRA_CALL_UID, uid);
@@ -61,6 +63,7 @@ public class AgoraCallActivity extends Activity {
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
 
+        appId = getIntent().getStringExtra(Config.EXTRA_CALL_APP_ID);
         channelName = getIntent().getStringExtra(Config.EXTRA_CALL_CHANNEL);
         rtcToken = getIntent().getStringExtra(Config.EXTRA_CALL_TOKEN);
         localUid = getIntent().getIntExtra(Config.EXTRA_CALL_UID, 0);
@@ -71,7 +74,7 @@ public class AgoraCallActivity extends Activity {
             showError("Görüşme kanalı belirtilmedi.");
             return;
         }
-        if (Config.AGORA_APP_ID.startsWith("YOUR_")) {
+        if (appId == null || !appId.matches("[a-fA-F0-9]{32}")) {
             showError("Agora App ID henüz Config.java dosyasına eklenmedi.");
             return;
         }
@@ -182,7 +185,7 @@ public class AgoraCallActivity extends Activity {
         try {
             RtcEngineConfig config = new RtcEngineConfig();
             config.mContext = getApplicationContext();
-            config.mAppId = Config.AGORA_APP_ID;
+            config.mAppId = appId;
             config.mEventHandler = eventHandler;
             rtcEngine = RtcEngine.create(config);
 
@@ -267,7 +270,7 @@ public class AgoraCallActivity extends Activity {
 
     private void showError(String message) {
         if (statusText != null) statusText.setText(message);
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        if (!isFinishing()) ViondateOverlay.showMessage(this, getString(R.string.notice_title), message, getString(R.string.ok_button), null);
     }
 
     @Override protected void onDestroy() {
