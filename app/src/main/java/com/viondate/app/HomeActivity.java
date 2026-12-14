@@ -2,12 +2,11 @@ package com.viondate.app;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.view.View;
 import android.widget.ImageView;
-import android.widget.Toast;
 import android.os.Handler;
 import android.os.Looper;
 import android.widget.TextView;
@@ -24,14 +23,26 @@ import java.util.concurrent.Executors;
 
 public class HomeActivity extends Activity {
     private static final ExecutorService NETWORK=Executors.newSingleThreadExecutor();
+    private static final String FILTER_PREFS="viondate_match_filters";
+    private static final String FILTER_GENDER="gender";
     private final Handler mainHandler=new Handler(Looper.getMainLooper());
+    private TextView womenFilter, menFilter, everyoneFilter;
+    private String selectedGender="any";
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state); getWindow().setStatusBarColor(0xFF090914); getWindow().setNavigationBarColor(0xFF090914);
         if(!AuthSession.hasToken(this)){goToLogin();return;}
         setContentView(R.layout.activity_home);
         findViewById(R.id.openProfile).setOnClickListener(v -> openProfile());
-        findViewById(R.id.openMatchFilters).setOnClickListener(v -> startActivity(new Intent(this, MatchFilterActivity.class)));
         findViewById(R.id.matchSearchButton).setOnClickListener(v -> ViondateOverlay.showMessage(this, "Eşleşme arama", "Eşleşme arama sistemi henüz hazır değil.", getString(R.string.ok_button), null));
+        womenFilter=findViewById(R.id.homeFilterWomen);
+        menFilter=findViewById(R.id.homeFilterMen);
+        everyoneFilter=findViewById(R.id.homeFilterEveryone);
+        selectedGender=getSharedPreferences(FILTER_PREFS,MODE_PRIVATE).getString(FILTER_GENDER,"any");
+        renderGenderFilter();
+        womenFilter.setOnClickListener(v -> chooseGender("female"));
+        menFilter.setOnClickListener(v -> chooseGender("male"));
+        everyoneFilter.setOnClickListener(v -> chooseGender("any"));
         loadHomeAvatar();
         findViewById(R.id.completeProfileButton).setOnClickListener(v -> openProfile());
         findViewById(R.id.profileTab).setOnClickListener(v -> openProfile());
@@ -40,6 +51,23 @@ public class HomeActivity extends Activity {
         findViewById(R.id.resendVerificationButton).setOnClickListener(v -> resendVerification());
         findViewById(R.id.refreshVerificationButton).setOnClickListener(v -> validateSession());
     }
+
+    private void chooseGender(String gender){
+        selectedGender=gender;
+        getSharedPreferences(FILTER_PREFS,MODE_PRIVATE).edit().putString(FILTER_GENDER,gender).apply();
+        renderGenderFilter();
+    }
+    private void renderGenderFilter(){
+        styleFilter(womenFilter,"female".equals(selectedGender));
+        styleFilter(menFilter,"male".equals(selectedGender));
+        styleFilter(everyoneFilter,"any".equals(selectedGender));
+    }
+    private void styleFilter(TextView option,boolean selected){
+        option.setBackgroundResource(selected?R.drawable.bg_filter_option_selected:R.drawable.bg_filter_option);
+        option.setTextColor(selected?0xFF211735:0xFFE9E0F6);
+        option.setSelected(selected);
+    }
+
     @Override protected void onResume(){super.onResume();if(AuthSession.hasToken(this))validateSession();}
     private void validateSession(){
         NETWORK.execute(() -> {
