@@ -10,6 +10,7 @@ import android.os.Handler;
 import android.os.Looper;
 import org.json.JSONObject;
 import java.io.OutputStream;
+import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -45,7 +46,7 @@ public class AgoraCallActivity extends Activity {
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private long matchId;
     private String genderFilter = "any";
-    private Button skipButton, endButton, videoButton;
+    private Button skipButton, endButton;
     private boolean controlsUnlocked = false;
     private int remoteUid = 0;
     private long callStartedAt;
