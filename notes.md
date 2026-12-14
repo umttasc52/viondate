@@ -225,3 +225,31 @@ Bu bölüm kaynak kod incelemesidir; canlı penetrasyon testi veya sunucu deneti
 - Eşleşme tercihi ana sayfada yuvarlak profil görselinin altında Filters düğmesiyle açılan küçük çerçeveli menüde gösterilir: Women, Men, Everyone. Menü seçimden sonra kapanır.
 - Seçim `viondate_match_filters` SharedPreferences alanında `gender` anahtarıyla cihazda saklanır; şehir filtresi kaldırılmıştır.
 - Filtre tercihi henüz backend/eşleşme arama akışına bağlı değildir; gerçek keşfet sistemi eklendiğinde API tarafına aktarılmalıdır.
+
+## Eşleşme sonrası sesli ve görüntülü görüşme akışı
+
+Eşleşme bulunduğunda kullanıcı 30 saniyelik sesli görüşme ekranına alınır. Arayüz WhatsApp benzeri bir arama tasarımında olur; karşı tarafın profil bilgileri, görüşme durumu ve geri sayım sayacı gösterilir.
+
+### Sesli görüşme aşaması
+
+- Görüşme ekranı açıldığı anda 30 saniyelik geri sayım başlar.
+- İlk 7 saniye boyunca **Geç** ve **X** kontrolleri pasif olur.
+- 7. saniyeden itibaren **Geç** ve **X** kontrolleri aktifleşir.
+- **Geç:** Mevcut eşleşmeyi/görüşmeyi sonlandırır ve yeni eşleşme arama akışını başlatır. Görüntülü görüşmeye geçiş yapmaz.
+- **X:** Eşleşme/görüşme akışını iptal eder ve kullanıcıyı ana ekrana döndürür.
+- Kullanıcı herhangi bir kontrolü kullanmazsa 30 saniye dolduğunda aynı eşleşme üzerinden otomatik olarak görüntülü görüşmeye geçilir.
+
+### Görüntülü görüşme aşaması
+
+- 30 saniye sonunda görüntülü görüşme otomatik başlar; ek onay istenmez.
+- Karşı tarafın görüntüsü ana alanı kaplar, kullanıcının kamera görüntüsü küçük önizleme olarak gösterilir.
+- Mikrofonu aç/kapat, kamerayı aç/kapat ve görüşmeyi bitir kontrolleri bulunur.
+- Görüşmeyi bitir çağrıyı sonlandırır ve kullanıcıyı ana ekrana döndürür.
+
+### Uygulama ve altyapı notları
+
+- Sayaç ekran yeniden oluşturulduğunda sıfırlanmamalı; kalan süre güvenilir biçimde korunmalıdır.
+- Geç, X, zaman aşımı ve görüşmeyi bitir işlemleri tek seferlik ve çakışmaya dayanıklı olmalıdır.
+- Gerçek sesli/görüntülü iletişim için Agora bağlantısı, geçerli App ID ve backend tarafından üretilen güvenli kanal tokenı gerekir. Mevcut Agora App ID yer tutucudur; eşleşme, kanal ve token backend akışları henüz hazır değildir.
+- Tasarım/ekran akışı tamamlanmış olsa bile gerçek kullanıcılar arası çağrı, eşleşme ve çağrı altyapısı tamamlanmadan çalışıyor kabul edilmemelidir.
+
