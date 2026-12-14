@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_connecting">Bağlanıyor…</string>
+    <string name="call_started">Görüşme başladı</string>
+    <string name="call_peer_left">Karşı taraf ayrıldı</string>
+    <string name="call_peer_ended">Karşı taraf görüşmeyi bitirdi</string>
+    <string name="call_mute">Mikrofonu kapat</string>
+    <string name="call_unmute">Mikrofonu aç</string>
+    <string name="call_video_wait">Kamera 00:30</string>
+    <string name="call_video_off">Kamerayı kapat</string>
+    <string name="call_video_on">Kamerayı aç</string>
+    <string name="call_video_started">Görüntülü görüşme</string>
+    <string name="call_skip">Geç</string>
+    <string name="call_end">Görüşmeyi bitir</string>
+</resources>
