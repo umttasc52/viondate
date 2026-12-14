@@ -12,6 +12,7 @@ public final class Config {
     public static final String AGORA_APP_ID = "YOUR_AGORA_APP_ID";
     public static final boolean AGORA_TOKEN_REQUIRED = true;
     public static final String ACTION_HEALTH = "health";
+    public static final String ACTION_AGORA_TOKEN = "agora-token";
     public static final String ACTION_LEGAL = "legal";
     public static final String ACTION_CHECK_EMAIL = "check-email";
     public static final String ACTION_CHECK_USERNAME = "check-username";
