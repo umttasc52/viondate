@@ -18,32 +18,33 @@
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_gravity="center" android:gravity="center" android:orientation="vertical"
-            android:paddingStart="28dp" android:paddingEnd="28dp">
-            <ImageView android:id="@+id/matchSearchButton" android:layout_width="112dp" android:layout_height="112dp"
+            android:paddingStart="28dp" android:paddingEnd="28dp"
+            android:translationY="-24dp">
+            <ImageView android:id="@+id/matchSearchButton" android:layout_width="108dp" android:layout_height="108dp"
                 android:background="@drawable/bg_home_empty_circle" android:clickable="true" android:clipToOutline="true"
-                android:contentDescription="Eşleşme ara" android:focusable="true" android:scaleType="centerCrop"
-                android:src="@drawable/ic_viondate_mark" />
+                android:contentDescription="Eşleşme ara" android:focusable="true" android:padding="5dp"
+                android:scaleType="fitCenter" android:src="@drawable/ic_viondate_mark" />
             <TextView android:id="@+id/homeFiltersToggle" android:layout_width="wrap_content"
-                android:layout_height="42dp" android:layout_marginTop="22dp"
+                android:layout_height="42dp" android:layout_marginTop="18dp"
                 android:background="@drawable/bg_profile_panel" android:clickable="true" android:focusable="true"
                 android:gravity="center" android:paddingStart="22dp" android:paddingEnd="22dp"
                 android:text="@string/home_filters_closed" android:textColor="#F1E9FF"
                 android:textSize="13sp" android:textStyle="bold" />
             <LinearLayout android:id="@+id/homeGenderFilterPanel" android:layout_width="220dp"
                 android:layout_height="wrap_content" android:layout_marginTop="8dp"
-                android:background="@drawable/bg_profile_panel" android:elevation="8dp"
-                android:orientation="vertical" android:padding="8dp" android:visibility="gone">
+                android:background="@drawable/bg_filter_panel" android:elevation="8dp"
+                android:orientation="vertical" android:padding="7dp" android:visibility="gone">
                 <TextView android:id="@+id/homeFilterWomen" android:layout_width="match_parent"
-                    android:layout_height="42dp" android:background="@drawable/bg_filter_option"
+                    android:layout_height="40dp" android:background="@drawable/bg_filter_option"
                     android:clickable="true" android:focusable="true" android:gravity="center"
                     android:text="@string/match_filter_women" android:textColor="#E9E0F6" android:textSize="13sp" />
                 <TextView android:id="@+id/homeFilterMen" android:layout_width="match_parent"
-                    android:layout_height="42dp" android:layout_marginTop="5dp"
+                    android:layout_height="40dp" android:layout_marginTop="5dp"
                     android:background="@drawable/bg_filter_option" android:clickable="true"
                     android:focusable="true" android:gravity="center" android:text="@string/match_filter_men"
                     android:textColor="#E9E0F6" android:textSize="13sp" />
                 <TextView android:id="@+id/homeFilterEveryone" android:layout_width="match_parent"
-                    android:layout_height="42dp" android:layout_marginTop="5dp"
+                    android:layout_height="40dp" android:layout_marginTop="5dp"
                     android:background="@drawable/bg_filter_option" android:clickable="true"
                     android:focusable="true" android:gravity="center" android:text="@string/match_filter_everyone"
                     android:textColor="#E9E0F6" android:textSize="13sp" />
