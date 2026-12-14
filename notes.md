@@ -264,3 +264,14 @@ Eşleşme bulunduğunda kullanıcı 30 saniyelik sesli görüşme ekranına alı
 - Android `AgoraCallLauncher.startForMatch(activity, matchId, videoEnabled)` metodu ile token alıp `AgoraCallActivity` ekranını açabilir. Bu launcher henüz bir eşleşme ekranına bağlanmamıştır.
 - Mevcut `matches` tablosu dışında eşleşme oluşturma/arama API'si ve çağrı yaşam döngüsü endpoint'leri bulunmamaktadır. Bu nedenle iki kullanıcı arasında uçtan uca çağrı henüz çalışır kabul edilmez; önce gerçek eşleşme akışı ve ardından 30 saniyelik sesli görüşmeden görüntülü görüşmeye geçiş tamamlanmalıdır.
 - App ID Android kaynak koduna sabit yazılmaz; token endpoint yanıtından alınır. App Certificate yalnızca PHP sunucu yapılandırmasında saklanır.
+
+
+## Keşfet ve karşılıklı eşleşme altyapısı
+
+- Ana ekrandaki merkez profil görseli artık MatchActivity ekranını açar ve yerel Women/Men/Everyone filtresini aktarır.
+- match-next Bearer oturumlu GET endpoint'i; e-posta doğrulanmış, aktif, 18+, en az iki fotoğrafı ve iki aktif hobisi olan profiller arasından daha önce geçilmemiş/beğenilmemiş ve aktif eşleşmesi olmayan bir aday döndürür. Kendi profilinin de ad, soyad, biyografi, cinsiyet, doğum tarihi, şehir, en az iki fotoğraf ve en az iki hobi şartlarını sağlaması gerekir.
+- match-action Bearer oturumlu POST endpoint'i user_id ve decision=like|pass kabul eder. Beğeniler user_likes, geçilen profiller user_passes tablolarında tutulur. Karşılıklı beğeni matches tablosunda active kayıt oluşturur ve Android ekranda eşleşme bildirimi gösterir.
+- Yeni tablolar web/database/schema.sql içine eklendi: user_likes, user_passes. Mevcut canlı veritabanına otomatik uygulanmaz; canlı DB'de bu iki CREATE TABLE bölümü ayrıca çalıştırılmalıdır.
+- Keşfet kartı şimdilik profil fotoğrafı göstermeden ad, yaş, şehir, biyografi ve hobi adlarını gösterir. Mevcut profil fotoğrafı endpoint'i yalnızca fotoğraf sahibinin oturumuna izin verdiğinden başka kullanıcının fotoğrafını istemciye açmaz.
+- Eşleşme kaydı oluştuğunda Android, var olan Agora token endpoint'i üzerinden sesli görüşme başlatmayı teklif eder. Çağrı yaşam döngüsü (Geç/X, 30 saniye sonra otomatik video) ve canlı DB kurulumu ayrıca tamamlanıp test edilmelidir.
+- Canlı veritabanına SQL uygulanmadan veya Android CodeAssist build'i alınmadan sistem uçtan uca çalışır kabul edilmez.
