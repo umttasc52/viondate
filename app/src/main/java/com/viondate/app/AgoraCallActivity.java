@@ -45,9 +45,32 @@ public class AgoraCallActivity extends Activity {
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private long matchId;
     private String genderFilter = "any";
-    private Button skipButton, endButton;
+    private Button skipButton, endButton, videoButton;
     private boolean controlsUnlocked = false;
     private int remoteUid = 0;
+    private long callStartedAt;
+    private TextView timerText;
+    private final Runnable unlockControls = () -> {
+        controlsUnlocked = true;
+        skipButton.setEnabled(true);
+        endButton.setEnabled(true);
+    };
+    private final Runnable videoUpgrade = () -> enableVideoAfterThirtySeconds();
+    private final Runnable clockTick = new Runnable() {
+        @Override public void run() {
+            if (!joined || isFinishing()) return;
+            long seconds = Math.max(0, (System.currentTimeMillis() - callStartedAt) / 1000);
+            timerText.setText(String.format(java.util.Locale.getDefault(), "%02d:%02d", seconds / 60, seconds % 60));
+            timerHandler.postDelayed(this, 1000);
+        }
+    };
+    private final Runnable peerCheck = new Runnable() {
+        @Override public void run() {
+            if (!joined || isFinishing()) return;
+            checkPeerCall();
+            timerHandler.postDelayed(this, 2500);
+        }
+    };
 
     private RtcEngine rtcEngine;
     private FrameLayout remoteContainer;
@@ -120,12 +143,21 @@ public class AgoraCallActivity extends Activity {
             return windowInsets;
         });
 
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setGravity(Gravity.CENTER);
         statusText = new TextView(this);
-        statusText.setText("Görüşmeye bağlanıyor…");
+        statusText.setText(getString(R.string.call_connecting));
         statusText.setTextColor(Color.WHITE);
-        statusText.setTextSize(16);
+        statusText.setTextSize(18);
         statusText.setGravity(Gravity.CENTER);
-        root.addView(statusText, new LinearLayout.LayoutParams(-1, dp(52)));
+        header.addView(statusText);
+        timerText = new TextView(this);
+        timerText.setText("00:00");
+        timerText.setTextColor(Color.LTGRAY);
+        timerText.setTextSize(15);
+        header.addView(timerText);
+        root.addView(header, new LinearLayout.LayoutParams(-1, dp(64)));
 
         remoteContainer = new FrameLayout(this);
         remoteContainer.setBackgroundColor(Color.rgb(35, 30, 48));
@@ -143,19 +175,23 @@ public class AgoraCallActivity extends Activity {
         controls.setGravity(Gravity.CENTER);
         controls.setPadding(0, dp(16), 0, dp(8));
 
-        muteButton = controlButton("Mikrofonu kapat");
+        muteButton = controlButton(getString(R.string.call_mute));
         muteButton.setOnClickListener(v -> toggleMute());
         controls.addView(muteButton);
 
-        if (videoEnabled) {
-            videoButton = controlButton("Kamerayı kapat");
-            videoButton.setOnClickListener(v -> toggleVideo());
-            controls.addView(videoButton);
-        }
+        videoButton = controlButton(getString(R.string.call_video_wait));
+        videoButton.setEnabled(false);
+        controls.addView(videoButton);
 
-        Button endButton = controlButton("Görüşmeyi bitir");
+        skipButton = controlButton(getString(R.string.call_skip));
+        skipButton.setEnabled(false);
+        skipButton.setOnClickListener(v -> skipMatch());
+        controls.addView(skipButton);
+
+        endButton = controlButton(getString(R.string.call_end));
         endButton.setBackgroundColor(Color.rgb(170, 45, 65));
-        endButton.setOnClickListener(v -> finish());
+        endButton.setEnabled(false);
+        endButton.setOnClickListener(v -> leaveMatch());
         controls.addView(endButton);
         root.addView(controls);
         setContentView(root);
@@ -216,7 +252,7 @@ public class AgoraCallActivity extends Activity {
             options.clientRoleType = Constants.CLIENT_ROLE_BROADCASTER;
             options.publishMicrophoneTrack = true;
             options.autoSubscribeAudio = true;
-            options.autoSubscribeVideo = videoEnabled;
+            options.autoSubscribeVideo = true;
             options.publishCameraTrack = videoEnabled;
 
             if (videoEnabled) {
@@ -242,12 +278,18 @@ public class AgoraCallActivity extends Activity {
         @Override public void onJoinChannelSuccess(String channel, int uid, int elapsed) {
             runOnUiThread(() -> {
                 joined = true;
-                statusText.setText("Görüşme başladı");
+                callStartedAt = System.currentTimeMillis();
+                statusText.setText(getString(R.string.call_started));
+                timerHandler.postDelayed(unlockControls, 7000);
+                timerHandler.postDelayed(videoUpgrade, 30000);
+                timerHandler.post(clockTick);
+                timerHandler.postDelayed(peerCheck, 2500);
             });
         }
 
         @Override public void onUserJoined(int uid, int elapsed) {
             runOnUiThread(() -> {
+                remoteUid = uid;
                 if (!videoEnabled || rtcEngine == null) return;
                 remoteContainer.removeAllViews();
                 SurfaceView remoteView = new SurfaceView(AgoraCallActivity.this);
@@ -260,7 +302,8 @@ public class AgoraCallActivity extends Activity {
         @Override public void onUserOffline(int uid, int reason) {
             runOnUiThread(() -> {
                 remoteContainer.removeAllViews();
-                statusText.setText("Karşı taraf görüşmeden ayrıldı");
+                statusText.setText(getString(R.string.call_peer_left));
+                finishCallAndReturnHome();
             });
         }
 
@@ -278,8 +321,10 @@ public class AgoraCallActivity extends Activity {
         videoEnabled = true; rtcEngine.enableVideo(); rtcEngine.muteLocalVideoStream(false);
         SurfaceView local = new SurfaceView(this); local.setZOrderMediaOverlay(true); localContainer.removeAllViews(); localContainer.addView(local);
         rtcEngine.setupLocalVideo(new VideoCanvas(local, VideoCanvas.RENDER_MODE_HIDDEN, 0)); rtcEngine.startPreview();
-        videoButton.setText("Kamerayı kapat"); videoButton.setEnabled(true); videoButton.setOnClickListener(v -> toggleVideo());
-        attachRemoteVideo(); statusText.setText("Görüntülü görüşme");
+        videoButton.setText(getString(R.string.call_video_off));
+        videoButton.setEnabled(true);
+        videoButton.setOnClickListener(v -> toggleVideo());
+        attachRemoteVideo(); statusText.setText(getString(R.string.call_video_started));
     }
     private void attachRemoteVideo() {
         if (rtcEngine == null || remoteUid == 0 || !videoEnabled) return;
@@ -294,13 +339,74 @@ public class AgoraCallActivity extends Activity {
             byte[] data=new JSONObject().put("mode",mode).toString().getBytes(StandardCharsets.UTF_8); try(OutputStream o=c.getOutputStream()){o.write(data);} c.getResponseCode();
         } catch(Exception ignored){} finally {if(c!=null)c.disconnect();} runOnUiThread(done); });
     }
-    private void skipMatch() { if(!controlsUnlocked)return; controlsUnlocked=false; queueAction("skip",()->{ timerHandler.removeCallbacksAndMessages(null); finish(); Intent i=new Intent(this,MatchActivity.class); i.putExtra("gender_filter",genderFilter); i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP); startActivity(i); }); }
-    private void leaveMatch() { if(!controlsUnlocked)return; controlsUnlocked=false; queueAction("leave",()->{timerHandler.removeCallbacksAndMessages(null);finish();}); }
+    private void skipMatch() {
+        if (!controlsUnlocked) return;
+        controlsUnlocked = false;
+        queueAction("skip", () -> {
+            timerHandler.removeCallbacksAndMessages(null);
+            finish();
+            Intent i = new Intent(this, MatchActivity.class);
+            i.putExtra("gender_filter", genderFilter);
+            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(i);
+        });
+    }
+
+    private void leaveMatch() {
+        if (!controlsUnlocked) return;
+        controlsUnlocked = false;
+        queueAction("leave", this::finishCallAndReturnHome);
+    }
+
+    private void finishCallAndReturnHome() {
+        timerHandler.removeCallbacksAndMessages(null);
+        finish();
+        Intent home = new Intent(this, HomeActivity.class);
+        home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(home);
+    }
+
+    private void checkPeerCall() {
+        NETWORK.execute(() -> {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(Config.apiAction("match-queue")).openConnection();
+                c.setRequestMethod("POST");
+                c.setDoOutput(true);
+                c.setConnectTimeout(5000);
+                c.setReadTimeout(5000);
+                c.setRequestProperty("Authorization", "Bearer " + AuthSession.token(this));
+                c.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                byte[] body = new JSONObject().put("mode", "status").toString().getBytes(StandardCharsets.UTF_8);
+                try (OutputStream out = c.getOutputStream()) { out.write(body); }
+                int code = c.getResponseCode();
+                InputStream in = code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream();
+                if (in == null) return;
+                StringBuilder response = new StringBuilder();
+                try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(in, StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) response.append(line);
+                }
+                JSONObject json = new JSONObject(response.toString());
+                if (!json.optBoolean("ok") || !"matched".equals(json.optString("state")) || json.optLong("match_id", 0) != matchId) {
+                    runOnUiThread(() -> {
+                        if (!isFinishing()) {
+                            statusText.setText(getString(R.string.call_peer_ended));
+                            finishCallAndReturnHome();
+                        }
+                    });
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        });
+    }
 
     private void toggleMute() {
         muted = !muted;
         if (rtcEngine != null) rtcEngine.muteLocalAudioStream(muted);
-        muteButton.setText(muted ? "Mikrofonu aç" : "Mikrofonu kapat");
+        muteButton.setText(muted ? getString(R.string.call_unmute) : getString(R.string.call_mute));
     }
 
     private void toggleVideo() {
@@ -311,7 +417,7 @@ public class AgoraCallActivity extends Activity {
             else rtcEngine.stopPreview();
         }
         localContainer.setVisibility(videoEnabled ? View.VISIBLE : View.INVISIBLE);
-        videoButton.setText(videoEnabled ? "Kamerayı kapat" : "Kamerayı aç");
+        videoButton.setText(videoEnabled ? getString(R.string.call_video_off) : getString(R.string.call_video_on));
     }
 
     private void showError(String message) {
@@ -320,6 +426,7 @@ public class AgoraCallActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        timerHandler.removeCallbacksAndMessages(null);
         super.onDestroy();
         if (rtcEngine != null) {
             if (joined) rtcEngine.leaveChannel();
