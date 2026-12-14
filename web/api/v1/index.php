@@ -35,6 +35,7 @@ $routes = [
     'agora-token' => 'agora-token.php',
     'match-next' => 'match-next.php',
     'match-action' => 'match-action.php',
+    'match-queue' => 'match-queue.php',
     'health' => 'health.php',
     'resend-verification' => 'resend-verification.php',
     'legal' => 'legal.php',
