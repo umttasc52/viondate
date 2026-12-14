@@ -6,6 +6,10 @@ import android.os.Handler;
 import android.os.Looper;
 import android.graphics.Color;
 import android.view.Gravity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -30,7 +34,8 @@ public class MatchActivity extends Activity {
 
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
-        getWindow().setStatusBarColor(0xFF090914);getWindow().setNavigationBarColor(0xFF090914);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);getWindow().setNavigationBarColor(Color.TRANSPARENT);
         gender=getIntent().getStringExtra("gender_filter");if(gender==null)gender="any";
         buildUi();loadNext();
     }
@@ -38,6 +43,8 @@ public class MatchActivity extends Activity {
     private TextView text(String value,int size){TextView t=new TextView(this);t.setText(value);t.setTextColor(Color.WHITE);t.setTextSize(size);t.setGravity(Gravity.CENTER);return t;}
     private void buildUi(){
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setGravity(Gravity.CENTER);root.setPadding(dp(24),dp(24),dp(24),dp(24));root.setBackgroundColor(0xFF0C0A16);
+        final int baseLeft=root.getPaddingLeft(),baseTop=root.getPaddingTop(),baseRight=root.getPaddingRight(),baseBottom=root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root,(view,windowInsets)->{Insets bars=windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());view.setPadding(baseLeft+bars.left,baseTop+bars.top,baseRight+bars.right,baseBottom+bars.bottom);return windowInsets;});
         TextView title=text("Discover",26);root.addView(title,new LinearLayout.LayoutParams(-1,dp(60)));
         profile=text("Finding people for you…",17);profile.setPadding(dp(16),dp(24),dp(16),dp(24));root.addView(profile,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout actions=new LinearLayout(this);actions.setGravity(Gravity.CENTER);
@@ -67,7 +74,7 @@ public class MatchActivity extends Activity {
         if(busy||candidateId<1)return;busy=true;like.setEnabled(false);pass.setEnabled(false);final int selected=candidateId;
         NETWORK.execute(()->{
             JSONObject body=new JSONObject();try{body.put("user_id",selected);body.put("decision",decision);}catch(Exception ignored){}
-            JSONObject result=request("POST",Config.apiAction("match-action"),body);
+            JSONObject result=request("POST",Config.apiAction("match-action"),body.toString());
             main.post(()->{busy=false;if(isFinishing())return;
                 if(result==null||!result.optBoolean("ok")){loading("Action failed. Please try again.");return;}
                 if(result.optBoolean("matched")){
