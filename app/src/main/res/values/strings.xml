@@ -298,6 +298,8 @@
     <string name="profile_step_complete_action">Complete</string>
     <string name="profile_all_steps_complete">All profile steps are complete.</string>
     <string name="match_filter_gender">SHOW ME</string>
+    <string name="home_filters_closed">Filters  ▾</string>
+    <string name="home_filters_open">Filters  ▴</string>
     <string name="match_filter_women">Women</string>
     <string name="match_filter_men">Men</string>
     <string name="match_filter_everyone">Everyone</string>
