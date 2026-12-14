@@ -9,7 +9,7 @@ public final class Config {
     public static final int READ_TIMEOUT_MS = 20_000;
     public static final int UPLOAD_CONNECT_TIMEOUT_MS = 20_000;
     public static final int UPLOAD_READ_TIMEOUT_MS = 30_000;
-    public static final String AGORA_APP_ID = "YOUR_AGORA_APP_ID";
+    public static final String AGORA_APP_ID = "48a7e2a3bb4448cfacef692fe1033843";
     public static final boolean AGORA_TOKEN_REQUIRED = true;
     public static final String ACTION_HEALTH = "health";
     public static final String ACTION_AGORA_TOKEN = "agora-token";
