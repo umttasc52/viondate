@@ -253,3 +253,14 @@ Eşleşme bulunduğunda kullanıcı 30 saniyelik sesli görüşme ekranına alı
 - Gerçek sesli/görüntülü iletişim için Agora bağlantısı, geçerli App ID ve backend tarafından üretilen güvenli kanal tokenı gerekir. Mevcut Agora App ID yer tutucudur; eşleşme, kanal ve token backend akışları henüz hazır değildir.
 - Tasarım/ekran akışı tamamlanmış olsa bile gerçek kullanıcılar arası çağrı, eşleşme ve çağrı altyapısı tamamlanmadan çalışıyor kabul edilmemelidir.
 
+## Agora RTC token altyapısı
+
+- Android Gradle bağımlılığı `io.agora.rtc:full-sdk:4.7.0` ve Agora Maven deposu zaten yapılandırılmıştır.
+- PHP backend, Agora AccessToken2 kullanır. Resmî Agora PHP token builder kaynakları `web/app/lib/agora/` altında tutulur.
+- `POST ?action=agora-token` Bearer oturumu ister ve yalnızca `matches` tablosunda `status='active'` olan, isteği yapan kullanıcının taraf olduğu bir eşleşme için token üretir.
+- Kanal adı backend tarafından `viondate_match_{match_id}` olarak belirlenir; Android kanal adını veya UID'yi kendisi seçmez. RTC UID mevcut kullanıcı ID'sidir ve 32-bit signed aralığı aşarsa token verilmez.
+- RTC token 30 dakika geçerlidir. App ID token endpoint yanıtıyla Android'e iletilir; App Certificate hiçbir zaman Android'e gönderilmez.
+- Sunucuya özel `web/app/config/local.php` dosyasındaki dönen yapılandırma dizisine şu alanlar eklenmelidir: `'agora' => ['app_id' => 'AGORA_APP_ID', 'app_certificate' => 'AGORA_APP_CERTIFICATE']`. Gerçek değerler yalnızca sunucuda tutulur; repoya eklenmez.
+- Android `AgoraCallLauncher.startForMatch(activity, matchId, videoEnabled)` metodu ile token alıp `AgoraCallActivity` ekranını açabilir. Bu launcher henüz bir eşleşme ekranına bağlanmamıştır.
+- Mevcut `matches` tablosu dışında eşleşme oluşturma/arama API'si ve çağrı yaşam döngüsü endpoint'leri bulunmamaktadır. Bu nedenle iki kullanıcı arasında uçtan uca çağrı henüz çalışır kabul edilmez; önce gerçek eşleşme akışı ve ardından 30 saniyelik sesli görüşmeden görüntülü görüşmeye geçiş tamamlanmalıdır.
+- App ID Android kaynak koduna sabit yazılmaz; token endpoint yanıtından alınır. App Certificate yalnızca PHP sunucu yapılandırmasında saklanır.
