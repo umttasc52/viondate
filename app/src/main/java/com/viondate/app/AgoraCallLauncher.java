@@ -84,6 +84,7 @@ public final class AgoraCallLauncher {
                     return;
                 }
                 Intent intent = new Intent(activity, AgoraCallActivity.class);
+                intent.putExtra(Config.EXTRA_CALL_MATCH_ID, matchId);
                 intent.putExtra(Config.EXTRA_CALL_APP_ID, appId);
                 intent.putExtra(Config.EXTRA_CALL_CHANNEL, channel);
                 intent.putExtra(Config.EXTRA_CALL_TOKEN, rtcToken);
