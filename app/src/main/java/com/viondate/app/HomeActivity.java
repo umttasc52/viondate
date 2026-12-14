@@ -35,7 +35,7 @@ public class HomeActivity extends Activity {
         if(!AuthSession.hasToken(this)){goToLogin();return;}
         setContentView(R.layout.activity_home);
         findViewById(R.id.openProfile).setOnClickListener(v -> openProfile());
-        findViewById(R.id.matchSearchButton).setOnClickListener(v -> ViondateOverlay.showMessage(this, "Eşleşme arama", "Eşleşme arama sistemi henüz hazır değil.", getString(R.string.ok_button), null));
+        findViewById(R.id.matchSearchButton).setOnClickListener(v -> { Intent intent = new Intent(this, MatchActivity.class); intent.putExtra("gender_filter", selectedGender); startActivity(intent); });
         filtersToggle=findViewById(R.id.homeFiltersToggle);
         genderFilterPanel=findViewById(R.id.homeGenderFilterPanel);
         womenFilter=findViewById(R.id.homeFilterWomen);
