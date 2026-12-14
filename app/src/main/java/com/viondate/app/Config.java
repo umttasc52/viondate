@@ -37,6 +37,7 @@ public final class Config {
         if (action == null || action.trim().isEmpty()) throw new IllegalArgumentException("API action cannot be empty");
         return API_BASE_URL + "?action=" + action;
     }
+    public static final String EXTRA_CALL_APP_ID = "agora_app_id";
     public static final String EXTRA_CALL_CHANNEL = "agora_channel";
     public static final String EXTRA_CALL_TOKEN = "agora_token";
     public static final String EXTRA_CALL_UID = "agora_uid";
