@@ -54,7 +54,7 @@ public class MatchActivity extends Activity {
     String state=result.optString("state","searching");
     if("matched".equals(state)){
      stopped=true;long id=result.optLong("match_id",0);
-     if(id>0)AgoraCallLauncher.startForMatch(this,id,false);else finish();
+     if(id>0)AgoraCallLauncher.startForMatch(this,id,false,gender);else finish();
     }else{status.setText("Eşleşme aranıyor…");main.postDelayed(poll,1800);}
    });
   });
