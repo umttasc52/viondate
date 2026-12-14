@@ -14,9 +14,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'match-action') {
         if($me<1){http_response_code(401);echo json_encode(['ok'=>false,'error'=>'session_expired']);exit;}
         if($me===$target){http_response_code(422);echo json_encode(['ok'=>false,'error'=>'invalid_target']);exit;}
         $pdo->beginTransaction();
-        $valid=$pdo->prepare("SELECT u.id FROM users u JOIN user_profiles p ON p.user_id=u.id WHERE u.id=? AND u.status='active' AND u.email_verified_at IS NOT NULL AND p.birth_date<=DATE_SUB(CURDATE(),INTERVAL 18 YEAR) AND (SELECT COUNT(*) FROM user_photos ph WHERE ph.user_id=u.id AND ph.slot BETWEEN 1 AND 4)>=2 AND (SELECT COUNT(*) FROM user_hobbies uh JOIN hobbies h ON h.id=uh.hobby_id AND h.is_active=1 WHERE uh.user_id=u.id)>=2 FOR UPDATE");
+        $valid=$pdo->prepare("SELECT u.id FROM users u JOIN user_profiles p ON p.user_id=u.id WHERE u.id=? AND u.status='active' AND u.email_verified_at IS NOT NULL AND p.birth_date<=DATE_SUB(CURDATE(),INTERVAL 18 YEAR) AND (SELECT COUNT(*) FROM user_photos ph WHERE ph.user_id=u.id AND ph.slot BETWEEN 1 AND 4)>=2 AND (SELECT COUNT(*) FROM user_hobbies uh JOIN hobbies h ON h.id=uh.hobby_id AND h.is_active=1 WHERE uh.user_id=u.id)>=2");
         $valid->execute([$target]);
         if(!$valid->fetchColumn()){$pdo->rollBack();http_response_code(404);echo json_encode(['ok'=>false,'error'=>'profile_unavailable']);exit;}
+        $pairLock=$pdo->prepare('SELECT id FROM users WHERE id IN (?,?) ORDER BY id FOR UPDATE');$pairLock->execute([min($me,$target),max($me,$target)]);$pairLock->fetchAll(PDO::FETCH_COLUMN);
         if($decision==='pass'){
             $q=$pdo->prepare('INSERT IGNORE INTO user_passes(from_user_id,to_user_id) VALUES(?,?)');$q->execute([$me,$target]);
             $pdo->commit();echo json_encode(['ok'=>true,'matched'=>false,'decision'=>'pass']);exit;
