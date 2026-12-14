@@ -44,6 +44,7 @@ public class AgoraCallActivity extends Activity {
     private static final ExecutorService NETWORK = Executors.newSingleThreadExecutor();
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
     private long matchId;
+    private String genderFilter = "any";
     private Button skipButton, endButton;
     private boolean controlsUnlocked = false;
     private int remoteUid = 0;
@@ -79,6 +80,7 @@ public class AgoraCallActivity extends Activity {
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
 
         matchId = getIntent().getLongExtra(Config.EXTRA_CALL_MATCH_ID, 0);
+        genderFilter = getIntent().getStringExtra("gender_filter"); if(genderFilter==null)genderFilter="any";
         appId = getIntent().getStringExtra(Config.EXTRA_CALL_APP_ID);
         channelName = getIntent().getStringExtra(Config.EXTRA_CALL_CHANNEL);
         rtcToken = getIntent().getStringExtra(Config.EXTRA_CALL_TOKEN);
@@ -292,7 +294,7 @@ public class AgoraCallActivity extends Activity {
             byte[] data=new JSONObject().put("mode",mode).toString().getBytes(StandardCharsets.UTF_8); try(OutputStream o=c.getOutputStream()){o.write(data);} c.getResponseCode();
         } catch(Exception ignored){} finally {if(c!=null)c.disconnect();} runOnUiThread(done); });
     }
-    private void skipMatch() { if(!controlsUnlocked)return; controlsUnlocked=false; queueAction("skip",()->{ timerHandler.removeCallbacksAndMessages(null); finish(); Intent i=new Intent(this,MatchActivity.class); i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP); startActivity(i); }); }
+    private void skipMatch() { if(!controlsUnlocked)return; controlsUnlocked=false; queueAction("skip",()->{ timerHandler.removeCallbacksAndMessages(null); finish(); Intent i=new Intent(this,MatchActivity.class); i.putExtra("gender_filter",genderFilter); i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP); startActivity(i); }); }
     private void leaveMatch() { if(!controlsUnlocked)return; controlsUnlocked=false; queueAction("leave",()->{timerHandler.removeCallbacksAndMessages(null);finish();}); }
 
     private void toggleMute() {
