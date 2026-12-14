@@ -1,92 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/bg_welcome"
-    android:orientation="vertical">
-
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_welcome" android:orientation="vertical">
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingTop="18dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="14dp">
-
-        <ImageView
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:contentDescription="@string/logo_description"
-            android:src="@drawable/ic_viondate_mark" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:text="Viondate"
-            android:textColor="#FFF4FF"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/openMatchFilters"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_marginEnd="10dp"
-            android:background="@drawable/bg_profile_panel"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:text="☷"
-            android:textColor="#E8D8FF"
-            android:textSize="23sp" />
-
-        <TextView
-            android:id="@+id/openProfile"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:background="@drawable/bg_profile_panel"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:text="☺"
-            android:textColor="#E8D8FF"
-            android:textSize="23sp" />
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:paddingStart="20dp"
+        android:paddingTop="18dp" android:paddingEnd="20dp" android:paddingBottom="14dp">
+        <ImageView android:layout_width="38dp" android:layout_height="38dp"
+            android:contentDescription="@string/logo_description" android:src="@drawable/ic_viondate_mark" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_marginStart="10dp" android:layout_weight="1" android:text="Viondate"
+            android:textColor="#FFF4FF" android:textSize="22sp" android:textStyle="bold" />
+        <TextView android:id="@+id/openProfile" android:layout_width="42dp" android:layout_height="42dp"
+            android:background="@drawable/bg_profile_panel" android:clickable="true" android:focusable="true"
+            android:gravity="center" android:text="☺" android:textColor="#E8D8FF" android:textSize="23sp" />
     </LinearLayout>
-
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:foregroundGravity="center">
-
-        <ImageView
-            android:id="@+id/matchSearchButton"
-            android:layout_width="112dp"
-            android:layout_height="112dp"
-            android:layout_gravity="center"
-            android:background="@drawable/bg_home_empty_circle"
-            android:clickable="true"
-            android:clipToOutline="true"
-            android:contentDescription="Eşleşme ara"
-            android:focusable="true"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_viondate_mark" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:gravity="center" android:orientation="vertical"
+            android:paddingStart="28dp" android:paddingEnd="28dp">
+            <ImageView android:id="@+id/matchSearchButton" android:layout_width="112dp" android:layout_height="112dp"
+                android:background="@drawable/bg_home_empty_circle" android:clickable="true" android:clipToOutline="true"
+                android:contentDescription="Eşleşme ara" android:focusable="true" android:scaleType="centerCrop"
+                android:src="@drawable/ic_viondate_mark" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="26dp" android:text="@string/match_filter_gender"
+                android:textColor="#BDB5CE" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.12" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="48dp"
+                android:layout_marginTop="10dp" android:background="@drawable/bg_profile_panel"
+                android:orientation="horizontal" android:padding="4dp">
+                <TextView android:id="@+id/homeFilterWomen" android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:background="@drawable/bg_filter_option" android:clickable="true"
+                    android:focusable="true" android:gravity="center" android:text="@string/match_filter_women"
+                    android:textColor="#E9E0F6" android:textSize="13sp" />
+                <TextView android:id="@+id/homeFilterMen" android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:layout_marginStart="4dp" android:background="@drawable/bg_filter_option"
+                    android:clickable="true" android:focusable="true" android:gravity="center"
+                    android:text="@string/match_filter_men" android:textColor="#E9E0F6" android:textSize="13sp" />
+                <TextView android:id="@+id/homeFilterEveryone" android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:layout_marginStart="4dp" android:background="@drawable/bg_filter_option"
+                    android:clickable="true" android:focusable="true" android:gravity="center"
+                    android:text="@string/match_filter_everyone" android:textColor="#E9E0F6" android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
     </FrameLayout>
-
-    <!-- Hidden compatibility views for existing HomeActivity references. -->
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone">
+    <LinearLayout android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone">
         <TextView android:id="@+id/homeGreeting" android:layout_width="0dp" android:layout_height="0dp" />
         <LinearLayout android:id="@+id/emailVerificationBanner" android:layout_width="0dp" android:layout_height="0dp" />
         <Button android:id="@+id/resendVerificationButton" android:layout_width="0dp" android:layout_height="0dp" />
         <TextView android:id="@+id/refreshVerificationButton" android:layout_width="0dp" android:layout_height="0dp" />
         <Button android:id="@+id/completeProfileButton" android:layout_width="0dp" android:layout_height="0dp" />
     </LinearLayout>
-
     <include layout="@layout/view_bottom_navigation" />
 </LinearLayout>
