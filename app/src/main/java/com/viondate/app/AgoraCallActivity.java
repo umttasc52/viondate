@@ -161,7 +161,7 @@ public class AgoraCallActivity extends Activity {
 
         remoteContainer = new FrameLayout(this);
         remoteContainer.setBackgroundColor(Color.rgb(35, 30, 48));
-        LinearLayout.LayoutParams remoteParams = new LinearLayout.LayoutParams(-1, 0, 1f);
+        LinearLayout.LayoutParams remoteParams = new LinearLayout.LayoutParams(-1, 0, 3f);
         remoteParams.bottomMargin = dp(10);
         root.addView(remoteContainer, remoteParams);
 
@@ -177,22 +177,22 @@ public class AgoraCallActivity extends Activity {
 
         muteButton = controlButton(getString(R.string.call_mute));
         muteButton.setOnClickListener(v -> toggleMute());
-        controls.addView(muteButton);
+        controls.addView(muteButton, new LinearLayout.LayoutParams(0, dp(52), 1f));
 
         videoButton = controlButton(getString(R.string.call_video_wait));
         videoButton.setEnabled(false);
-        controls.addView(videoButton);
+        controls.addView(videoButton, new LinearLayout.LayoutParams(0, dp(52), 1f));
 
         skipButton = controlButton(getString(R.string.call_skip));
         skipButton.setEnabled(false);
         skipButton.setOnClickListener(v -> skipMatch());
-        controls.addView(skipButton);
+        controls.addView(skipButton, new LinearLayout.LayoutParams(0, dp(52), 1f));
 
         endButton = controlButton(getString(R.string.call_end));
         endButton.setBackgroundColor(Color.rgb(170, 45, 65));
         endButton.setEnabled(false);
         endButton.setOnClickListener(v -> leaveMatch());
-        controls.addView(endButton);
+        controls.addView(endButton, new LinearLayout.LayoutParams(0, dp(52), 1f));
         root.addView(controls);
         setContentView(root);
     }
@@ -377,7 +377,7 @@ public class AgoraCallActivity extends Activity {
                 c.setReadTimeout(5000);
                 c.setRequestProperty("Authorization", "Bearer " + AuthSession.token(this));
                 c.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-                byte[] body = new JSONObject().put("mode", "status").toString().getBytes(StandardCharsets.UTF_8);
+                byte[] body = new JSONObject().put("mode", "call-status").put("match_id", matchId).toString().getBytes(StandardCharsets.UTF_8);
                 try (OutputStream out = c.getOutputStream()) { out.write(body); }
                 int code = c.getResponseCode();
                 InputStream in = code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream();
