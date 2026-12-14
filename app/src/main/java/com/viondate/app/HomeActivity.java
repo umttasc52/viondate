@@ -3,6 +3,11 @@ package com.viondate.app;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.provider.Settings;
+import android.app.AlertDialog;
+import android.os.Build;
 import android.os.Bundle;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -29,6 +34,8 @@ public class HomeActivity extends Activity {
     private TextView womenFilter, menFilter, everyoneFilter, filtersToggle;
     private android.view.View genderFilterPanel;
     private String selectedGender="any";
+    private static final int REQUEST_HOME_PERMISSIONS=5101;
+    private boolean permissionRequestInProgress=false;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state); getWindow().setStatusBarColor(0xFF090914); getWindow().setNavigationBarColor(0xFF090914);
@@ -53,6 +60,7 @@ public class HomeActivity extends Activity {
         menFilter.setOnClickListener(v -> chooseGender("male"));
         everyoneFilter.setOnClickListener(v -> chooseGender("any"));
         loadHomeAvatar();
+        requestHomePermissions();
         findViewById(R.id.completeProfileButton).setOnClickListener(v -> openProfile());
         findViewById(R.id.profileTab).setOnClickListener(v -> openProfile());
         findViewById(R.id.likesTab).setOnClickListener(v -> comingSoon());
@@ -79,7 +87,62 @@ public class HomeActivity extends Activity {
         option.setSelected(selected);
     }
 
-    @Override protected void onResume(){super.onResume();if(AuthSession.hasToken(this))validateSession();}
+    @Override protected void onResume(){
+        super.onResume();
+        if(AuthSession.hasToken(this)){
+            validateSession();
+            requestHomePermissions();
+        }
+    }
+
+    private String[] requiredHomePermissions(){
+        if(Build.VERSION.SDK_INT>=31){
+            return new String[]{android.Manifest.permission.RECORD_AUDIO,android.Manifest.permission.CAMERA,android.Manifest.permission.BLUETOOTH_CONNECT};
+        }
+        return new String[]{android.Manifest.permission.RECORD_AUDIO,android.Manifest.permission.CAMERA};
+    }
+
+    private void requestHomePermissions(){
+        if(permissionRequestInProgress||isFinishing())return;
+        java.util.ArrayList<String> missing=new java.util.ArrayList<>();
+        for(String permission:requiredHomePermissions()){
+            if(checkSelfPermission(permission)!=PackageManager.PERMISSION_GRANTED)missing.add(permission);
+        }
+        if(missing.isEmpty())return;
+        permissionRequestInProgress=true;
+        requestPermissions(missing.toArray(new String[0]),REQUEST_HOME_PERMISSIONS);
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] grantResults){
+        super.onRequestPermissionsResult(requestCode,permissions,grantResults);
+        if(requestCode!=REQUEST_HOME_PERMISSIONS)return;
+        permissionRequestInProgress=false;
+        boolean allGranted=true;
+        for(int result:grantResults)if(result!=PackageManager.PERMISSION_GRANTED)allGranted=false;
+        if(allGranted)return;
+        boolean canAskAgain=false;
+        for(String permission:requiredHomePermissions()){
+            if(checkSelfPermission(permission)!=PackageManager.PERMISSION_GRANTED && shouldShowRequestPermissionRationale(permission))canAskAgain=true;
+        }
+        if(canAskAgain){
+            new AlertDialog.Builder(this)
+                .setTitle("İzinler gerekli")
+                .setMessage("Sesli ve görüntülü görüşme için mikrofon, kamera ve Bluetooth izinlerini vermeniz gerekiyor.")
+                .setPositiveButton("Tekrar sor",(dialog,which)->requestHomePermissions())
+                .setNegativeButton("Daha sonra",(dialog,which)->{})
+                .show();
+        }else{
+            new AlertDialog.Builder(this)
+                .setTitle("İzinleri etkinleştirin")
+                .setMessage("İzin isteği engellenmiş. Viondate uygulama ayarlarından mikrofon, kamera ve Bluetooth izinlerini açın.")
+                .setPositiveButton("Ayarları aç",(dialog,which)->{
+                    Intent intent=new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:"+getPackageName()));
+                    startActivity(intent);
+                })
+                .setNegativeButton("Daha sonra",(dialog,which)->{})
+                .show();
+        }
+    }
     private void validateSession(){
         NETWORK.execute(() -> {
             boolean valid=false, invalidSession=false, emailVerified=false, profileComplete=false;
