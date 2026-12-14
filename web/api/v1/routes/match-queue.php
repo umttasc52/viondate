@@ -6,7 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'match-queue') {
  if(!preg_match('/^Bearer\\s+([a-f0-9]{64})$/i',$authHeader,$auth)){http_response_code(401);echo json_encode(['ok'=>false,'error'=>'unauthorized']);exit;}
  $in=json_decode((string)file_get_contents('php://input'),true)?:[];
  $mode=(string)($in['mode']??'status');$gender=(string)($in['gender']??'any');
- if(!in_array($mode,['search','status','skip','leave'],true)){http_response_code(422);echo json_encode(['ok'=>false,'error'=>'invalid_mode']);exit;}
+ if(!in_array($mode,['search','status','call-status','skip','leave'],true)){http_response_code(422);echo json_encode(['ok'=>false,'error'=>'invalid_mode']);exit;}
  if(!in_array($gender,['female','male','any'],true))$gender='any';
  try{
   $s=$pdo->prepare("SELECT u.id FROM user_sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>NOW() AND u.status='active' AND u.email_verified_at IS NOT NULL LIMIT 1");
@@ -17,6 +17,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'match-queue') {
   if(!$profile->fetchColumn()){http_response_code(409);echo json_encode(['ok'=>false,'error'=>'profile_incomplete']);exit;}
   $pdo->beginTransaction();
   $lock=$pdo->prepare('SELECT status,match_id,gender_filter FROM match_queue WHERE user_id=? FOR UPDATE');$lock->execute([$me]);$mine=$lock->fetch(PDO::FETCH_ASSOC);
+  if($mode==='call-status'){
+   $active=$pdo->prepare("SELECT id FROM matches WHERE id=? AND status='active' AND (user_one_id=? OR user_two_id=?) LIMIT 1");
+   $active->execute([(int)($in['match_id']??0),$me,$me]);
+   $stillActive=(int)$active->fetchColumn();
+   $pdo->commit();
+   if($stillActive>0){echo json_encode(['ok'=>true,'state'=>'matched','match_id'=>$stillActive]);}
+   else{echo json_encode(['ok'=>true,'state'=>'ended']);}
+   exit;
+  }
   if($mode==='leave'){
    if($mine && $mine['match_id']){$end=$pdo->prepare("UPDATE matches SET status='ended' WHERE id=? AND status='active'");$end->execute([(int)$mine['match_id']]);}
    $del=$pdo->prepare('DELETE FROM match_queue WHERE user_id=?');$del->execute([$me]);$pdo->commit();echo json_encode(['ok'=>true,'state'=>'left']);exit;
