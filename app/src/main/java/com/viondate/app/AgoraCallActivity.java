@@ -230,6 +230,15 @@ public class AgoraCallActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_MEDIA_PERMISSIONS + 1) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                enableVideoAfterThirtySeconds();
+            } else {
+                videoButton.setText(getString(R.string.call_video_on));
+                videoButton.setEnabled(false);
+            }
+            return;
+        }
         if (requestCode != REQUEST_MEDIA_PERMISSIONS) return;
         if (hasMediaPermissions()) initializeAndJoin();
         else showError("Görüşme için mikrofon ve kamera izinleri gerekli.");
