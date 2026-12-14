@@ -12,6 +12,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'match-queue') {
   $s=$pdo->prepare("SELECT u.id FROM user_sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>NOW() AND u.status='active' AND u.email_verified_at IS NOT NULL LIMIT 1");
   $s->execute([hash('sha256',$auth[1])]);$me=(int)$s->fetchColumn();
   if($me<1){http_response_code(401);echo json_encode(['ok'=>false,'error'=>'session_expired']);exit;}
+  $profile=$pdo->prepare("SELECT p.user_id FROM user_profiles p WHERE p.user_id=? AND p.first_name<>'' AND p.last_name<>'' AND p.bio<>'' AND p.city_name<>'' AND p.birth_date<=DATE_SUB(CURDATE(),INTERVAL 18 YEAR) AND (SELECT COUNT(*) FROM user_photos ph WHERE ph.user_id=p.user_id AND ph.slot BETWEEN 1 AND 4)>=2 AND (SELECT COUNT(*) FROM user_hobbies uh JOIN hobbies h ON h.id=uh.hobby_id AND h.is_active=1 WHERE uh.user_id=p.user_id)>=2");
+  $profile->execute([$me]);
+  if(!$profile->fetchColumn()){http_response_code(409);echo json_encode(['ok'=>false,'error'=>'profile_incomplete']);exit;}
   $pdo->beginTransaction();
   $lock=$pdo->prepare('SELECT status,match_id,gender_filter FROM match_queue WHERE user_id=? FOR UPDATE');$lock->execute([$me]);$mine=$lock->fetch(PDO::FETCH_ASSOC);
   if($mode==='leave'){
