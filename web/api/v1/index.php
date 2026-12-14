@@ -32,6 +32,7 @@ $routes = [
     'upload-profile-photo' => 'profile-photos.php',
     'delete-profile-photo' => 'delete-profile-photo.php',
     'logout' => 'logout.php',
+    'agora-token' => 'agora-token.php',
     'health' => 'health.php',
     'resend-verification' => 'resend-verification.php',
     'legal' => 'legal.php',
