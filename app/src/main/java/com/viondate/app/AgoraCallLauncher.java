@@ -24,7 +24,9 @@ public final class AgoraCallLauncher {
 
     private AgoraCallLauncher() {}
 
-    public static void startForMatch(Activity activity, long matchId, boolean videoEnabled) {
+    public static void startForMatch(Activity activity, long matchId, boolean videoEnabled) { startForMatch(activity, matchId, videoEnabled, "any"); }
+
+    public static void startForMatch(Activity activity, long matchId, boolean videoEnabled, String genderFilter) {
         if (activity == null || matchId < 1) return;
         NETWORK.execute(() -> {
             HttpURLConnection connection = null;
@@ -84,6 +86,7 @@ public final class AgoraCallLauncher {
                     return;
                 }
                 Intent intent = new Intent(activity, AgoraCallActivity.class);
+                intent.putExtra("gender_filter", genderFilter);
                 intent.putExtra(Config.EXTRA_CALL_MATCH_ID, matchId);
                 intent.putExtra(Config.EXTRA_CALL_APP_ID, appId);
                 intent.putExtra(Config.EXTRA_CALL_CHANNEL, channel);
