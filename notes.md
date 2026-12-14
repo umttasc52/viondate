@@ -218,3 +218,10 @@ Bu bölüm kaynak kod incelemesidir; canlı penetrasyon testi veya sunucu deneti
 - Dosya güncellemesinden önce güncel içerik ve SHA alınır. Değişiklikler küçük ve geri alınabilir commit'lere ayrılır.
 - Android build ve cihaz testleri kullanıcı tarafından CodeAssist ortamında yapılır; kullanıcı hata çıktılarını GPT'ye iletir. PHP lint/denetimleri uygun olduğunda kontrol edilir; CI başarısı gerçek cihaz/canlı sunucu testinin yerine geçmez.
 - Her anlamlı kod değişikliğinden sonra bu dosyada yalnız kalıcı mimari, sözleşme veya davranış değişikliği güncellenir. Geçici görev listeleri ve tamamlanma duyuruları burada tutulmaz.
+
+
+## Ana sayfa cinsiyet filtresi
+
+- Eşleşme tercihi ana sayfada, merkezdeki yuvarlak profil görselinin hemen altında üçlü yatay seçim olarak gösterilir: Women, Men, Everyone.
+- Seçim `viondate_match_filters` SharedPreferences alanında `gender` anahtarıyla cihazda saklanır; şehir filtresi kaldırılmıştır.
+- Filtre tercihi henüz backend/eşleşme arama akışına bağlı değildir; gerçek keşfet sistemi eklendiğinde API tarafına aktarılmalıdır.
