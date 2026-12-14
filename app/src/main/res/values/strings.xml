@@ -303,4 +303,17 @@
     <string name="match_filter_women">Women</string>
     <string name="match_filter_men">Men</string>
     <string name="match_filter_everyone">Everyone</string>
+
+    <string name="call_connecting">Connecting…</string>
+    <string name="call_started">Call started</string>
+    <string name="call_peer_left">The other person left</string>
+    <string name="call_peer_ended">The other person ended the call</string>
+    <string name="call_mute">Mute microphone</string>
+    <string name="call_unmute">Unmute microphone</string>
+    <string name="call_video_wait">Video in 00:30</string>
+    <string name="call_video_off">Turn camera off</string>
+    <string name="call_video_on">Turn camera on</string>
+    <string name="call_video_started">Video call</string>
+    <string name="call_skip">Skip</string>
+    <string name="call_end">End call</string>
 </resources>
