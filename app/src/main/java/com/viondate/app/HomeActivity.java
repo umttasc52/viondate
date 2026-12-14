@@ -26,7 +26,8 @@ public class HomeActivity extends Activity {
     private static final String FILTER_PREFS="viondate_match_filters";
     private static final String FILTER_GENDER="gender";
     private final Handler mainHandler=new Handler(Looper.getMainLooper());
-    private TextView womenFilter, menFilter, everyoneFilter;
+    private TextView womenFilter, menFilter, everyoneFilter, filtersToggle;
+    private android.view.View genderFilterPanel;
     private String selectedGender="any";
 
     @Override protected void onCreate(Bundle state) {
@@ -35,11 +36,19 @@ public class HomeActivity extends Activity {
         setContentView(R.layout.activity_home);
         findViewById(R.id.openProfile).setOnClickListener(v -> openProfile());
         findViewById(R.id.matchSearchButton).setOnClickListener(v -> ViondateOverlay.showMessage(this, "Eşleşme arama", "Eşleşme arama sistemi henüz hazır değil.", getString(R.string.ok_button), null));
+        filtersToggle=findViewById(R.id.homeFiltersToggle);
+        genderFilterPanel=findViewById(R.id.homeGenderFilterPanel);
         womenFilter=findViewById(R.id.homeFilterWomen);
         menFilter=findViewById(R.id.homeFilterMen);
         everyoneFilter=findViewById(R.id.homeFilterEveryone);
         selectedGender=getSharedPreferences(FILTER_PREFS,MODE_PRIVATE).getString(FILTER_GENDER,"any");
         renderGenderFilter();
+        genderFilterPanel.setVisibility(android.view.View.GONE);
+        filtersToggle.setOnClickListener(v -> {
+            boolean opening=genderFilterPanel.getVisibility()!=android.view.View.VISIBLE;
+            genderFilterPanel.setVisibility(opening?android.view.View.VISIBLE:android.view.View.GONE);
+            filtersToggle.setText(opening?R.string.home_filters_open:R.string.home_filters_closed);
+        });
         womenFilter.setOnClickListener(v -> chooseGender("female"));
         menFilter.setOnClickListener(v -> chooseGender("male"));
         everyoneFilter.setOnClickListener(v -> chooseGender("any"));
@@ -56,6 +65,8 @@ public class HomeActivity extends Activity {
         selectedGender=gender;
         getSharedPreferences(FILTER_PREFS,MODE_PRIVATE).edit().putString(FILTER_GENDER,gender).apply();
         renderGenderFilter();
+        genderFilterPanel.setVisibility(android.view.View.GONE);
+        filtersToggle.setText(R.string.home_filters_closed);
     }
     private void renderGenderFilter(){
         styleFilter(womenFilter,"female".equals(selectedGender));
