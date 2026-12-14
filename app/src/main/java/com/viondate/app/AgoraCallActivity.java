@@ -6,6 +6,15 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import org.json.JSONObject;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.SurfaceView;
@@ -32,6 +41,12 @@ import io.agora.rtc2.video.VideoCanvas;
 
 public class AgoraCallActivity extends Activity {
     private static final int REQUEST_MEDIA_PERMISSIONS = 7401;
+    private static final ExecutorService NETWORK = Executors.newSingleThreadExecutor();
+    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private long matchId;
+    private Button skipButton, endButton;
+    private boolean controlsUnlocked = false;
+    private int remoteUid = 0;
 
     private RtcEngine rtcEngine;
     private FrameLayout remoteContainer;
@@ -63,6 +78,7 @@ public class AgoraCallActivity extends Activity {
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
 
+        matchId = getIntent().getLongExtra(Config.EXTRA_CALL_MATCH_ID, 0);
         appId = getIntent().getStringExtra(Config.EXTRA_CALL_APP_ID);
         channelName = getIntent().getStringExtra(Config.EXTRA_CALL_CHANNEL);
         rtcToken = getIntent().getStringExtra(Config.EXTRA_CALL_TOKEN);
@@ -158,7 +174,7 @@ public class AgoraCallActivity extends Activity {
 
     private boolean hasMediaPermissions() {
         boolean audio = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
-        boolean camera = !videoEnabled || ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        boolean camera = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
         return audio && camera;
     }
 
@@ -250,6 +266,34 @@ public class AgoraCallActivity extends Activity {
             runOnUiThread(() -> statusText.setText("Görüşme hatası: " + err));
         }
     };
+
+    private void enableVideoAfterThirtySeconds() {
+        if (isFinishing() || rtcEngine == null) return;
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, REQUEST_MEDIA_PERMISSIONS + 1);
+            return;
+        }
+        videoEnabled = true; rtcEngine.enableVideo(); rtcEngine.muteLocalVideoStream(false);
+        SurfaceView local = new SurfaceView(this); local.setZOrderMediaOverlay(true); localContainer.removeAllViews(); localContainer.addView(local);
+        rtcEngine.setupLocalVideo(new VideoCanvas(local, VideoCanvas.RENDER_MODE_HIDDEN, 0)); rtcEngine.startPreview();
+        videoButton.setText("Kamerayı kapat"); videoButton.setEnabled(true); videoButton.setOnClickListener(v -> toggleVideo());
+        attachRemoteVideo(); statusText.setText("Görüntülü görüşme");
+    }
+    private void attachRemoteVideo() {
+        if (rtcEngine == null || remoteUid == 0 || !videoEnabled) return;
+        remoteContainer.removeAllViews(); SurfaceView remote = new SurfaceView(this); remoteContainer.addView(remote);
+        rtcEngine.setupRemoteVideo(new VideoCanvas(remote, VideoCanvas.RENDER_MODE_HIDDEN, remoteUid));
+    }
+    private void queueAction(String mode, Runnable done) {
+        NETWORK.execute(() -> { HttpURLConnection c=null; try {
+            c=(HttpURLConnection)new URL(Config.apiAction("match-queue")).openConnection(); c.setRequestMethod("POST"); c.setDoOutput(true);
+            c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS); c.setReadTimeout(Config.READ_TIMEOUT_MS);
+            c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this)); c.setRequestProperty("Content-Type","application/json; charset=UTF-8");
+            byte[] data=new JSONObject().put("mode",mode).toString().getBytes(StandardCharsets.UTF_8); try(OutputStream o=c.getOutputStream()){o.write(data);} c.getResponseCode();
+        } catch(Exception ignored){} finally {if(c!=null)c.disconnect();} runOnUiThread(done); });
+    }
+    private void skipMatch() { if(!controlsUnlocked)return; controlsUnlocked=false; queueAction("skip",()->{ timerHandler.removeCallbacksAndMessages(null); finish(); Intent i=new Intent(this,MatchActivity.class); i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP); startActivity(i); }); }
+    private void leaveMatch() { if(!controlsUnlocked)return; controlsUnlocked=false; queueAction("leave",()->{timerHandler.removeCallbacksAndMessages(null);finish();}); }
 
     private void toggleMute() {
         muted = !muted;
