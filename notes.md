@@ -222,6 +222,6 @@ Bu bölüm kaynak kod incelemesidir; canlı penetrasyon testi veya sunucu deneti
 
 ## Ana sayfa cinsiyet filtresi
 
-- Eşleşme tercihi ana sayfada, merkezdeki yuvarlak profil görselinin hemen altında üçlü yatay seçim olarak gösterilir: Women, Men, Everyone.
+- Eşleşme tercihi ana sayfada yuvarlak profil görselinin altında Filters düğmesiyle açılan küçük çerçeveli menüde gösterilir: Women, Men, Everyone. Menü seçimden sonra kapanır.
 - Seçim `viondate_match_filters` SharedPreferences alanında `gender` anahtarıyla cihazda saklanır; şehir filtresi kaldırılmıştır.
 - Filtre tercihi henüz backend/eşleşme arama akışına bağlı değildir; gerçek keşfet sistemi eklendiğinde API tarafına aktarılmalıdır.
