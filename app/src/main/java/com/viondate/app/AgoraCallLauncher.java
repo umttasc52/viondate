@@ -67,6 +67,16 @@ public final class AgoraCallLauncher {
 
             final String finalError = error;
             final JSONObject tokenResponse = response;
+            boolean incompleteDetails = tokenResponse == null;
+            if (tokenResponse != null) {
+                String returnedAppId = tokenResponse.optString("app_id", "");
+                String returnedChannel = tokenResponse.optString("channel", "");
+                String returnedToken = tokenResponse.optString("token", "");
+                int returnedUid = tokenResponse.optInt("uid", 0);
+                incompleteDetails = returnedAppId.isEmpty() || returnedChannel.isEmpty()
+                        || returnedToken.isEmpty() || returnedUid < 1;
+            }
+            if (finalError != null || incompleteDetails) releaseMatch(activity, matchId);
             MAIN.post(() -> {
                 if (activity.isFinishing() || activity.isDestroyed()) return;
                 if (finalError != null || tokenResponse == null) {
@@ -96,5 +106,29 @@ public final class AgoraCallLauncher {
                 activity.startActivity(intent);
             });
         });
+    }
+
+    private static void releaseMatch(Activity activity, long matchId) {
+        HttpURLConnection connection = null;
+        try {
+            String accessToken = AuthSession.token(activity);
+            if (accessToken == null || accessToken.isEmpty()) return;
+            connection = (HttpURLConnection) new URL(Config.apiAction("match-queue")).openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(5000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Authorization", "Bearer " + accessToken);
+            connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+            byte[] body = new JSONObject().put("mode", "leave").put("match_id", matchId)
+                    .toString().getBytes(StandardCharsets.UTF_8);
+            try (OutputStream output = connection.getOutputStream()) {
+                output.write(body);
+            }
+            connection.getResponseCode();
+        } catch (Exception ignored) {
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 }
