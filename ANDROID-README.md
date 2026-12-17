@@ -28,7 +28,7 @@ Native Android client in the repository root. The PHP backend and admin panel ar
 - Audio-first random matching through the `match-queue` API.
 - Agora voice calls with a timed video upgrade and server-side peer status checks.
 
-The profile's Likes and Messages navigation entries are placeholders. Legacy `match-next` and `match-action` PHP endpoints remain from an older like/pass discovery flow, but are not used by the current random matching screen. Messaging and in-app reporting are not implemented.
+The profile's Likes and Messages navigation entries are placeholders. Legacy `match-next` and `match-action` PHP files remain in the repository for history, but the API router no longer exposes them. Messaging and in-app reporting are not implemented.
 
 ## Language
 The Android app's default resources are English; the admin panel remains Turkish. A small `values-tr` resource directory still exists for call labels. The current Android client does not provide full dynamic language switching.

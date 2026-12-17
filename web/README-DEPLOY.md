@@ -21,7 +21,7 @@ Kullanıcı ve şikâyet ekranları salt okunur listeleme yapar. Moderasyon aksi
 - Mobil istemcinin rastgele eşleşme akışı `match-queue` API action'ını kullanır.
 - Eşleşme filtresi iki taraflı uygulanır: her iki kullanıcının cinsiyet tercihi de karşı tarafın profiliyle uyumlu olmalıdır.
 - Geçilen eşleşme çifti tekrar önerilmemesi için `user_passes` tablosunda saklanır.
-- Eski `match-next` ve `match-action` uçları önceki beğeni/keşif modelinden kalmıştır; mevcut sesli eşleşme akışının parçası değildir.
+- Eski `match-next` ve `match-action` PHP dosyaları repoda geçmiş kayıt olarak durur ancak API router üzerinden yayımlanmaz. Eski `user_likes` tablosu da mevcut akışta kullanılmaz.
 
 ## API kod organizasyonu
 - Mobil uygulamanın kullandığı temel adres değişmez: `/api/v1/?action=...`.
