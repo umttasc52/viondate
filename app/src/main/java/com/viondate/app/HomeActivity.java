@@ -28,6 +28,7 @@ import java.util.concurrent.Executors;
 
 public class HomeActivity extends Activity {
     private static final ExecutorService NETWORK=Executors.newSingleThreadExecutor();
+    private static final ExecutorService IMAGE_NETWORK=Executors.newSingleThreadExecutor();
     private static final String FILTER_PREFS="viondate_match_filters";
     private static final String FILTER_GENDER="gender";
     private final Handler mainHandler=new Handler(Looper.getMainLooper());
@@ -229,7 +230,7 @@ public class HomeActivity extends Activity {
     }
 
     private void loadHomeAvatar(){
-        NETWORK.execute(()->{
+        IMAGE_NETWORK.execute(()->{
             HttpURLConnection c=null;
             try{
                 c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_PROFILE_PHOTOS)).openConnection();
