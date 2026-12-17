@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__.'/../../app/core/bootstrap.php';
 require_once __DIR__.'/../../app/core/mailer.php';
 require_once __DIR__.'/../../app/core/api_rate_limit.php';
+require_once __DIR__.'/../../app/core/profile_completion.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
