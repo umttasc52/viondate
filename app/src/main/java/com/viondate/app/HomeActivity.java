@@ -180,17 +180,7 @@ public class HomeActivity extends Activity {
                 if(connection!=null)connection.disconnect();
             }
             if(valid&&userData!=null){
-                JSONObject photos=requestJson("profile-photos");
-                JSONObject hobbies=requestJson("hobbies");
-                JSONArray photoItems=photos==null?null:photos.optJSONArray("items");
-                JSONArray selectedItems=hobbies==null?null:hobbies.optJSONArray("selected_ids");
-                int photoCount=photoItems==null?0:photoItems.length();
-                int hobbyCount=selectedItems==null?0:selectedItems.length();
-                boolean names=userData.optString("first_name","").trim().length()>=2&&userData.optString("last_name","").trim().length()>=2;
-                boolean bio=!userData.optString("bio","").trim().isEmpty();
-                boolean gender=!userData.optString("gender","").trim().isEmpty();
-                boolean location=!userData.optString("country_code","").trim().isEmpty()&&!userData.optString("city_name","").trim().isEmpty();
-                profileComplete=names&&bio&&gender&&location&&hobbyCount>=2&&photoCount>=2;
+                profileComplete=userData.optBoolean("profile_completed",false);
             }
             final boolean isProfileComplete=profileComplete;
             final boolean sessionValid=valid, sessionInvalid=invalidSession, verified=emailVerified;
@@ -208,25 +198,6 @@ public class HomeActivity extends Activity {
                 findViewById(R.id.completeProfileButton).setVisibility(isProfileComplete?android.view.View.GONE:android.view.View.VISIBLE);
             });
         });
-    }
-
-    private JSONObject requestJson(String action){
-        HttpURLConnection c=null;
-        try{
-            c=(HttpURLConnection)new URL(Config.apiAction(action)).openConnection();
-            c.setRequestMethod("GET");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);
-            c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
-            int status=c.getResponseCode();
-            InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
-            if(in==null)return null;
-            try(BufferedReader reader=new BufferedReader(new InputStreamReader(in,StandardCharsets.UTF_8))){
-                StringBuilder body=new StringBuilder();String line;
-                while((line=reader.readLine())!=null)body.append(line);
-                JSONObject response=new JSONObject(body.toString());
-                return status>=200&&status<300&&response.optBoolean("ok")?response:null;
-            }
-        }catch(Exception ignored){return null;}
-        finally{if(c!=null)c.disconnect();}
     }
 
     private void loadHomeAvatar(){
