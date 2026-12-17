@@ -313,7 +313,7 @@ public class AgoraCallActivity extends Activity {
             runOnUiThread(() -> {
                 remoteContainer.removeAllViews();
                 statusText.setText(getString(R.string.call_peer_left));
-                queueAction("leave", this::finishCallAndReturnHome);
+                queueAction("leave", AgoraCallActivity.this::finishCallAndReturnHome);
             });
         }
 
