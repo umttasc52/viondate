@@ -63,6 +63,7 @@ if ($action === 'hobbies') {
                 $insert = $pdo->prepare('INSERT INTO user_hobbies(user_id,hobby_id) VALUES(?,?)');
                 foreach ($ids as $id) $insert->execute([$userId,$id]);
             }
+            viondate_refresh_profile_completion($pdo,$userId);
             $pdo->commit();
             echo json_encode(['ok'=>true,'status'=>'hobbies_updated','selected_ids'=>$ids], JSON_UNESCAPED_UNICODE);
         } catch (Throwable $e) {
