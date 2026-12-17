@@ -86,7 +86,7 @@ public class ProfileActivity extends Activity {
 
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);getWindow().setStatusBarColor(0xFF090914);getWindow().setNavigationBarColor(0xFF090914);
-        if(!AuthSession.hasToken(this)){goToLogin();return;}setContentView(R.layout.activity_profile);
+        if(!AuthSession.hasToken(this)){goToLogin();return;}setContentView(R.layout.activity_profile);SystemBarInsets.apply(this);
         findViewById(R.id.homeTab).setOnClickListener(v->{Intent i=new Intent(this,HomeActivity.class);i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);startActivity(i);finish();});
         findViewById(R.id.likesTab).setOnClickListener(v->comingSoon());
         findViewById(R.id.messagesTab).setOnClickListener(v->comingSoon());
