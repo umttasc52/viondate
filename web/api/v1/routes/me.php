@@ -15,7 +15,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'me') {
         $q->execute([$hash]); $user = $q->fetch();
         if (!$user) { http_response_code(401); echo json_encode(['ok'=>false,'error'=>'session_expired']); exit; }
         $pdo->prepare('UPDATE user_sessions SET last_used_at=NOW() WHERE token_hash=?')->execute([$hash]);
-        $user['id']=(int)$user['id']; $user['profile_completed']=(bool)$user['profile_completed']; $user['email_verified']=!empty($user['email_verified_at']); unset($user['email_verified_at']);
+        $user['id']=(int)$user['id'];
+        $user['profile_completed']=viondate_refresh_profile_completion($pdo,(int)$user['id']);
+        $user['email_verified']=!empty($user['email_verified_at']); unset($user['email_verified_at']);
         echo json_encode(['ok'=>true,'user'=>$user], JSON_UNESCAPED_UNICODE);
     } catch (Throwable $e) {
         error_log('[Viondate] current user: '.$e->getMessage());
