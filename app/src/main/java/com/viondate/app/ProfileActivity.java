@@ -45,6 +45,7 @@ import java.util.concurrent.Executors;
 public class ProfileActivity extends Activity {
     private static final int PHOTO_PICK_REQUEST=6101,MAX_IMAGE_EDGE=1600,MAX_PHOTOS=4;
     private static final ExecutorService NETWORK=Executors.newSingleThreadExecutor();
+    private static final ExecutorService IMAGE_NETWORK=Executors.newFixedThreadPool(3);
     private final Handler mainHandler=new Handler(Looper.getMainLooper());
     private final String[] photoUrls=new String[MAX_PHOTOS];
     private final int[] serverSlots=new int[MAX_PHOTOS];
@@ -703,7 +704,7 @@ public class ProfileActivity extends Activity {
                 });
     }
     private void loadRemoteImage(ImageView target,String imageUrl){
-        NETWORK.execute(()->{HttpURLConnection c=null;try{
+        IMAGE_NETWORK.execute(()->{HttpURLConnection c=null;try{
             c=(HttpURLConnection)new URL(imageUrl).openConnection();c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);
             c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
             Bitmap b;try(InputStream in=c.getInputStream()){b=BitmapFactory.decodeStream(in);}
