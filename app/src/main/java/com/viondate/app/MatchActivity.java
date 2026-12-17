@@ -26,7 +26,7 @@ public class MatchActivity extends Activity {
  private static final ExecutorService NETWORK=Executors.newSingleThreadExecutor();
  private final Handler main=new Handler(Looper.getMainLooper());
  private TextView status; private Button cancel; private String gender="any";
- private boolean stopped=false,requesting=false;
+ private boolean stopped=false,requesting=false,leaving=false;
  private final Runnable poll=()->checkQueue();
  @Override protected void onCreate(Bundle state){
   super.onCreate(state);WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
@@ -69,7 +69,7 @@ public class MatchActivity extends Activity {
    return new JSONObject(s.toString());
   }catch(Exception e){return null;}finally{if(c!=null)c.disconnect();}
  }
- private void leave(){if(stopped)return;stopped=true;main.removeCallbacks(poll);NETWORK.execute(()->{JSONObject b=new JSONObject();try{b.put("mode","leave");}catch(Exception ignored){}request(b.toString());main.post(this::finish);});}
+ private void leave(){if(leaving)return;leaving=true;stopped=true;main.removeCallbacks(poll);finish();NETWORK.execute(()->{JSONObject b=new JSONObject();try{b.put("mode","leave");}catch(Exception ignored){}request(b.toString());});}
  @Override public void onBackPressed(){leave();}
  @Override protected void onDestroy(){stopped=true;main.removeCallbacks(poll);super.onDestroy();}
 }
