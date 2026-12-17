@@ -37,6 +37,8 @@ public class HomeActivity extends Activity {
     private String selectedGender="any";
     private static final int REQUEST_HOME_PERMISSIONS=5101;
     private boolean permissionRequestInProgress=false;
+    private boolean sessionValidationInProgress=false;
+    private long lastSessionValidationAt=0L;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state); getWindow().setStatusBarColor(0xFF090914); getWindow().setNavigationBarColor(0xFF090914);
@@ -145,6 +147,9 @@ public class HomeActivity extends Activity {
         }
     }
     private void validateSession(){
+        long now=System.currentTimeMillis();
+        if(sessionValidationInProgress||(lastSessionValidationAt>0L&&now-lastSessionValidationAt<30_000L))return;
+        sessionValidationInProgress=true;
         NETWORK.execute(() -> {
             boolean valid=false, invalidSession=false, emailVerified=false, profileComplete=false;
             String firstName="";
@@ -186,6 +191,8 @@ public class HomeActivity extends Activity {
             final boolean sessionValid=valid, sessionInvalid=invalidSession, verified=emailVerified;
             final String name=firstName;
             mainHandler.post(() -> {
+                sessionValidationInProgress=false;
+                lastSessionValidationAt=System.currentTimeMillis();
                 if(sessionInvalid){
                     AuthSession.clear(this);
                     goToLogin();
