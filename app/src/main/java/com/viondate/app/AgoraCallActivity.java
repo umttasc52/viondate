@@ -472,6 +472,7 @@ public class AgoraCallActivity extends Activity {
         NETWORK.execute(() -> {
             HttpURLConnection c = null;
             boolean active = false;
+            boolean validResponse = false;
             try {
                 c = (HttpURLConnection) new URL(Config.apiAction("match-queue")).openConnection();
                 c.setRequestMethod("POST");
@@ -491,15 +492,17 @@ public class AgoraCallActivity extends Activity {
                         while ((line = reader.readLine()) != null) response.append(line);
                     }
                     JSONObject json = new JSONObject(response.toString());
-                    active = code >= 200 && code < 300 && json.optBoolean("ok") && "matched".equals(json.optString("state"));
+                    validResponse = code >= 200 && code < 300 && json.optBoolean("ok");
+                    active = validResponse && "matched".equals(json.optString("state"));
                 }
             } catch (Exception ignored) {
             } finally {
                 if (c != null) c.disconnect();
                 final boolean stillActive = active;
+                final boolean responseOk = validResponse;
                 runOnUiThread(() -> {
                     heartbeatInProgress = false;
-                    if (!stillActive && !isFinishing() && !joined) {
+                    if (responseOk && !stillActive && !isFinishing() && !joined) {
                         statusText.setText(getString(R.string.call_peer_ended));
                         finishCallAndReturnHome();
                     }
