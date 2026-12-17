@@ -77,6 +77,7 @@ public class ProfileActivity extends Activity {
     private boolean profileLoadErrorVisible=false;
     private boolean photoOperationInProgress=false;
     private boolean profileSummaryLoaded=false;
+    private boolean profileSummaryLoadInProgress=false;
     private TextView completionPercent,completionCount;
     private ProgressBar completionProgress;
     private LinearLayout completionMissingList;
@@ -116,7 +117,7 @@ public class ProfileActivity extends Activity {
         locationFeedback=findViewById(R.id.locationFeedback);
         countryPicker.setOnClickListener(v->{if(!selectedCountryCode.isEmpty())return;openCountryPicker();});
         cityPicker.setOnClickListener(v->{if(selectedCountryName.isEmpty()){locationFeedback.setText(R.string.location_choose_country_first);locationFeedback.setVisibility(View.VISIBLE);}else if(cityNames.isEmpty())loadCities(selectedCountryName);else openCityPicker();});
-        loadCountries();
+        loadProfileSummary();
         hobbiesDropdownButton.setOnClickListener(v->{hobbiesExpanded=!hobbiesExpanded;updateHobbiesDropdown();});
         updateHobbiesDropdown();
         loadHobbies();
@@ -126,15 +127,20 @@ public class ProfileActivity extends Activity {
     }
     private int dp(float n){return (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,n,getResources().getDisplayMetrics());}
     private int count(){int n=0;for(String u:photoUrls)if(u!=null&&!u.isEmpty())n++;return n;}
-    @Override protected void onResume(){super.onResume();if(grid!=null)loadProfileSummary();}
+    @Override protected void onResume(){super.onResume();if(grid!=null&&!profileSummaryLoaded&&!profileSummaryLoadInProgress)loadProfileSummary();}
     private void loadProfileSummary(){
+        if(profileSummaryLoaded||profileSummaryLoadInProgress||isFinishing()||isDestroyed())return;
+        profileSummaryLoadInProgress=true;
         NETWORK.execute(()->{HttpURLConnection c=null;try{
             c=(HttpURLConnection)new URL(Config.apiAction(Config.ACTION_ME)).openConnection();c.setRequestMethod("GET");c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);c.setReadTimeout(Config.READ_TIMEOUT_MS);c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this));
-            JSONObject response=new JSONObject(readBody(c.getInputStream()));if(!response.optBoolean("ok"))return;JSONObject user=response.optJSONObject("user");if(user==null)return;
+            int status=c.getResponseCode();
+            InputStream stream=status>=200&&status<300?c.getInputStream():c.getErrorStream();
+            JSONObject response=new JSONObject(readBody(stream));if(status<200||status>=300||!response.optBoolean("ok"))throw new IllegalStateException("profile_request_failed");JSONObject user=response.optJSONObject("user");if(user==null)return;
             String name=(user.optString("first_name","")+" "+user.optString("last_name","")).trim();String username="@"+user.optString("username","");String bio=user.isNull("bio")?"":user.optString("bio","");String gender=user.isNull("gender")?"":user.optString("gender","");String orientation=user.isNull("sexual_orientation")?"":user.optString("sexual_orientation","");String countryCode=user.isNull("country_code")?"":user.optString("country_code","");String countryName=user.isNull("country_name")?"":user.optString("country_name","");String cityName=user.isNull("city_name")?"":user.optString("city_name","");
-            mainHandler.post(()->{if(isFinishing())return;((TextView)findViewById(R.id.profileDisplayName)).setText(name.isEmpty()?getString(R.string.profile_incomplete):name);((TextView)findViewById(R.id.profileDisplayUsername)).setText(username);((TextView)findViewById(R.id.profileDisplayBio)).setText(bio.isEmpty()?getString(R.string.profile_incomplete_body):bio);profileEditUsername.setText(user.optString("username",""));profileEditUsername.setEnabled(false);profileEditUsername.setFocusable(false);profileEditUsername.setAlpha(0.72f);profileEditFirstName.setText(user.optString("first_name",""));profileEditLastName.setText(user.optString("last_name",""));profileEditBio.setText(bio);selectedGender=gender;updateGenderLabel();genderPicker.setEnabled(selectedGender.isEmpty());genderPicker.setAlpha(selectedGender.isEmpty()?1f:0.72f);selectedOrientation=orientation;updateOrientationLabel();if(!countryCode.isEmpty())selectedCountryCode=countryCode;if(!countryName.isEmpty())selectedCountryName=countryName;countryPicker.setEnabled(selectedCountryCode.isEmpty());countryPicker.setAlpha(selectedCountryCode.isEmpty()?1f:0.72f);if(!cityName.isEmpty())selectedCityName=cityName;updateLocationLabels();profileSummaryLoaded=true;updateProfileMeta();updateProfileCompletion();});
+            mainHandler.post(()->{profileSummaryLoadInProgress=false;if(isFinishing()||isDestroyed())return;((TextView)findViewById(R.id.profileDisplayName)).setText(name.isEmpty()?getString(R.string.profile_incomplete):name);((TextView)findViewById(R.id.profileDisplayUsername)).setText(username);((TextView)findViewById(R.id.profileDisplayBio)).setText(bio.isEmpty()?getString(R.string.profile_incomplete_body):bio);profileEditUsername.setText(user.optString("username",""));profileEditUsername.setEnabled(false);profileEditUsername.setFocusable(false);profileEditUsername.setAlpha(0.72f);profileEditFirstName.setText(user.optString("first_name",""));profileEditLastName.setText(user.optString("last_name",""));profileEditBio.setText(bio);selectedGender=gender;updateGenderLabel();genderPicker.setEnabled(selectedGender.isEmpty());genderPicker.setAlpha(selectedGender.isEmpty()?1f:0.72f);selectedOrientation=orientation;updateOrientationLabel();if(!countryCode.isEmpty())selectedCountryCode=countryCode;if(!countryName.isEmpty())selectedCountryName=countryName;countryPicker.setEnabled(selectedCountryCode.isEmpty());countryPicker.setAlpha(selectedCountryCode.isEmpty()?1f:0.72f);if(!cityName.isEmpty())selectedCityName=cityName;updateLocationLabels();profileSummaryLoaded=true;updateProfileMeta();updateProfileCompletion();});
         }catch(Exception e){
             mainHandler.post(()->{
+                profileSummaryLoadInProgress=false;
                 if(!isFinishing()&&!isDestroyed()&&!profileLoadErrorVisible){
                     profileLoadErrorVisible=true;
                     ViondateOverlay.showMessage(this,getString(R.string.notice_title),getString(R.string.profile_load_failed),getString(R.string.retry_button),()->{
