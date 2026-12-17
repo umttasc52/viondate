@@ -1,5 +1,5 @@
 <?php
-// Azar-style matchmaking queue. POST mode: search, status, skip, leave.
+// Azar-style matchmaking queue. POST modes: search, status, heartbeat, call-status, skip, leave.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'match-queue') {
  header('Cache-Control: no-store, private');
  $authHeader=(string)($_SERVER['HTTP_AUTHORIZATION']??'');
