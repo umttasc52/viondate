@@ -25,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'profile-location') {
         if ($userId < 1) {
             http_response_code(401); echo json_encode(['ok'=>false,'error'=>'session_expired']); exit;
         }
+        $pdo->beginTransaction();
         $current = $pdo->prepare('SELECT country_code,city_name,location_changed_at FROM user_profiles WHERE user_id=? FOR UPDATE');
         $current->execute([$userId]);
         $profile = $current->fetch(PDO::FETCH_ASSOC) ?: [];
@@ -32,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'profile-location') {
         $existingCity = (string)($profile['city_name'] ?? '');
         $lastLocationChange = $profile['location_changed_at'] ?? null;
         if ($existingCountry !== '' && $existingCountry !== $countryCode) {
+            $pdo->rollBack();
             http_response_code(409); echo json_encode(['ok'=>false,'error'=>'country_locked']); exit;
         }
         if ($existingCity !== '' && $existingCity !== $cityName) {
@@ -40,14 +42,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'profile-location') {
             $elapsed = (int)$cooldown->fetchColumn();
             if ($lastLocationChange && $elapsed < 604800) {
                 $remaining = 604800 - max(0, $elapsed);
+                $pdo->rollBack();
                 http_response_code(429); echo json_encode(['ok'=>false,'error'=>'city_change_cooldown','remaining_seconds'=>$remaining,'remaining_days'=>(int)ceil($remaining/86400)]); exit;
             }
         }
         $update = $pdo->prepare('UPDATE user_profiles SET country_code=COALESCE(NULLIF(country_code,\'\'),?),country_name=COALESCE(NULLIF(country_name,\'\'),?),city_name=?,location_changed_at=CASE WHEN city_name IS NULL OR city_name<>? THEN NOW() ELSE location_changed_at END WHERE user_id=?');
         $update->execute([$countryCode,$countryName,$cityName,$cityName,$userId]);
         viondate_refresh_profile_completion($pdo,$userId);
+        $pdo->commit();
         echo json_encode(['ok'=>true,'status'=>'location_updated','country_code'=>$countryCode,'country_name'=>$countryName,'city_name'=>$cityName], JSON_UNESCAPED_UNICODE);
     } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('[Viondate] profile location: '.$e->getMessage());
         http_response_code(503); echo json_encode(['ok'=>false,'error'=>'location_update_unavailable']);
     }
