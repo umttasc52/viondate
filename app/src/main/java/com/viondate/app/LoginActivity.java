@@ -34,6 +34,7 @@ public class LoginActivity extends Activity {
         getWindow().setStatusBarColor(0xFF090914);
         getWindow().setNavigationBarColor(0xFF090914);
         setContentView(R.layout.activity_login);
+        SystemBarInsets.apply(this);
         email=findViewById(R.id.emailInput); password=findViewById(R.id.passwordInput);
         feedback=findViewById(R.id.loginFeedback);
         TextView toggle=findViewById(R.id.togglePassword);
