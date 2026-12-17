@@ -14,6 +14,7 @@ public class OfflineActivity extends Activity {
         getWindow().setStatusBarColor(0xFF090914);
         getWindow().setNavigationBarColor(0xFF090914);
         setContentView(R.layout.activity_offline);
+        SystemBarInsets.apply(this);
         findViewById(R.id.retryConnection).setOnClickListener(v -> {
             if (hasValidatedInternet()) {
                 Intent intent = new Intent(this, MainActivity.class);
