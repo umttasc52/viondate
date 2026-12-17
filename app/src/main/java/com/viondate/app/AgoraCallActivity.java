@@ -72,6 +72,13 @@ public class AgoraCallActivity extends Activity {
             timerHandler.postDelayed(this, 2500);
         }
     };
+    private final Runnable callHeartbeat = new Runnable() {
+        @Override public void run() {
+            if (joined || isFinishing() || matchId < 1) return;
+            sendCallHeartbeat();
+            timerHandler.postDelayed(this, 8000);
+        }
+    };
 
     private RtcEngine rtcEngine;
     private FrameLayout remoteContainer;
@@ -81,6 +88,9 @@ public class AgoraCallActivity extends Activity {
     private Button videoButton;
     private boolean joined = false;
     private boolean muted = false;
+    private boolean peerCheckInProgress = false;
+    private boolean queueActionInProgress = false;
+    private boolean heartbeatInProgress = false;
     private boolean videoEnabled = true;
     private String appId;
     private String channelName;
@@ -124,6 +134,7 @@ public class AgoraCallActivity extends Activity {
             showError("Güvenli görüşme token'ı alınamadı.");
             return;
         }
+        if (matchId > 0) timerHandler.post(callHeartbeat);
         if (hasMediaPermissions()) initializeAndJoin();
         else requestMediaPermissions();
     }
@@ -288,6 +299,7 @@ public class AgoraCallActivity extends Activity {
         @Override public void onJoinChannelSuccess(String channel, int uid, int elapsed) {
             runOnUiThread(() -> {
                 joined = true;
+                timerHandler.removeCallbacks(callHeartbeat);
                 callStartedAt = System.currentTimeMillis();
                 statusText.setText(getString(R.string.call_started));
                 timerHandler.postDelayed(unlockControls, 7000);
@@ -342,6 +354,8 @@ public class AgoraCallActivity extends Activity {
         rtcEngine.setupRemoteVideo(new VideoCanvas(remote, VideoCanvas.RENDER_MODE_HIDDEN, remoteUid));
     }
     private void queueAction(String mode, Runnable done) {
+        if (queueActionInProgress || isFinishing()) return;
+        queueActionInProgress = true;
         NETWORK.execute(() -> {
             HttpURLConnection c = null;
             boolean success = false;
@@ -374,6 +388,7 @@ public class AgoraCallActivity extends Activity {
             }
             final boolean completed = success;
             runOnUiThread(() -> {
+                queueActionInProgress = false;
                 if (isFinishing()) return;
                 if (completed) {
                     done.run();
@@ -385,7 +400,7 @@ public class AgoraCallActivity extends Activity {
         });
     }
     private void skipMatch() {
-        if (!controlsUnlocked) return;
+        if (!controlsUnlocked || queueActionInProgress) return;
         controlsUnlocked = false;
         queueAction("skip", () -> {
             timerHandler.removeCallbacksAndMessages(null);
@@ -398,7 +413,7 @@ public class AgoraCallActivity extends Activity {
     }
 
     private void leaveMatch() {
-        if (!controlsUnlocked) return;
+        if (!controlsUnlocked || queueActionInProgress) return;
         controlsUnlocked = false;
         queueAction("leave", this::finishCallAndReturnHome);
     }
@@ -412,6 +427,8 @@ public class AgoraCallActivity extends Activity {
     }
 
     private void checkPeerCall() {
+        if (peerCheckInProgress || queueActionInProgress || isFinishing()) return;
+        peerCheckInProgress = true;
         NETWORK.execute(() -> {
             HttpURLConnection c = null;
             try {
@@ -444,8 +461,57 @@ public class AgoraCallActivity extends Activity {
             } catch (Exception ignored) {
             } finally {
                 if (c != null) c.disconnect();
+                runOnUiThread(() -> peerCheckInProgress = false);
             }
         });
+    }
+
+    private void sendCallHeartbeat() {
+        if (heartbeatInProgress || matchId < 1 || isFinishing()) return;
+        heartbeatInProgress = true;
+        NETWORK.execute(() -> {
+            HttpURLConnection c = null;
+            boolean active = false;
+            try {
+                c = (HttpURLConnection) new URL(Config.apiAction("match-queue")).openConnection();
+                c.setRequestMethod("POST");
+                c.setDoOutput(true);
+                c.setConnectTimeout(5000);
+                c.setReadTimeout(5000);
+                c.setRequestProperty("Authorization", "Bearer " + AuthSession.token(this));
+                c.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                byte[] body = new JSONObject().put("mode", "heartbeat").put("match_id", matchId).toString().getBytes(StandardCharsets.UTF_8);
+                try (OutputStream out = c.getOutputStream()) { out.write(body); }
+                int code = c.getResponseCode();
+                InputStream in = code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream();
+                if (in != null) {
+                    StringBuilder response = new StringBuilder();
+                    try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(in, StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) response.append(line);
+                    }
+                    JSONObject json = new JSONObject(response.toString());
+                    active = code >= 200 && code < 300 && json.optBoolean("ok") && "matched".equals(json.optString("state"));
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (c != null) c.disconnect();
+                final boolean stillActive = active;
+                runOnUiThread(() -> {
+                    heartbeatInProgress = false;
+                    if (!stillActive && !isFinishing() && !joined) {
+                        statusText.setText(getString(R.string.call_peer_ended));
+                        finishCallAndReturnHome();
+                    }
+                });
+            }
+        });
+    }
+
+    @Override public void onBackPressed() {
+        if (queueActionInProgress || isFinishing()) return;
+        controlsUnlocked = false;
+        queueAction("leave", this::finishCallAndReturnHome);
     }
 
     private void toggleMute() {
