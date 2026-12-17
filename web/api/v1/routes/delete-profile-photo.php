@@ -22,6 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'delete-profile-photo')
         $count=$pdo->prepare('SELECT COUNT(*) FROM user_photos WHERE user_id=? AND slot BETWEEN 1 AND 4');$count->execute([$userId]);$photoCount=(int)$count->fetchColumn();
         if($photoCount<=2){$pdo->rollBack();http_response_code(409);echo json_encode(['ok'=>false,'error'=>'minimum_two_photos_required']);exit;}
         $pdo->prepare('DELETE FROM user_photos WHERE id=? AND user_id=?')->execute([(int)$photo['id'],$userId]);
+        viondate_refresh_profile_completion($pdo,$userId);
         $pdo->commit();
         if(!empty($photo['storage_key'])){
             $file=dirname(__DIR__,3).'/storage/profile-photos/'.$userId.'/'.basename((string)$photo['storage_key']);
