@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
             return;
         }
         setContentView(R.layout.activity_main);
+        SystemBarInsets.apply(this);
         Button startButton = findViewById(R.id.startButton);
         Button loginButton = findViewById(R.id.loginButton);
         TextView termsLink = findViewById(R.id.termsLink);
