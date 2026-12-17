@@ -3,7 +3,7 @@
 - PHP 8.1+ (öneri 8.2/8.3), PDO MySQL ve mbstring etkin olmalı.
 - cPanel MySQL Databases bölümünden veritabanı ve ayrı DB kullanıcısı oluşturun.
 - Yeni kurulumda phpMyAdmin üzerinden `database/schema.sql` dosyasını içe aktarın. Bu şema `match_queue` tablosunu da oluşturur.
-- Mevcut kurulumlarda `schema.sql` dosyasını tekrar çalıştırmak yerine eksik tabloları kontrol edin; özellikle `match_queue` yoksa `database/azar-match-setup.sql` dosyasını bir kez çalıştırın.
+- Mevcut kurulumlarda `schema.sql` dosyasını tekrar çalıştırmak yerine eksik tabloları kontrol edin. `match_queue` yoksa `database/azar-match-setup.sql`, `user_passes` yoksa `database/discovery-setup.sql` dosyasını bir kez çalıştırın. Eşleşme akışı `user_passes` tablosunu kullanır.
 - `app/config/config.example.php` dosyasını sunucuda `app/config/local.php` adıyla kopyalayın; DB bilgilerini girin. `local.php` GitHub'a gönderilmemelidir. İzinleri mümkünse 640 yapın.
 - Yönetici hesabı kurulumunu tamamlamadan `web/admin/setup.php` dosyasını kaldırmayın. İlk yönetici oluşturulduktan sonra bu dosya repodan ve sunucudan silinmelidir. Bu dosya artık repoda bulunmuyor; yeni kurulumlarda ilk yönetici hesabı veritabanına güvenli/manuel bir kurulum prosedürüyle eklenmelidir.
 - `/admin/login.php` üzerinden giriş yapın.
