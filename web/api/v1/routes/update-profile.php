@@ -56,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'update-profile') {
         $pdo->prepare('UPDATE users SET username=? WHERE id=?')->execute([$username, $userId]);
         $pdo->prepare('UPDATE user_profiles SET first_name=?,last_name=?,bio=?,gender=COALESCE(NULLIF(gender,\'\'),?),sexual_orientation=? WHERE user_id=?')
             ->execute([$firstName, $lastName, $bio !== '' ? $bio : null, $gender !== '' ? $gender : null, $orientation !== '' ? $orientation : null, $userId]);
+        viondate_refresh_profile_completion($pdo,$userId);
         $pdo->commit();
         echo json_encode(['ok'=>true,'status'=>'profile_updated','user'=>[
             'username'=>$username,'first_name'=>$firstName,'last_name'=>$lastName,'bio'=>$bio,'gender'=>$gender,'sexual_orientation'=>$orientation
