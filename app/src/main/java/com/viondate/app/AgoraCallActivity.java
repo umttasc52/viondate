@@ -214,7 +214,7 @@ public class AgoraCallActivity extends Activity {
     private boolean hasMediaPermissions() {
         boolean audio = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
         boolean camera = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
-        return audio && camera;
+        return audio && (!videoEnabled || camera);
     }
 
     private void requestMediaPermissions() {
@@ -313,7 +313,7 @@ public class AgoraCallActivity extends Activity {
             runOnUiThread(() -> {
                 remoteContainer.removeAllViews();
                 statusText.setText(getString(R.string.call_peer_left));
-                finishCallAndReturnHome();
+                queueAction("leave", this::finishCallAndReturnHome);
             });
         }
 
@@ -342,12 +342,47 @@ public class AgoraCallActivity extends Activity {
         rtcEngine.setupRemoteVideo(new VideoCanvas(remote, VideoCanvas.RENDER_MODE_HIDDEN, remoteUid));
     }
     private void queueAction(String mode, Runnable done) {
-        NETWORK.execute(() -> { HttpURLConnection c=null; try {
-            c=(HttpURLConnection)new URL(Config.apiAction("match-queue")).openConnection(); c.setRequestMethod("POST"); c.setDoOutput(true);
-            c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS); c.setReadTimeout(Config.READ_TIMEOUT_MS);
-            c.setRequestProperty("Authorization","Bearer "+AuthSession.token(this)); c.setRequestProperty("Content-Type","application/json; charset=UTF-8");
-            byte[] data=new JSONObject().put("mode",mode).toString().getBytes(StandardCharsets.UTF_8); try(OutputStream o=c.getOutputStream()){o.write(data);} c.getResponseCode();
-        } catch(Exception ignored){} finally {if(c!=null)c.disconnect();} runOnUiThread(done); });
+        NETWORK.execute(() -> {
+            HttpURLConnection c = null;
+            boolean success = false;
+            try {
+                c = (HttpURLConnection) new URL(Config.apiAction("match-queue")).openConnection();
+                c.setRequestMethod("POST");
+                c.setDoOutput(true);
+                c.setConnectTimeout(Config.CONNECT_TIMEOUT_MS);
+                c.setReadTimeout(Config.READ_TIMEOUT_MS);
+                c.setRequestProperty("Authorization", "Bearer " + AuthSession.token(this));
+                c.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                JSONObject payload = new JSONObject().put("mode", mode).put("match_id", matchId);
+                try (OutputStream out = c.getOutputStream()) {
+                    out.write(payload.toString().getBytes(StandardCharsets.UTF_8));
+                }
+                int status = c.getResponseCode();
+                InputStream input = status >= 200 && status < 300 ? c.getInputStream() : c.getErrorStream();
+                if (input != null) {
+                    StringBuilder raw = new StringBuilder();
+                    try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                            new java.io.InputStreamReader(input, StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) raw.append(line);
+                    }
+                    success = status >= 200 && status < 300 && new JSONObject(raw.toString()).optBoolean("ok");
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (c != null) c.disconnect();
+            }
+            final boolean completed = success;
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                if (completed) {
+                    done.run();
+                } else {
+                    controlsUnlocked = true;
+                    showError("Görüşme sunucuda sonlandırılamadı. Bağlantıyı kontrol edip tekrar deneyin.");
+                }
+            });
+        });
     }
     private void skipMatch() {
         if (!controlsUnlocked) return;

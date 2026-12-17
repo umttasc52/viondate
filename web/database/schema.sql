@@ -31,6 +31,18 @@ CREATE TABLE IF NOT EXISTS user_sessions (
 CREATE TABLE IF NOT EXISTS reports(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,reporter_user_id BIGINT UNSIGNED NOT NULL,reported_user_id BIGINT UNSIGNED NOT NULL,reason VARCHAR(500) NOT NULL,status ENUM('open','reviewing','resolved','dismissed') NOT NULL DEFAULT 'open',created_at DATETIME NOT NULL,INDEX idx_reports_status_created(status,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE IF NOT EXISTS matches(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,user_one_id BIGINT UNSIGNED NOT NULL,user_two_id BIGINT UNSIGNED NOT NULL,status ENUM('active','ended','blocked') NOT NULL DEFAULT 'active',created_at DATETIME NOT NULL,INDEX idx_matches_created(created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Queue used by the audio-first random matching flow.
+CREATE TABLE IF NOT EXISTS match_queue (
+    user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+    status ENUM('waiting','matched') NOT NULL DEFAULT 'waiting',
+    match_id BIGINT UNSIGNED NULL,
+    gender_filter ENUM('female','male','any') NOT NULL DEFAULT 'any',
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_match_queue_waiting (status, updated_at),
+    INDEX idx_match_queue_match (match_id),
+    CONSTRAINT fk_match_queue_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 -- User profile and registration onboarding tables (consolidated from migrations 002 and 003).
 CREATE TABLE IF NOT EXISTS user_profiles (

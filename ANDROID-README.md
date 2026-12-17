@@ -24,12 +24,14 @@ Native Android client in the repository root. The PHP backend and admin panel ar
 - Authenticated home/session validation.
 - Profile details editing.
 - Private profile photo upload, listing and deletion.
-- Account logout and permanent account deletion.
+- Account logout, password change and permanent account deletion.
+- Audio-first random matching through the `match-queue` API.
+- Agora voice calls with a timed video upgrade and server-side peer status checks.
 
-Likes, discovery, messaging, in-app reporting and password change from account settings are not implemented yet; their visible navigation/actions are placeholders.
+The profile's Likes and Messages navigation entries are placeholders. Legacy `match-next` and `match-action` PHP endpoints remain from an older like/pass discovery flow, but are not used by the current random matching screen. Messaging and in-app reporting are not implemented.
 
 ## Language
-The Android app and email verification web screens use English only. The admin panel remains Turkish. Dynamic language management, translation endpoints, and Turkish Android resources have been removed.
+The Android app's default resources are English; the admin panel remains Turkish. A small `values-tr` resource directory still exists for call labels. The current Android client does not provide full dynamic language switching.
 
 ## Backend and legal links
 - API base: `https://mobilprof.store/viondate/api/v1/`.
