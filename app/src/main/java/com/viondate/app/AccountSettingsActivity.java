@@ -31,6 +31,7 @@ public class AccountSettingsActivity extends Activity {
         getWindow().setNavigationBarColor(0xFF090914);
         if(!AuthSession.hasToken(this)){goToLogin();return;}
         setContentView(R.layout.activity_account_settings);
+        SystemBarInsets.apply(this);
         findViewById(R.id.accountSettingsBack).setOnClickListener(v->finish());
         findViewById(R.id.changePasswordButton).setOnClickListener(v->beginPasswordChange());
         findViewById(R.id.deleteAccountButton).setOnClickListener(v->confirmDeleteAccount());
