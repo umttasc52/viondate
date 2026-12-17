@@ -69,6 +69,7 @@ public class MatchActivity extends Activity {
    return new JSONObject(s.toString());
   }catch(Exception e){return null;}finally{if(c!=null)c.disconnect();}
  }
- private void leave(){stopped=true;main.removeCallbacks(poll);NETWORK.execute(()->{JSONObject b=new JSONObject();try{b.put("mode","leave");}catch(Exception ignored){}request(b.toString());main.post(this::finish);});}
+ private void leave(){if(stopped)return;stopped=true;main.removeCallbacks(poll);NETWORK.execute(()->{JSONObject b=new JSONObject();try{b.put("mode","leave");}catch(Exception ignored){}request(b.toString());main.post(this::finish);});}
+ @Override public void onBackPressed(){leave();}
  @Override protected void onDestroy(){stopped=true;main.removeCallbacks(poll);super.onDestroy();}
 }
