@@ -44,6 +44,7 @@ public class HomeActivity extends Activity {
         super.onCreate(state); getWindow().setStatusBarColor(0xFF090914); getWindow().setNavigationBarColor(0xFF090914);
         if(!AuthSession.hasToken(this)){goToLogin();return;}
         setContentView(R.layout.activity_home);
+        SystemBarInsets.apply(this);
         findViewById(R.id.openProfile).setOnClickListener(v -> openProfile());
         findViewById(R.id.matchSearchButton).setOnClickListener(v -> { Intent intent = new Intent(this, MatchActivity.class); intent.putExtra("gender_filter", selectedGender); startActivity(intent); });
         filtersToggle=findViewById(R.id.homeFiltersToggle);
