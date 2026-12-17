@@ -30,6 +30,7 @@ public class ProfileEditActivity extends Activity {
         super.onCreate(state);getWindow().setStatusBarColor(0xFF090914);getWindow().setNavigationBarColor(0xFF090914);
         if(!AuthSession.hasToken(this)){Intent i=new Intent(this,LoginActivity.class);i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);startActivity(i);finish();return;}
         setContentView(R.layout.activity_profile_edit);
+        SystemBarInsets.apply(this);
         username=findViewById(R.id.editUsername);firstName=findViewById(R.id.editFirstName);lastName=findViewById(R.id.editLastName);bio=findViewById(R.id.editBio);
         save=findViewById(R.id.saveProfileButton);feedback=findViewById(R.id.profileEditFeedback);
         findViewById(R.id.editProfileBack).setOnClickListener(v->finish());save.setOnClickListener(v->saveProfile());
