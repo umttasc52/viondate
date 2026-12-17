@@ -106,6 +106,7 @@ if (($action === 'profile-photos' && $_SERVER['REQUEST_METHOD'] === 'GET')
                 VALUES(?,?, '', ?, ?, ?, ?, NOW(), NOW())");
             $insert->execute([$userId,$slot,$storageKey,(int)$encodedSize,$width,$height]);
             $photoId = (int)$pdo->lastInsertId();
+            viondate_refresh_profile_completion($pdo,$userId);
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
