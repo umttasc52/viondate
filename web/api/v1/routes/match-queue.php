@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'match-queue') {
      $stillActive=$matchId;
     }else{
      $pdo->prepare("UPDATE matches SET status='ended' WHERE id=? AND status='active'")->execute([$matchId]);
-     $pdo->prepare('DELETE FROM match_queue WHERE user_id=? AND match_id=?')->execute([$peerId,$matchId]);
+     // Keep the peer's matched row; it will reset itself when that client searches again.
     }
    }
    $pdo->commit();
@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'match-queue') {
      $pdo->commit();echo json_encode(['ok'=>true,'state'=>'matched','match_id'=>$currentMatchId]);exit;
     }
     $pdo->prepare("UPDATE matches SET status='ended' WHERE id=? AND status='active'")->execute([$currentMatchId]);
-    $pdo->prepare('DELETE FROM match_queue WHERE user_id=? AND match_id=?')->execute([$peerId,$currentMatchId]);
+    // Keep the stale peer row matched; it cannot be selected and will reset on its next search.
    }
    $pdo->prepare("UPDATE match_queue SET status='waiting',match_id=NULL,gender_filter=?,updated_at=NOW() WHERE user_id=?")->execute([$gender,$me]);
    $mine=['status'=>'waiting','match_id'=>null,'gender_filter'=>$gender];
