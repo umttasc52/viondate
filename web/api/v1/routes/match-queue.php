@@ -6,7 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'match-queue') {
  if(!preg_match('/^Bearer\\s+([a-f0-9]{64})$/i',$authHeader,$auth)){http_response_code(401);echo json_encode(['ok'=>false,'error'=>'unauthorized']);exit;}
  $in=json_decode((string)file_get_contents('php://input'),true)?:[];
  $mode=(string)($in['mode']??'status');$gender=(string)($in['gender']??'any');
- if(!in_array($mode,['search','status','call-status','skip','leave'],true)){http_response_code(422);echo json_encode(['ok'=>false,'error'=>'invalid_mode']);exit;}
+ if(!in_array($mode,['search','status','call-status','heartbeat','skip','leave'],true)){http_response_code(422);echo json_encode(['ok'=>false,'error'=>'invalid_mode']);exit;}
  if(!in_array($gender,['female','male','any'],true))$gender='any';
  try{
   $s=$pdo->prepare("SELECT u.id FROM user_sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>NOW() AND u.status='active' AND u.email_verified_at IS NOT NULL LIMIT 1");
@@ -19,14 +19,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'match-queue') {
   $myGender=strtolower((string)($myProfile['gender']??''));
   $pdo->beginTransaction();
   $lock=$pdo->prepare('SELECT status,match_id,gender_filter FROM match_queue WHERE user_id=? FOR UPDATE');$lock->execute([$me]);$mine=$lock->fetch(PDO::FETCH_ASSOC);
+  if($mode==='heartbeat'){
+   $matchId=(int)($in['match_id']??0);
+   $active=false;
+   if($matchId>0 && $mine && $mine['status']==='matched' && (int)$mine['match_id']===$matchId){
+    $touch=$pdo->prepare("UPDATE match_queue SET updated_at=NOW() WHERE user_id=? AND status='matched' AND match_id=?");
+    $touch->execute([$me,$matchId]);
+    $check=$pdo->prepare("SELECT id FROM matches WHERE id=? AND status='active' AND (user_one_id=? OR user_two_id=?) LIMIT 1");
+    $check->execute([$matchId,$me,$me]);$active=(bool)$check->fetchColumn();
+   }
+   $pdo->commit();
+   echo json_encode(['ok'=>true,'state'=>$active?'matched':'ended','match_id'=>$active?$matchId:0]);
+   exit;
+  }
   if($mode==='call-status'){
-   $active=$pdo->prepare("SELECT id FROM matches WHERE id=? AND status='active' AND (user_one_id=? OR user_two_id=?) LIMIT 1");
-   $active->execute([(int)($in['match_id']??0),$me,$me]);
-   $stillActive=(int)$active->fetchColumn();
+   $matchId=(int)($in['match_id']??0);
+   $active=$pdo->prepare("SELECT id,user_one_id,user_two_id FROM matches WHERE id=? AND status='active' AND (user_one_id=? OR user_two_id=?) LIMIT 1");
+   $active->execute([$matchId,$me,$me]);$match=$active->fetch(PDO::FETCH_ASSOC);
+   $stillActive=0;
+   if($match && $mine && $mine['status']==='matched' && (int)$mine['match_id']===$matchId){
+    $touch=$pdo->prepare("UPDATE match_queue SET updated_at=NOW() WHERE user_id=? AND status='matched' AND match_id=?");
+    $touch->execute([$me,$matchId]);
+    $peerId=(int)$match['user_one_id']===$me?(int)$match['user_two_id']:(int)$match['user_one_id'];
+    $peerQueue=$pdo->prepare("SELECT status,match_id,(updated_at>=DATE_SUB(NOW(),INTERVAL 45 SECOND)) AS heartbeat_fresh FROM match_queue WHERE user_id=? LIMIT 1");
+    $peerQueue->execute([$peerId]);$peerState=$peerQueue->fetch(PDO::FETCH_ASSOC);
+    if($peerState && $peerState['status']==='matched' && (int)$peerState['match_id']===$matchId && (int)$peerState['heartbeat_fresh']===1){
+     $stillActive=$matchId;
+    }else{
+     $pdo->prepare("UPDATE matches SET status='ended' WHERE id=? AND status='active'")->execute([$matchId]);
+     $pdo->prepare('DELETE FROM match_queue WHERE user_id=? AND match_id=?')->execute([$peerId,$matchId]);
+    }
+   }
    $pdo->commit();
    if($stillActive>0){echo json_encode(['ok'=>true,'state'=>'matched','match_id'=>$stillActive]);}
    else{echo json_encode(['ok'=>true,'state'=>'ended']);}
    exit;
+  }
+  if($mode==='status'){
+   $touch=$pdo->prepare("UPDATE match_queue SET updated_at=NOW() WHERE user_id=? AND status='waiting'");
+   $touch->execute([$me]);
+   $lock->execute([$me]);$mine=$lock->fetch(PDO::FETCH_ASSOC);
   }
   if($mode==='leave'){
    $matchId=(int)($in['match_id']??0);if($matchId<1)$matchId=(int)($mine['match_id']??0);
@@ -50,14 +82,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'match-queue') {
    $lock->execute([$me]);$mine=$lock->fetch(PDO::FETCH_ASSOC);
   }
   if($mine && $mine['status']==='matched' && $mine['match_id']){
-   $check=$pdo->prepare("SELECT id FROM matches WHERE id=? AND status='active' AND (user_one_id=? OR user_two_id=?)");
-   $check->execute([(int)$mine['match_id'],$me,$me]);
-   if($check->fetchColumn()){$pdo->commit();echo json_encode(['ok'=>true,'state'=>'matched','match_id'=>(int)$mine['match_id']]);exit;}
+   $currentMatchId=(int)$mine['match_id'];
+   $check=$pdo->prepare("SELECT id,user_one_id,user_two_id FROM matches WHERE id=? AND status='active' AND (user_one_id=? OR user_two_id=?) LIMIT 1");
+   $check->execute([$currentMatchId,$me,$me]);$match=$check->fetch(PDO::FETCH_ASSOC);
+   if($match){
+    $peerId=(int)$match['user_one_id']===$me?(int)$match['user_two_id']:(int)$match['user_one_id'];
+    $peerQueue=$pdo->prepare("SELECT status,match_id,(updated_at>=DATE_SUB(NOW(),INTERVAL 45 SECOND)) AS heartbeat_fresh FROM match_queue WHERE user_id=? LIMIT 1");
+    $peerQueue->execute([$peerId]);$peerState=$peerQueue->fetch(PDO::FETCH_ASSOC);
+    if($peerState && $peerState['status']==='matched' && (int)$peerState['match_id']===$currentMatchId && (int)$peerState['heartbeat_fresh']===1){
+     $pdo->commit();echo json_encode(['ok'=>true,'state'=>'matched','match_id'=>$currentMatchId]);exit;
+    }
+    $pdo->prepare("UPDATE matches SET status='ended' WHERE id=? AND status='active'")->execute([$currentMatchId]);
+    $pdo->prepare('DELETE FROM match_queue WHERE user_id=? AND match_id=?')->execute([$peerId,$currentMatchId]);
+   }
    $pdo->prepare("UPDATE match_queue SET status='waiting',match_id=NULL,gender_filter=?,updated_at=NOW() WHERE user_id=?")->execute([$gender,$me]);
+   $mine=['status'=>'waiting','match_id'=>null,'gender_filter'=>$gender];
   }
   // Only match fully eligible adults with completed profiles and media.
   $candidateSql="SELECT q.user_id FROM match_queue q JOIN users u ON u.id=q.user_id JOIN user_profiles p ON p.user_id=u.id
-   WHERE q.status='waiting' AND q.user_id<>? AND u.status='active' AND u.email_verified_at IS NOT NULL
+   WHERE q.status='waiting' AND q.updated_at>=DATE_SUB(NOW(),INTERVAL 25 SECOND) AND q.user_id<>? AND u.status='active' AND u.email_verified_at IS NOT NULL
    AND p.birth_date<=DATE_SUB(CURDATE(),INTERVAL 18 YEAR) AND p.first_name<>'' AND p.last_name<>'' AND p.bio<>'' AND p.city_name<>''
    AND (SELECT COUNT(*) FROM user_photos ph WHERE ph.user_id=u.id AND ph.slot BETWEEN 1 AND 4)>=2
    AND (SELECT COUNT(*) FROM user_hobbies uh JOIN hobbies h ON h.id=uh.hobby_id AND h.is_active=1 WHERE uh.user_id=u.id)>=2
