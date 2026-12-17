@@ -35,6 +35,7 @@ public class RegisterActivity extends Activity {
         getWindow().setStatusBarColor(0xFF090914);
         getWindow().setNavigationBarColor(0xFF090914);
         setContentView(R.layout.activity_register);
+        SystemBarInsets.apply(this);
 
         username=findViewById(R.id.usernameInput);
         firstName=findViewById(R.id.firstNameInput);
