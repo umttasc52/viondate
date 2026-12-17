@@ -66,6 +66,7 @@ public class ProfileActivity extends Activity {
     private ArrayList<String> cityNames=new ArrayList<>();
     private String selectedCountryCode="",selectedCountryName="",selectedCityName="";
     private boolean countriesLoaded=false,locationBusy=false;
+    private boolean countriesLoadInProgress=false,countryPickerRequested=false;
     private final JSONArray hobbyItems=new JSONArray();
     private final Set<Integer> selectedHobbies=new HashSet<>();
     private final Set<Integer> savedHobbies=new HashSet<>();
@@ -390,6 +391,8 @@ public class ProfileActivity extends Activity {
         cityPicker.setEnabled(!selectedCountryName.isEmpty()&&!locationBusy);
     }
     private void loadCountries(){
+        if(countriesLoaded||countriesLoadInProgress)return;
+        countriesLoadInProgress=true;
         NETWORK.execute(()->{
             HttpURLConnection c=null;JSONArray data=null;
             try{
@@ -400,8 +403,9 @@ public class ProfileActivity extends Activity {
             }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
             final JSONArray result=data;
             mainHandler.post(()->{
+                countriesLoadInProgress=false;
                 if(isFinishing()||isDestroyed())return;
-                if(result==null){locationFeedback.setText(R.string.location_load_failed);locationFeedback.setVisibility(View.VISIBLE);return;}
+                if(result==null){countryPickerRequested=false;locationFeedback.setText(R.string.location_load_failed);locationFeedback.setVisibility(View.VISIBLE);return;}
                 countryNames.clear();countryCodes.clear();
                 for(int i=0;i<result.length();i++){
                     JSONObject item=result.optJSONObject(i);if(item==null)continue;
@@ -410,11 +414,13 @@ public class ProfileActivity extends Activity {
                 }
                 Collections.sort(countryNames,String.CASE_INSENSITIVE_ORDER);countriesLoaded=true;
                 if(!selectedCountryName.isEmpty()&&!countryCodes.containsKey(selectedCountryName))countryCodes.put(selectedCountryName,selectedCountryCode);
+                if(countryPickerRequested){countryPickerRequested=false;openCountryPicker();}
             });
         });
     }
     private void openCountryPicker(){
-        if(!countriesLoaded){locationFeedback.setText(R.string.location_loading);locationFeedback.setVisibility(View.VISIBLE);loadCountries();return;}
+        if(!countriesLoaded){countryPickerRequested=true;locationFeedback.setText(R.string.location_loading);locationFeedback.setVisibility(View.VISIBLE);loadCountries();return;}
+        countryPickerRequested=false;
         ViondateOverlay.showSearchList(this,getString(R.string.location_country_title),getString(R.string.location_search_country),countryNames,name->{
             selectedCountryName=name;selectedCountryCode=countryCodes.get(name);selectedCityName="";cityNames.clear();
             updateLocationLabels();locationFeedback.setText(R.string.location_choose_city);locationFeedback.setVisibility(View.VISIBLE);
