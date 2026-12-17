@@ -45,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'profile-location') {
         }
         $update = $pdo->prepare('UPDATE user_profiles SET country_code=COALESCE(NULLIF(country_code,\'\'),?),country_name=COALESCE(NULLIF(country_name,\'\'),?),city_name=?,location_changed_at=CASE WHEN city_name IS NULL OR city_name<>? THEN NOW() ELSE location_changed_at END WHERE user_id=?');
         $update->execute([$countryCode,$countryName,$cityName,$cityName,$userId]);
+        viondate_refresh_profile_completion($pdo,$userId);
         echo json_encode(['ok'=>true,'status'=>'location_updated','country_code'=>$countryCode,'country_name'=>$countryName,'city_name'=>$cityName], JSON_UNESCAPED_UNICODE);
     } catch (Throwable $e) {
         error_log('[Viondate] profile location: '.$e->getMessage());
